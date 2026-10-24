@@ -1,3 +1,48 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+@source '../views/**/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --color-preto: #000000;
+    --color-branco: #FFFFFF;
+    --color-vermelho: #B41019;
+    --color-vermelho-escuro: #8E0C13;
+
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    --font-cinzel: 'Cinzel', serif;
+    --font-cinzel-deco: 'Cinzel Decorative', serif;
+    --font-abril: 'Abril Fatface', serif;
+}
+
+@layer components {
+    /* Inputs e selects com borda branca arredondada */
+    .campo {
+        @apply w-full rounded-2xl border-2 border-branco bg-preto px-4 py-2
+               text-sm uppercase text-branco placeholder:text-branco/80
+               focus:border-vermelho focus:ring-1 focus:ring-vermelho;
+    }
+
+    /* Botão vermelho principal */
+    .btn-vermelho {
+        @apply rounded-md bg-vermelho px-8 py-2.5 font-cinzel text-sm font-bold uppercase
+               tracking-wider text-branco transition hover:bg-vermelho-escuro
+               focus:outline-none focus:ring-2 focus:ring-branco focus:ring-offset-2 focus:ring-offset-preto;
+    }
+
+    /* Título grande de cada tela (CADASTRO, LOGIN...) */
+    .titulo-pagina {
+        @apply mb-6 font-cinzel-deco text-4xl uppercase text-branco;
+    }
+
+    /* Mensagem de erro de validação */
+    .erro {
+        @apply mt-1 text-xs text-red-400;
+    }
+
+    /* Texto de link (Logar, Esqueceu a senha?...) */
+    .link-claro {
+        @apply font-cinzel text-branco underline-offset-4 hover:text-vermelho hover:underline;
+    }
+}

@@ -1,60 +1,83 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
-use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Rules\Cpf;
+use Carbon\Carbon;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-class ProfileController extends Controller
+class RegisteredUserController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
-    public function edit(Request $request): View
+    /** Mostra a tela de cadastro (GET /register) */
+    public function create(): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        return view('auth.register');
     }
 
-    /**
-     * Update the user's profile information.
-     */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    /** Recebe o formulário e cria o cliente (POST /register) */
+    public function store(Request $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        // Guarda o CPF só com números (tira pontos e traço)
+        $request->merge(['cpf' => preg_replace('/\D/', '', (string) $request->cpf)]);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+             'cpf'      => ['required', new Cpf, 'unique:users,cpf'],
+            'dia'      => ['required', 'integer', 'between:1,31'],
+            'mes'      => ['required', 'integer', 'between:1,12'],
+            'ano'      => ['required', 'integer', 'min:1900', 'max:' . now()->year],
+            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'termos'   => ['accepted'],
+        ], [
+            'name.required'     => 'Informe seu nome.',
+            'cpf.required'      => 'Informe seu CPF.',
+            'cpf.unique'        => 'Este CPF já está cadastrado.',
+            'dia.required'      => 'Selecione o dia.',
+            'mes.required'      => 'Selecione o mês.',
+            'ano.required'      => 'Selecione o ano.',
+            'email.required'    => 'Informe seu e-mail.',
+            'email.email'       => 'Informe um e-mail válido.',
+            'email.unique'      => 'Este e-mail já está cadastrado.',
+            'password.required' => 'Crie uma senha.',
+            'password.confirmed' => 'A confirmação não é igual à senha.',
+            'termos.accepted'   => 'Aceite os Termos e Condições de Uso.',
+        ]);
+
+        // Monta a data de nascimento a partir dos 3 selects
+        if (! checkdate((int) $request->mes, (int) $request->dia, (int) $request->ano)) {
+            throw ValidationException::withMessages(['dia' => 'Data de nascimento inválida.']);
         }
 
-        $request->user()->save();
+        $nascimento = Carbon::create((int) $request->ano, (int) $request->mes, (int) $request->dia);
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
+        // Bebida alcoólica: só maiores de 18 anos
+        if ($nascimento->age < 18) {
+            throw ValidationException::withMessages(['dia' => 'É preciso ter 18 anos ou mais para se cadastrar.']);
+        }
 
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+        $user = User::create([
+            'name'            => $request->name,
+            'cpf'             => $request->cpf,
+            'data_nascimento' => $nascimento,
+            'tipo'            => 'cliente',
+            'email'           => $request->email,
+            'password'        => Hash::make($request->password),
         ]);
 
-        $user = $request->user();
+        event(new Registered($user));
 
-        Auth::logout();
+        Auth::login($user);
 
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        return redirect(route('dashboard', absolute: false));
     }
-}
+};

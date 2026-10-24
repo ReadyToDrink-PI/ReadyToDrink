@@ -1,39 +1,30 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
+<x-guest-layout imagem="redefinir.jpg">
+    <h1 class="titulo-pagina text-3xl">Redefinir senha</h1>
+
+    <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
         @csrf
 
-        <!-- Password Reset Token -->
+        {{-- Token que o Laravel manda no link do e-mail (não remover) --}}
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <input type="email" name="email" value="{{ old('email', $request->email) }}" placeholder="E-mail"
+                   class="campo normal-case" required autofocus autocomplete="username">
+            @error('email') <p class="erro">{{ $message }}</p> @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <input type="password" name="password" placeholder="Nova senha"
+                   class="campo" required autocomplete="new-password">
+            @error('password') <p class="erro">{{ $message }}</p> @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <input type="password" name="password_confirmation" placeholder="Confirma nova senha"
+                   class="campo normal-case" required autocomplete="new-password">
+            @error('password_confirmation') <p class="erro">{{ $message }}</p> @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="btn-vermelho w-full">Redefinir</button>
     </form>
 </x-guest-layout>
