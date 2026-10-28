@@ -1,100 +1,95 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+@php
+    $user = Auth::user();
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                </div>
-            </div>
+    // Links do menu: [texto, rota, padrão da rota para marcar como ativo]
+    if ($user?->isAdmin()) {
+        $links = [
+            ['Início',   'admin.dashboard',      'admin.dashboard'],
+            ['Pedidos',  'admin.pedidos.index',  'admin.pedidos.*'],
+            ['Produtos', 'admin.produtos.index', 'admin.produtos.*'],
+            ['Clientes', 'admin.clientes.index', 'admin.clientes.*'],
+        ];
+    } elseif ($user) {
+        $links = [['Início', 'home', 'home'], ['Meus pedidos', 'pedidos.index', 'pedidos.*']];
+    } else {
+        $links = [['Início', 'home', 'home']];
+    }
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+    // "Meu perfil" fica junto dos links do meio
+    if ($user) {
+        $links[] = ['Meu perfil', 'profile.edit', 'profile.*'];
+    }
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+    $ativo = 'border-b-2 border-vermelho';
+    $inativo = 'border-b-2 border-transparent hover:border-branco/50';
+@endphp
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+<nav x-data="{ aberto: false }" class="border-b border-branco/20 bg-preto">
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
+    {{-- Celular: logo + botões. Computador (md): 3 colunas = logo | links | tema e sair --}}
+    <div class="flex items-center justify-between px-4 py-3 sm:px-8 md:grid md:grid-cols-3">
 
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
+        {{-- ESQUERDA: logo no canto --}}
+        <a href="{{ route($user?->isAdmin() ? 'admin.dashboard' : 'home') }}" class="justify-self-start">
+            <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-12 w-auto object-contain">
+        </a>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+        {{-- MEIO: links centralizados --}}
+        <div class="hidden items-center justify-center gap-6 font-cinzel text-sm uppercase md:flex">
+            @foreach ($links as [$texto, $rota, $padrao])
+                <a href="{{ route($rota) }}" class="pb-1 {{ request()->routeIs($padrao) ? $ativo : $inativo }}">{{ $texto }}</a>
+            @endforeach
+        </div>
+
+        {{-- DIREITA: botão de tema e Sair (ou Entrar/Cadastrar) no canto --}}
+        <div class="hidden items-center justify-end gap-3 md:flex">
+            <x-botao-tema />
+
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn-contorno">Sair</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="btn-contorno">Entrar</a>
+                <a href="{{ route('register') }}" class="btn-vermelho px-5 py-2">Cadastrar</a>
+            @endauth
+        </div>
+
+        {{-- Botões do celular --}}
+        <div class="flex items-center gap-1 md:hidden">
+            <x-botao-tema />
+
+            <button type="button" @click="aberto = ! aberto" aria-label="Abrir menu"
+                    class="rounded-md p-2 hover:bg-branco/10 focus:outline-none focus:ring-2 focus:ring-vermelho">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path x-show="! aberto" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    <path x-show="aberto" style="display:none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-        </div>
+    {{-- Menu no celular --}}
+    <div :class="{ 'hidden': ! aberto }" class="hidden border-t border-branco/20 px-4 py-4 md:hidden">
+        @auth
+            <p class="mb-3 text-sm text-branco/70">{{ $user->name }}</p>
+        @endauth
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
+        <div class="flex flex-col gap-3 font-cinzel text-sm uppercase">
+            @foreach ($links as [$texto, $rota, $padrao])
+                <a href="{{ route($rota) }}" class="{{ request()->routeIs($padrao) ? 'text-vermelho' : '' }}">{{ $texto }}</a>
+            @endforeach
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
+            @auth
+                <form method="POST" action="{{ route('logout') }}" class="pt-2">
                     @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
+                    <button type="submit" class="btn-contorno w-full">Sair</button>
                 </form>
-            </div>
+            @else
+                <a href="{{ route('login') }}" class="btn-contorno text-center">Entrar</a>
+                <a href="{{ route('register') }}" class="btn-vermelho text-center">Cadastrar</a>
+            @endauth
         </div>
     </div>
 </nav>

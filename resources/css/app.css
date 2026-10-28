@@ -4,9 +4,35 @@
 @source '../views/**/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * TEMA CLARO / ESCURO
+ * "preto" = cor do fundo e "branco" = cor do texto.
+ * No tema escuro: fundo preto, texto branco. No claro, os dois se invertem.
+ * Assim todas as classes (bg-preto, text-branco, border-branco/30...) mudam sozinhas.
+ */
+:root {
+    --cor-fundo: #000000;
+    --cor-texto: #FFFFFF;
+    color-scheme: dark;
+}
+
+:root.claro {
+    --cor-fundo: #FFFFFF;
+    --cor-texto: #111111;
+    color-scheme: light;
+}
+
+/* O logo é branco: no tema claro precisa inverter */
+:root.claro .logo-tema {
+    filter: invert(1);
+}
+
+@theme inline {
+    --color-preto: var(--cor-fundo);
+    --color-branco: var(--cor-texto);
+}
+
 @theme {
-    --color-preto: #000000;
-    --color-branco: #FFFFFF;
     --color-vermelho: #B41019;
     --color-vermelho-escuro: #8E0C13;
 
@@ -17,32 +43,83 @@
 }
 
 @layer components {
-    /* Inputs e selects com borda branca arredondada */
+    /* Inputs e selects */
     .campo {
         @apply w-full rounded-2xl border-2 border-branco bg-preto px-4 py-2
                text-sm uppercase text-branco placeholder:text-branco/80
                focus:border-vermelho focus:ring-1 focus:ring-vermelho;
     }
 
-    /* Botão vermelho principal */
+    .campo-bloqueado {
+        @apply cursor-not-allowed border-branco/30 text-branco/60;
+    }
+
+    /* Botão vermelho (texto sempre branco) */
     .btn-vermelho {
         @apply rounded-md bg-vermelho px-8 py-2.5 font-cinzel text-sm font-bold uppercase
-               tracking-wider text-branco transition hover:bg-vermelho-escuro
+               tracking-wider text-white transition hover:bg-vermelho-escuro
                focus:outline-none focus:ring-2 focus:ring-branco focus:ring-offset-2 focus:ring-offset-preto;
     }
 
-    /* Título grande de cada tela (CADASTRO, LOGIN...) */
+    /* Botão só com contorno */
+    .btn-contorno {
+        @apply rounded-md border-2 border-branco px-6 py-2 font-cinzel text-sm font-bold uppercase
+               tracking-wider text-branco transition hover:bg-branco hover:text-preto
+               focus:outline-none focus:ring-2 focus:ring-vermelho;
+    }
+
+    .cartao {
+        @apply rounded-2xl border border-branco/30 bg-preto p-6 sm:p-8;
+    }
+
+    .titulo-cartao {
+        @apply font-cinzel text-xl font-bold uppercase text-branco;
+    }
+
+    .rotulo {
+        @apply mb-1 block font-cinzel text-xs uppercase tracking-wider text-branco/80;
+    }
+
     .titulo-pagina {
         @apply mb-6 font-cinzel-deco text-4xl uppercase text-branco;
     }
 
-    /* Mensagem de erro de validação */
     .erro {
-        @apply mt-1 text-xs text-red-400;
+        @apply mt-1 text-xs text-red-500;
     }
 
-    /* Texto de link (Logar, Esqueceu a senha?...) */
     .link-claro {
         @apply font-cinzel text-branco underline-offset-4 hover:text-vermelho hover:underline;
+    }
+
+    /* Tabelas do admin */
+    .col-titulo {
+        @apply px-4 py-3 text-left font-cinzel text-xs font-bold uppercase tracking-wider text-branco/70;
+    }
+
+    .col-celula {
+        @apply px-4 py-3 align-middle text-sm;
+    }
+
+    /* Etiquetas (status, tipo) */
+    .selo {
+        @apply inline-block rounded-full border border-branco/40 px-3 py-0.5 text-xs;
+    }
+
+    .selo-admin {
+        @apply border-vermelho bg-vermelho text-white;
+    }
+
+    .selo-ativo {
+        @apply border-green-600 text-green-600;
+    }
+
+    .selo-inativo {
+        @apply border-branco/30 text-branco/50;
+    }
+
+    /* Tag de produto */
+    .etiqueta {
+        @apply inline-block rounded-md bg-branco/10 px-2 py-0.5 text-xs text-branco/80;
     }
 }
