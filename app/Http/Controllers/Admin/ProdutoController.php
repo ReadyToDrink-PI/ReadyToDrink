@@ -53,10 +53,11 @@ class ProdutoController extends Controller
     /** CRIAR (salvar) */
     public function store(ProdutoRequest $request): RedirectResponse
     {
+        $file = $request->file('image')->store("produto", "public");
         $produto = Produto::create($this->dadosDoFormulario($request));
-
         $produto->tags()->sync($request->input('tags', []));
-
+    
+        $produto->update(['image'=>$file]);
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto criado com sucesso.');
     }
 

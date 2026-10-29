@@ -19,6 +19,6 @@ class ClienteController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('clientes.index', compact('clientes', 'busca'));
+        return view('admin.clientes.index', compact('clientes', 'busca'));
     }
 }
