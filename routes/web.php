@@ -12,15 +12,29 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Rotas do site
+|--------------------------------------------------------------------------
+| Cada Route::get/post/... liga um endereço (URL) a um método de controller
+| ou a uma função. O ->name() cria um apelido usado pelo route('nome') nas
+| views, assim o link continua funcionando mesmo se a URL mudar.
+*/
+
 // ---------- PÚBLICO: qualquer visitante ----------
+// GET / -> HomeController@index (busca destaques e categorias e mostra a home)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
+// GET /dashboard -> admin vai para o painel; cliente volta para a home.
 Route::get('/dashboard', function () {
-    return redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'home');
+    // O ?-> evita o aviso de "possível null": o middleware 'auth' garante
+    // que existe usuário, mas o editor não sabe disso ao analisar o arquivo.
+    return redirect()->route(auth()->user()?->isAdmin() ? 'admin.dashboard' : 'home');
 })->middleware('auth')->name('dashboard');
 
 // ---------- LOGADO (cliente ou admin) ----------
+// O middleware 'auth' bloqueia quem não está logado (redireciona para /login).
 Route::middleware('auth')->group(function () {
     // Perfil: o próprio usuário edita os seus dados
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -33,12 +47,16 @@ Route::middleware('auth')->group(function () {
 });
 
 // ---------- ADMIN ----------
+// 'auth' exige login e EnsureUserIsAdmin::class retorna 403 para clientes.
+// prefix('admin') -> URLs começam com /admin; name('admin.') -> nomes começam com admin.
 Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::get('clientes', [ClienteController::class, 'index'])->name('clientes.index');   // só lista
 
-    Route::resource('produtos', ProdutoController::class)->except('show');                 // criar, editar, excluir, publicar
+    // resource cria as rotas index, create, store, edit, update e destroy de uma vez.
+    // except('show') remove a rota de visualizar um produto isolado (não usamos).
+    Route::resource('produtos', ProdutoController::class)->except('show');
 
     // Cadastro de categorias e tags (usadas no formulário de produto)
     Route::resource('categorias', CategoriaController::class)->only(['index', 'store', 'destroy']);

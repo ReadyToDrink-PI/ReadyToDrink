@@ -18,6 +18,7 @@ class Cpf implements ValidationRule
         // 11 dígitos e não pode ser tudo igual (111.111.111-11...)
         if (strlen($cpf) !== 11 || preg_match('/^(\d)\1{10}$/', $cpf)) {
             $fail('O CPF informado é inválido.');
+
             return;
         }
 
@@ -31,6 +32,7 @@ class Cpf implements ValidationRule
 
             if ((int) $cpf[$posicao] !== $digito) {
                 $fail('O CPF informado é inválido.');
+
                 return;
             }
         }

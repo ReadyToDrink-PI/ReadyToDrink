@@ -1,83 +1,58 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Rules\Cpf;
-use Carbon\Carbon;
-use Illuminate\Auth\Events\Registered;
+use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
-class RegisteredUserController extends Controller
+class ProfileController extends Controller
 {
-    /** Mostra a tela de cadastro (GET /register) */
-    public function create(): View
+    /** Mostra o formulário de perfil (GET /profile) */
+    public function edit(Request $request): View
     {
-        return view('auth.register');
+        // $request->user() é o usuário logado; a view usa essa variável $user.
+        return view('profile.edit', [
+            'user' => $request->user(),
+        ]);
     }
 
-    /** Recebe o formulário e cria o cliente (POST /register) */
-    public function store(Request $request): RedirectResponse
+    /** Salva nome e e-mail do perfil (PATCH /profile) */
+    public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        // Guarda o CPF só com números (tira pontos e traço)
-        $request->merge(['cpf' => preg_replace('/\D/', '', (string) $request->cpf)]);
+        // fill() só altera os campos validados pelo ProfileUpdateRequest.
+        $request->user()->fill($request->validated());
 
-        $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-             'cpf'      => ['required', new Cpf, 'unique:users,cpf'],
-            'dia'      => ['required', 'integer', 'between:1,31'],
-            'mes'      => ['required', 'integer', 'between:1,12'],
-            'ano'      => ['required', 'integer', 'min:1900', 'max:' . now()->year],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'termos'   => ['accepted'],
-        ], [
-            'name.required'     => 'Informe seu nome.',
-            'cpf.required'      => 'Informe seu CPF.',
-            'cpf.unique'        => 'Este CPF já está cadastrado.',
-            'dia.required'      => 'Selecione o dia.',
-            'mes.required'      => 'Selecione o mês.',
-            'ano.required'      => 'Selecione o ano.',
-            'email.required'    => 'Informe seu e-mail.',
-            'email.email'       => 'Informe um e-mail válido.',
-            'email.unique'      => 'Este e-mail já está cadastrado.',
-            'password.required' => 'Crie uma senha.',
-            'password.confirmed' => 'A confirmação não é igual à senha.',
-            'termos.accepted'   => 'Aceite os Termos e Condições de Uso.',
-        ]);
-
-        // Monta a data de nascimento a partir dos 3 selects
-        if (! checkdate((int) $request->mes, (int) $request->dia, (int) $request->ano)) {
-            throw ValidationException::withMessages(['dia' => 'Data de nascimento inválida.']);
+        // Se o e-mail mudou, ele precisa ser verificado novamente.
+        if ($request->user()->isDirty('email')) {
+            $request->user()->email_verified_at = null;
         }
 
-        $nascimento = Carbon::create((int) $request->ano, (int) $request->mes, (int) $request->dia);
+        $request->user()->save();
 
-        // Bebida alcoólica: só maiores de 18 anos
-        if ($nascimento->age < 18) {
-            throw ValidationException::withMessages(['dia' => 'É preciso ter 18 anos ou mais para se cadastrar.']);
-        }
-
-        $user = User::create([
-            'name'            => $request->name,
-            'cpf'             => $request->cpf,
-            'data_nascimento' => $nascimento,
-            'tipo'            => 'cliente',
-            'email'           => $request->email,
-            'password'        => Hash::make($request->password),
-        ]);
-
-        event(new Registered($user));
-
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
+        // Volta para a mesma tela com a mensagem "profile-updated".
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
-};
+
+    /** Exclui a conta do usuário logado (DELETE /profile) */
+    public function destroy(Request $request): RedirectResponse
+    {
+        // O formulário pede a senha atual antes de apagar a conta.
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        Auth::logout();          // encerra a sessão
+        $user->delete();         // apaga o usuário (pedidos caem junto por cascade)
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/'); // volta para a home
+    }
+}

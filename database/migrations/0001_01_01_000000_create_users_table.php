@@ -15,15 +15,15 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('cpf', 11)->nullable()->unique()->after('name'); // só números
-            $table->date('data_nascimento')->nullable()->after('cpf');
-            $table->string('tipo', 20)->default('cliente')->after('data_nascimento'); // cliente 
+            // No CREATE TABLE o MySQL não aceita ->after(); a ordem física não importa.
+            $table->string('cpf', 11)->nullable()->unique(); // só números
+            $table->date('data_nascimento')->nullable();
+            $table->string('tipo', 20)->default('cliente'); // cliente | admin
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
         });
-        
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
@@ -50,9 +50,4 @@ return new class extends Migration
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }
-
-    
 };
-
-
-

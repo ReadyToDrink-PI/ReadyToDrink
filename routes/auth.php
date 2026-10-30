@@ -11,6 +11,14 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Rotas de autenticação (Breeze)
+|--------------------------------------------------------------------------
+| 'guest' = só visitantes (quem já está logado não abre login/cadastro).
+| 'auth'  = só usuários logados (verificação de e-mail, troca de senha...).
+*/
+
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
