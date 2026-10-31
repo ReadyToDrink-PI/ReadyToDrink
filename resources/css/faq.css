@@ -1,0 +1,279 @@
+/* ===== CONFIGURAÇÕES GERAIS ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #000;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+main {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 26px;
+}
+
+
+/* ===== CABEÇALHO FAQ ===== */
+
+#hero {
+    min-height: 170px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    padding: 35px 0;
+}
+
+#hero h1 {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: 20px;
+
+    /* Compensa o espaço da última letra */
+    padding-left: 20px;
+}
+
+#hero p {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+
+/* ===== CATEGORIAS ===== */
+
+.opcoes {
+    width: 100%;
+}
+
+.categoria {
+    margin-bottom: 14px;
+}
+
+.categoria h2 {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+
+/* ===== MENUS EXPANSÍVEIS ===== */
+
+.menu {
+    width: 100%;
+    margin-bottom: 6px;
+
+    border: 1px solid #777;
+    background-color: #000;
+
+    transition: border-color 0.2s ease;
+}
+
+.menu:hover {
+    border-color: #fff;
+}
+
+/* Pergunta clicável */
+
+.menu summary {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    min-height: 30px;
+    padding: 7px 30px 7px 8px;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    list-style: none;
+}
+
+/* Remove a seta padrão do navegador */
+
+.menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu summary::marker {
+    content: "";
+}
+
+/* Símbolo de abrir */
+
+.menu summary::after {
+    content: "+";
+
+    position: absolute;
+    right: 8px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Símbolo de fechar */
+
+.menu[open] summary::after {
+    content: "−";
+}
+
+/* ===== RESPOSTAS ===== */
+
+.resposta {
+    border-top: 1px solid #444;
+    padding: 12px 8px;
+}
+
+.resposta p {
+    color: #ccc;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ===== TERMOS DE USO ===== */
+
+.termos summary {
+    font-weight: bold;
+}
+
+
+/* ===== ÁREA DE CONTATO ===== */
+
+#duvidas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+
+    margin-top: 65px;
+    margin-bottom: 40px;
+}
+
+.txt-duvidas {
+    flex: 1;
+}
+
+.txt-duvidas h2 {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.txt-duvidas p {
+    max-width: 300px;
+    margin-top: 12px;
+
+    color: #bbb;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.img-contato {
+    flex: 1;
+    max-width: 350px;
+}
+
+.img-contato img {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 150px;
+
+    object-fit: cover;
+}
+
+
+/* ===== RESPONSIVIDADE ===== */
+
+@media (max-width: 480px) {
+
+    main {
+        padding: 0 26px;
+    }
+
+    #hero {
+        min-height: 105px;
+        padding: 25px 0;
+    }
+
+    #hero h1 {
+        font-size: 36px;
+        letter-spacing: 12px;
+        padding-left: 12px;
+    }
+
+    #hero p {
+        font-size: 7px;
+    }
+
+    .categoria h2 {
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .categoria {
+        margin-bottom: 8px;
+    }
+
+    .menu {
+        margin-bottom: 6px;
+    }
+
+    .menu summary {
+        min-height: 24px;
+        padding: 5px 22px 5px 5px;
+        font-size: 7px;
+    }
+
+    .menu summary::after {
+        right: 5px;
+        font-size: 11px;
+    }
+
+    .resposta {
+        padding: 8px 5px;
+    }
+
+    .resposta p {
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    #duvidas {
+        align-items: flex-start;
+        gap: 12px;
+        margin-top: 40px;
+    }
+
+    .txt-duvidas h2 {
+        font-size: 25px;
+    }
+
+    .txt-duvidas p {
+        font-size: 8px;
+    }
+
+    .img-contato {
+        min-width: 0;
+    }
+
+    .img-contato img {
+        min-height: 90px;
+    }
+}

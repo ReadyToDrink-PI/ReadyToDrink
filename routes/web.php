@@ -25,6 +25,14 @@ use Illuminate\Support\Facades\Route;
 // GET / -> HomeController@index (busca destaques e categorias e mostra a home)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/faq', function(){
+    return view('faq');
+});
+
+Route::get('/cart', function(){
+    return view('cart');
+});
+
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
 // GET /dashboard -> admin vai para o painel; cliente volta para a home.
 Route::get('/dashboard', function () {

@@ -1,0 +1,480 @@
+/* ============================= */
+/* FILTRO */
+/* ============================= */
+
+.filter-container {
+    width: 100%;
+    max-width: 350px;
+    padding: 20px;
+    background-color: #000;
+    color: #fff;
+    font-family: 'Figtree', sans-serif;
+}
+
+.filter-header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.filter-header p {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #ccc;
+}
+
+.filter-section {
+    margin-top: 18px;
+}
+
+.filter-section hr {
+    border: none;
+    border-top: 1px solid #777;
+    margin-bottom: 15px;
+}
+
+.filter-section h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 400;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.filter-section h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 23px;
+    font-weight: 700;
+    text-transform: capitalize;
+    margin-bottom: 15px;
+}
+
+
+/* ============================= */
+/* CATEGORIAS */
+/* ============================= */
+
+.select-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 15px;
+
+    background-color: #858585;
+    color: #000;
+
+    border-radius: 12px;
+    cursor: pointer;
+
+    font-size: 12px;
+    transition: background-color 0.2s ease;
+}
+
+.select input {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+
+    background-color: #000;
+    cursor: pointer;
+
+    display: grid;
+    place-content: center;
+}
+
+.select input:checked {
+    background-color: #000;
+}
+
+.select input:checked::before {
+    content: "✓";
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.select:has(input:checked) {
+    background-color: #D9D9D9;
+}
+
+
+/* ============================= */
+/* PREÇOS */
+/* ============================= */
+
+.prices {
+    border: 1px solid #D9D9D9;
+    padding: 15px 12px;
+}
+
+.price-slider {
+    margin-bottom: 12px;
+}
+
+.range-inputs {
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+}
+
+.range-inputs input {
+    position: absolute;
+    width: 100%;
+    pointer-events: none;
+    appearance: none;
+    background: transparent;
+}
+
+.range-inputs input::-webkit-slider-runnable-track {
+    height: 8px;
+    background: #D9D9D9;
+    border-radius: 10px;
+}
+
+.range-inputs input::-moz-range-track {
+    height: 8px;
+    background: #D9D9D9;
+    border-radius: 10px;
+}
+
+.range-inputs input::-webkit-slider-thumb {
+    appearance: none;
+    pointer-events: auto;
+
+    width: 15px;
+    height: 15px;
+
+    background: #85000D;
+    border-radius: 50%;
+
+    cursor: pointer;
+    margin-top: -3.5px;
+}
+
+.range-inputs input::-moz-range-thumb {
+    pointer-events: auto;
+
+    width: 15px;
+    height: 15px;
+
+    background: #85000D;
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+
+    font-family: 'Cinzel', serif;
+    font-size: 7px;
+    color: #ccc;
+}
+
+.price-values {
+    display: flex;
+    gap: 8px;
+}
+
+.price-values label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    width: 50%;
+    padding: 5px;
+
+    background-color: #D9D9D9;
+    color: #000;
+}
+
+.price-values input {
+    width: 100%;
+    min-width: 0;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #000;
+    font-family: 'Figtree', sans-serif;
+}
+
+.price-values input::placeholder {
+    color: #555;
+    font-size: 11px;
+}
+
+
+/* ============================= */
+/* PESQUISA */
+/* ============================= */
+
+.search {
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.search input {
+    width: 100%;
+    height: 36px;
+
+    padding: 0 13px;
+
+    background-color: #D9D9D9;
+    color: #000;
+
+    border: none;
+    border-radius: 12px;
+    outline: none;
+
+    font-family: 'Figtree', sans-serif;
+    font-size: 12px;
+}
+
+.search input::placeholder {
+    color: #333;
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+}
+
+
+/* ============================= */
+/* ORIGEM */
+/* ============================= */
+
+.origin-options {
+    display: flex;
+    gap: 8px;
+}
+
+.origem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    min-height: 36px;
+
+    border: 1px solid #D9D9D9;
+    cursor: pointer;
+
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+.origem input {
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    margin-right: 7px;
+
+    background: #000;
+    border: 1px solid #fff;
+
+    cursor: pointer;
+}
+
+.origem input:checked::before {
+    content: "✓";
+    display: block;
+
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+}
+
+.origem:has(input:checked) {
+    background-color: #333;
+}
+
+
+/* ============================= */
+/* INGREDIENTES */
+/* ============================= */
+
+.ingredient-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.opcao {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 8px 12px;
+
+    background-color: #858585;
+    color: #000;
+
+    border-radius: 12px;
+    cursor: pointer;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    transition: background-color 0.2s ease;
+}
+
+.opcao input {
+    appearance: none;
+    flex-shrink: 0;
+
+    width: 16px;
+    height: 16px;
+
+    background-color: #000;
+    cursor: pointer;
+
+    display: grid;
+    place-content: center;
+}
+
+.opcao input:checked::before {
+    content: "✓";
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.opcao:has(input:checked) {
+    background-color: #D9D9D9;
+}
+
+
+/* ============================= */
+/* RESTRIÇÕES */
+/* ============================= */
+
+#restrictions {
+    margin-top: 150px;
+}
+
+.restriction-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.restri {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 36px;
+
+    padding: 8px 15px;
+
+    background-color: #D9D9D9;
+    color: #000;
+
+    border-radius: 12px;
+    cursor: pointer;
+
+    font-size: 12px;
+}
+
+.restri input {
+    appearance: none;
+
+    width: 16px;
+    height: 16px;
+
+    background-color: #000;
+    cursor: pointer;
+
+    display: grid;
+    place-content: center;
+}
+
+.restri input:checked::before {
+    content: "✓";
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+
+/* ============================= */
+/* BOTÃO PESQUISAR */
+/* ============================= */
+
+.filter-button {
+    display: block;
+
+    width: 65%;
+    min-height: 45px;
+
+    margin: 30px auto 10px;
+
+    background-color: #B41019;
+    color: #fff;
+
+    border: none;
+    border-radius: 10px;
+
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.filter-button:hover {
+    background-color: #85000D;
+}
+
+/* ============================= */
+/* RESPONSIVIDADE */
+/* ============================= */
+
+.filter-container,
+.filter-container * {
+    box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+    .filter-container {
+        max-width: 100%;
+        padding: 20px;
+    }
+
+    .filter-header h1 {
+        font-size: 21px;
+    }
+
+    .filter-section h2 {
+        font-size: 22px;
+    }
+
+    .opcao {
+        font-size: 10px;
+        padding: 8px 10px;
+    }
+
+    .filter-button {
+        width: 65%;
+    }
+}

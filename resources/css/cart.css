@@ -1,0 +1,259 @@
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #000;
+}
+
+.cart-page {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #000;
+    color: #fff;
+
+    padding: 20px 28px;
+    box-sizing: border-box;
+
+    font-family: 'Figtree', sans-serif;
+}
+
+.cart-page * {
+    box-sizing: border-box;
+}
+
+.cart-content {
+    width: 100%;
+    margin: 0 auto;
+}
+
+
+/* CABEÇALHO */
+
+.cart-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 0 20px;
+}
+
+.cart-header img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+}
+
+
+/* CHECK */
+
+.cart-progress {
+    width: 100%;
+    border: 1px solid #777;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.cart-progress h1 {
+    font-size: 20px;
+    padding: 8px;
+    font-weight: 700;
+}
+
+
+/* CARRINHO VAZIO */
+
+.cart-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    min-height: 230px;
+
+    text-align: center;
+    padding: 20px;
+}
+
+.cart-empty h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.cart-empty p {
+    color: #aaa;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.cart-empty a {
+    display: inline-block;
+    padding: 12px 30px;
+
+    background-color: #B41019;
+    color: #fff;
+
+    border-radius: 8px;
+    text-decoration: none;
+
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+
+    transition: background-color 0.2s ease;
+}
+
+.cart-empty a:hover {
+    background-color: #85000D;
+}
+
+
+/* RESUMO DA COMPRA */
+
+.cart-summary {
+    width: 100%;
+    margin-top: 10px;
+}
+
+
+/* ENDEREÇO */
+
+.delivery-address {
+    width: 100%;
+    padding: 15px 0;
+
+    border-top: 1px solid #777;
+    border-bottom: 1px dashed #aaa;
+}
+
+.delivery-address h2 {
+    font-size: 18px;
+    font-weight: 400;
+}
+
+
+/* SUBTOTAL, FRETE E CUPONS */
+
+.cart-costs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+    padding: 15px 0;
+
+    border-bottom: 1px dashed #aaa;
+}
+
+.cart-costs div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    font-size: 16px;
+}
+
+
+/* TOTAL */
+
+.cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    padding: 12px 0 20px;
+
+    font-size: 18px;
+    font-weight: 600;
+}
+
+
+/* BOTÕES */
+
+.cart-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+}
+
+.buy-button {
+    width: 100%;
+    min-height: 55px;
+
+    background-color: #D9D9D9;
+    color: #000;
+
+    border: none;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.buy-button:hover {
+    background-color: #fff;
+}
+
+.continue-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    min-height: 35px;
+
+    background-color: #000;
+    color: #fff;
+
+    border: 1px solid #777;
+    text-decoration: none;
+
+    font-size: 11px;
+}
+
+.continue-button:hover {
+    background-color: #222;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .cart-page {
+        padding: 15px;
+    }
+
+    .cart-header img {
+        width: 55px;
+        height: 55px;
+    }
+
+    .cart-empty {
+        min-height: 210px;
+    }
+
+    .cart-empty h2 {
+        font-size: 21px;
+    }
+
+    .cart-costs div {
+        font-size: 14px;
+    }
+
+    .cart-total {
+        font-size: 17px;
+    }
+
+    .buy-button {
+        min-height: 50px;
+        font-size: 18px;
+    }
+}
