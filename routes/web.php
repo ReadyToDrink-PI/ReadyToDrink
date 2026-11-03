@@ -22,16 +22,16 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ---------- PÚBLICO: qualquer visitante ----------
-// GET / -> HomeController@index (busca destaques e categorias e mostra a home)
+// GET / -> HomeController@index (home pública, sem exigir login)
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/faq', function(){
+Route::get('/faq', function () {
     return view('faq');
-});
+})->name('faq');
 
-Route::get('/cart', function(){
+Route::get('/cart', function () {
     return view('cart');
-});
+})->name('cart');
 
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
 // GET /dashboard -> admin vai para o painel; cliente volta para a home.

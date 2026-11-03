@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Imagem em breve">
+    <rect width="800" height="600" fill="#111111"/>
+    <rect x="24" y="24" width="752" height="552" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="14 10" rx="12"/>
+    <text x="400" y="285" fill="#ffffff" font-family="Georgia, serif" font-size="38" text-anchor="middle">Imagem em breve</text>
+    <text x="400" y="330" fill="#9a9a9a" font-family="Arial, sans-serif" font-size="20" letter-spacing="4" text-anchor="middle">READY TO DRINK</text>
+</svg>
