@@ -52,6 +52,11 @@
     margin-bottom: 15px;
 }
 
+.filter-empty {
+    font-size: 12px;
+    color: #ccc;
+}
+
 
 /* ============================= */
 /* CATEGORIAS */
@@ -131,9 +136,38 @@
     align-items: center;
 }
 
+/* Trilha de fundo e trecho selecionado entre os dois controles */
+.range-inputs::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+
+    background: #D9D9D9;
+    border-radius: 10px;
+}
+
+.range-inputs::after {
+    content: "";
+    position: absolute;
+    left: var(--faixa-inicio, 0%);
+    right: var(--faixa-fim, 0%);
+
+    height: 8px;
+
+    background: #B41019;
+    border-radius: 10px;
+
+    pointer-events: none;
+}
+
 .range-inputs input {
     position: absolute;
+    z-index: 1;
+
     width: 100%;
+
     pointer-events: none;
     appearance: none;
     background: transparent;
@@ -141,13 +175,13 @@
 
 .range-inputs input::-webkit-slider-runnable-track {
     height: 8px;
-    background: #D9D9D9;
+    background: transparent;
     border-radius: 10px;
 }
 
 .range-inputs input::-moz-range-track {
     height: 8px;
-    background: #D9D9D9;
+    background: transparent;
     border-radius: 10px;
 }
 
@@ -178,9 +212,23 @@
     cursor: pointer;
 }
 
+.range-values {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 5px;
+
+    font-family: 'Figtree', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+}
+
 .range-labels {
     display: flex;
     justify-content: space-between;
+
+    margin-top: 2px;
 
     font-family: 'Cinzel', serif;
     font-size: 7px;
@@ -268,9 +316,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 5px;
 
     flex: 1;
     min-height: 36px;
+    padding: 0 8px;
 
     border: 1px solid #D9D9D9;
     cursor: pointer;
@@ -278,6 +328,13 @@
     font-family: 'Cinzel', serif;
     font-size: 10px;
     text-transform: uppercase;
+
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.origin-emoji {
+    font-size: 14px;
+    line-height: 1;
 }
 
 .origem input {
@@ -302,7 +359,9 @@
 }
 
 .origem:has(input:checked) {
-    background-color: #333;
+    background-color: #B41019;
+    border-color: #B41019;
+    color: #fff;
 }
 
 
@@ -357,7 +416,105 @@
 }
 
 .opcao:has(input:checked) {
-    background-color: #D9D9D9;
+    background-color: #F2F2F2;
+}
+
+/* Sugestões de ingredientes salvas no banco */
+.ingredient-picker {
+    position: relative;
+}
+
+.ingredient-suggestions {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+
+    max-height: 190px;
+    margin: 0;
+    padding: 4px;
+
+    overflow-y: auto;
+
+    list-style: none;
+
+    background-color: #000;
+    border: 1px solid #D9D9D9;
+    border-radius: 12px;
+
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.ingredient-suggestions[hidden] {
+    display: none;
+}
+
+.ingredient-suggestions button {
+    display: block;
+
+    width: 100%;
+    padding: 8px 12px;
+
+    background-color: transparent;
+    color: #fff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: 'Figtree', sans-serif;
+    font-size: 12px;
+    text-align: left;
+    text-transform: capitalize;
+
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.ingredient-suggestions button:hover,
+.ingredient-suggestions button:focus {
+    background-color: #B41019;
+    outline: none;
+}
+
+/* Ingredientes escolhidos na pesquisa */
+.ingredient-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-top: 10px;
+}
+
+.ingredient-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 10px;
+
+    background-color: #F2F2F2;
+    color: #000;
+
+    border-radius: 12px;
+
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.ingredient-chip button {
+    padding: 0;
+
+    background: transparent;
+    color: #85000D;
+
+    border: none;
+
+    font-size: 17px;
+    line-height: 1;
+
+    cursor: pointer;
 }
 
 
@@ -392,6 +549,12 @@
     cursor: pointer;
 
     font-size: 12px;
+
+    transition: background-color 0.2s ease;
+}
+
+.restri:has(input:checked) {
+    background-color: #F2F2F2;
 }
 
 .restri input {
@@ -444,6 +607,26 @@
 
 .filter-button:hover {
     background-color: #85000D;
+}
+
+.filter-clear {
+    display: block;
+
+    width: fit-content;
+    margin: 0 auto 10px;
+
+    color: #ccc;
+
+    font-family: 'Figtree', sans-serif;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    transition: color 0.2s ease;
+}
+
+.filter-clear:hover {
+    color: #fff;
 }
 
 /* ============================= */

@@ -19,16 +19,16 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'data_nascimento'   => 'date',
-            'password'          => 'hashed',
+            'data_nascimento' => 'date',
+            'password' => 'hashed',
         ];
     }
 
-    /** É administrador? (tipo = admin) */
-   public function isAdmin(): bool
-{
-    return $this->tipo === 'admin';
-}
+    /** Pode acessar o painel e cadastrar produtos? */
+    public function isAdmin(): bool
+    {
+        return in_array($this->tipo, ['admin', 'adega', 'distribuidora'], true);
+    }
 
     public function pedidos(): HasMany
     {
@@ -40,6 +40,4 @@ class User extends Authenticatable
     {
         return preg_replace('/(\d{3})(\d{3})(\d{3})(\d{2})/', '$1.$2.$3-$4', (string) $this->cpf);
     }
-
-    
 }

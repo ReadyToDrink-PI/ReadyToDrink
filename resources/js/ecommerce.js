@@ -1,92 +1,283 @@
-
 document.addEventListener('DOMContentLoaded', () => {
+    configurarPrecos();
+    configurarIngredientes();
+});
 
-    // CARDS DE PRODUTOS
-    const products = document.querySelectorAll('.product-card');
+/* =========================================
+   PREÇOS: slider + campos digitáveis
+========================================= */
 
-    // CONFIGURAÇÃO
-    const productsPerPage = 9;
+function configurarPrecos() {
+    const secao = document.querySelector('#prices');
 
-    const totalPages = Math.ceil(
-        products.length / productsPerPage
-    );
-
-    const pagination = document.querySelector('#pages');
-
-    let currentPage = 1;
-
-    // EXIBIR PRODUTOS DA PÁGINA ATUAL
-    function showPage(page) {
-
-        currentPage = page;
-
-        products.forEach((product, index) => {
-
-            const start = (page - 1) * productsPerPage;
-            const end = start + productsPerPage;
-
-            product.style.display =
-                index >= start && index < end
-                    ? 'block'
-                    : 'none';
-
-        });
-
-        createPagination();
+    if (!secao) {
+        return;
     }
 
-    // CRIAR BOTÕES
-    function createPagination() {
+    const rangeMin = secao.querySelector('[data-price-range="min"]');
+    const rangeMax = secao.querySelector('[data-price-range="max"]');
+    const numeroMin = secao.querySelector('[data-price-number="min"]');
+    const numeroMax = secao.querySelector('[data-price-number="max"]');
+    const labelMin = secao.querySelector('[data-price-label="min"]');
+    const labelMax = secao.querySelector('[data-price-label="max"]');
+    const trilha = secao.querySelector('.range-inputs');
 
-        pagination.innerHTML = '';
+    if (!rangeMin || !rangeMax || !numeroMin || !numeroMax) {
+        return;
+    }
 
-        // VOLTAR
-        const previous = document.createElement('button');
+    const limiteMin = Number(rangeMin.min);
+    const limiteMax = Number(rangeMax.max);
 
-        previous.textContent = '<';
-        previous.disabled = currentPage === 1;
+    const formatarMoeda = (valor) => new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+    }).format(Number(valor) || 0);
 
-        previous.addEventListener('click', () => {
-            showPage(currentPage - 1);
-        });
+    const limitar = (valor) => Math.min(limiteMax, Math.max(limiteMin, Number(valor) || 0));
 
-        pagination.appendChild(previous);
+    const desenhar = (origem = null) => {
+        let minimo = limitar(rangeMin.value);
+        let maximo = limitar(rangeMax.value);
 
-        // NÚMEROS
-        for (let i = 1; i <= totalPages; i++) {
-
-            const button = document.createElement('button');
-
-            button.textContent = String(i).padStart(2, '0');
-
-            if (i === currentPage) {
-                button.classList.add('active');
+        if (minimo > maximo) {
+            if (origem === 'numero-min') {
+                minimo = maximo;
+            } else {
+                maximo = minimo;
             }
-
-            button.addEventListener('click', () => {
-                showPage(i);
-            });
-
-            pagination.appendChild(button);
         }
 
-        // AVANÇAR
-        const next = document.createElement('button');
+        rangeMin.value = minimo;
+        rangeMax.value = maximo;
 
-        next.textContent = '>';
+        if (origem !== 'numero-min') {
+            numeroMin.value = minimo.toFixed(2);
+        }
 
-        next.disabled = currentPage === totalPages;
+        if (origem !== 'numero-max') {
+            numeroMax.value = maximo.toFixed(2);
+        }
 
-        next.addEventListener('click', () => {
-            showPage(currentPage + 1);
+        if (labelMin) {
+            labelMin.textContent = formatarMoeda(minimo);
+        }
+
+        if (labelMax) {
+            labelMax.textContent = formatarMoeda(maximo);
+        }
+
+        if (trilha) {
+            const intervalo = limiteMax - limiteMin || 1;
+
+            trilha.style.setProperty('--faixa-inicio', `${((minimo - limiteMin) / intervalo) * 100}%`);
+            trilha.style.setProperty('--faixa-fim', `${100 - ((maximo - limiteMin) / intervalo) * 100}%`);
+        }
+    };
+
+    rangeMin.addEventListener('input', () => desenhar('range-min'));
+    rangeMax.addEventListener('input', () => desenhar('range-max'));
+
+    numeroMin.addEventListener('input', () => {
+        if (numeroMin.value === '') {
+            return;
+        }
+
+        rangeMin.value = limitar(numeroMin.value);
+        desenhar('numero-min');
+    });
+
+    numeroMax.addEventListener('input', () => {
+        if (numeroMax.value === '') {
+            return;
+        }
+
+        rangeMax.value = limitar(numeroMax.value);
+        desenhar('numero-max');
+    });
+
+    [numeroMin, numeroMax].forEach((campo) => {
+        campo.addEventListener('blur', () => {
+            if (campo.value === '') {
+                campo.value = campo === numeroMin ? rangeMin.value : rangeMax.value;
+            }
+
+            desenhar();
+        });
+    });
+
+    desenhar();
+}
+
+/* =========================================
+   INGREDIENTES: sugestões do banco + chips
+========================================= */
+
+function configurarIngredientes() {
+    document.querySelectorAll('[data-ingredient-picker]').forEach((picker) => {
+        const campo = picker.querySelector('[data-ingredient-search]');
+        const lista = picker.querySelector('[data-ingredient-suggestions]');
+        const areaSelecionados = picker.querySelector('[data-ingredient-selected]');
+        const fixos = Array.from(picker.querySelectorAll('.ingredient-options input[type="checkbox"]'));
+
+        if (!campo || !lista) {
+            return;
+        }
+
+        let sugestoes = [];
+
+        try {
+            sugestoes = JSON.parse(picker.dataset.ingredients || '[]');
+        } catch {
+            sugestoes = [];
+        }
+
+        const normalizar = (texto) => String(texto ?? '').trim().toLocaleLowerCase('pt-BR');
+
+        const mapaFixos = new Map(
+            fixos.map((item) => [normalizar(item.value), item])
+        );
+
+        const nomesSelecionados = () => {
+            const nomes = new Set(
+                fixos
+                    .filter((item) => item.checked)
+                    .map((item) => normalizar(item.value))
+            );
+
+            picker.querySelectorAll('[data-ingredient-value]').forEach((item) => {
+                nomes.add(normalizar(item.value));
+            });
+
+            return nomes;
+        };
+
+        const criarChip = (nome) => {
+            const chip = document.createElement('span');
+            chip.className = 'ingredient-chip';
+            chip.dataset.ingredientChip = '';
+
+            const valor = document.createElement('input');
+            valor.type = 'hidden';
+            valor.name = 'ingredients[]';
+            valor.value = nome;
+            valor.dataset.ingredientValue = '';
+
+            const texto = document.createElement('span');
+            texto.textContent = nome;
+
+            const remover = document.createElement('button');
+            remover.type = 'button';
+            remover.dataset.ingredientRemove = '';
+            remover.setAttribute('aria-label', `Remover ${nome}`);
+            remover.textContent = '×';
+
+            chip.append(valor, texto, remover);
+            areaSelecionados?.appendChild(chip);
+        };
+
+        const adicionar = (nome) => {
+            const chave = normalizar(nome);
+
+            if (nomesSelecionados().has(chave)) {
+                return;
+            }
+
+            const opcaoFixa = mapaFixos.get(chave);
+
+            if (opcaoFixa) {
+                opcaoFixa.checked = true;
+            } else {
+                criarChip(nome);
+            }
+
+            campo.value = '';
+            renderizar();
+            campo.focus();
+        };
+
+        const renderizar = () => {
+            const termo = normalizar(campo.value);
+
+            lista.innerHTML = '';
+
+            if (termo === '') {
+                lista.hidden = true;
+                campo.setAttribute('aria-expanded', 'false');
+                return;
+            }
+
+            const selecionados = nomesSelecionados();
+
+            const encontrados = sugestoes
+                .filter((nome) => {
+                    const chave = normalizar(nome);
+
+                    return chave.includes(termo) && !selecionados.has(chave);
+                })
+                .slice(0, 8);
+
+            if (encontrados.length === 0) {
+                lista.hidden = true;
+                campo.setAttribute('aria-expanded', 'false');
+                return;
+            }
+
+            encontrados.forEach((nome) => {
+                const item = document.createElement('li');
+                const botao = document.createElement('button');
+
+                botao.type = 'button';
+                botao.textContent = nome;
+
+                botao.addEventListener('click', () => adicionar(nome));
+
+                item.appendChild(botao);
+                lista.appendChild(item);
+            });
+
+            lista.hidden = false;
+            campo.setAttribute('aria-expanded', 'true');
+        };
+
+        campo.addEventListener('input', renderizar);
+        campo.addEventListener('focus', renderizar);
+
+        campo.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                lista.hidden = true;
+                campo.setAttribute('aria-expanded', 'false');
+                return;
+            }
+
+            if (event.key === 'Enter') {
+                const primeiraSugestao = lista.querySelector('button');
+
+                if (primeiraSugestao && !lista.hidden) {
+                    event.preventDefault();
+                    adicionar(primeiraSugestao.textContent);
+                }
+            }
         });
 
-        pagination.appendChild(next);
-    }
+        fixos.forEach((item) => item.addEventListener('change', renderizar));
 
-    // INICIAR
-    if (products.length > 0) {
-        showPage(1);
-    }
+        areaSelecionados?.addEventListener('click', (event) => {
+            const botao = event.target.closest('[data-ingredient-remove]');
 
-});
+            if (!botao) {
+                return;
+            }
+
+            botao.closest('[data-ingredient-chip]')?.remove();
+            renderizar();
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!picker.contains(event.target)) {
+                lista.hidden = true;
+                campo.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+}

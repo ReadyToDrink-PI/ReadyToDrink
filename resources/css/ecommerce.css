@@ -166,7 +166,7 @@ body {
     left: 50%;
 
     width: 180vw;
-    height: 170px;
+    height: 250px;
 
     background-color: #350006;
 
@@ -199,32 +199,6 @@ body {
 }
 
 /* =========================================
-   SELOS DA LOJA
-========================================= */
-
-.ecommerce-main > .search > .selo {
-    grid-column: 1 / -1;
-
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-
-    gap: 100px;
-
-    width: 100%;
-    margin-top: 5px;
-}
-
-.ecommerce-main > .search > .selo img {
-    width: 300px;
-    height: 38px;
-
-    object-fit: contain;
-
-    cursor: pointer;
-}
-
-/* =========================================
    CARDS DOS PRODUTOS
 ========================================= */
 
@@ -243,7 +217,7 @@ body {
     z-index: 1;
 }
 
-.product-card img {
+.product-card > img {
     width: 100%;
     aspect-ratio: 3 / 4;
 
@@ -256,7 +230,17 @@ body {
     font-family: 'Cinzel', serif;
     font-size: 14px;
 
-    margin: 12px 0;
+    margin: 12px 0 6px;
+}
+
+.product-price {
+    margin: 0 0 12px;
+
+    text-align: center;
+
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 700;
 }
 
 .product-card .btn {
@@ -279,10 +263,58 @@ body {
     text-decoration: none;
 
     border: 1px solid #888;
+
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
 }
 
 .product-card .product-cart {
     background-color: #B41019;
+}
+
+/* Selos de categoria no canto superior direito do card */
+.product-selos {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.product-selos img {
+    width: 30px;
+    height: auto;
+
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+}
+
+/* Nenhum produto encontrado */
+.no-products {
+    grid-column: 1 / -1;
+
+    padding: 70px 20px;
+
+    text-align: center;
+
+    color: #ccc;
+}
+
+.no-products p {
+    margin-bottom: 14px;
+
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+}
+
+.no-products a {
+    color: #B41019;
+
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    text-transform: uppercase;
 }
 
 
@@ -354,7 +386,12 @@ body {
     margin: 45px auto;
 }
 
-#pages button {
+#pages button,
+#pages .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     width: 30px;
     height: 30px;
 
@@ -365,18 +402,21 @@ body {
 
     font-family: 'Cinzel', serif;
     font-size: 11px;
+    text-decoration: none;
 
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 #pages button:hover:not(:disabled),
-#pages button.active {
+#pages .page-link:hover,
+#pages .page-link.active {
     background-color: #B41019;
     border-color: #B41019;
 }
 
-#pages button:disabled {
+#pages button:disabled,
+#pages .page-link.disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
@@ -390,17 +430,6 @@ body {
     .ecommerce-main > .search {
         grid-template-columns: minmax(0, 1fr) 100px;
         gap: 7px;
-    }
-
-    .ecommerce-main > .search > .selo {
-        justify-content: center;
-        gap: 8px;
-    }
-
-    .ecommerce-main > .search > .selo img {
-        width: 30%;
-        max-width: 110px;
-        height: auto;
     }
 
     .ecommerce-content::before {

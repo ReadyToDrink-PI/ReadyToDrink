@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PedidoController as AdminPedidoController;
 use App\Http\Controllers\Admin\ProdutoController;
 use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\EcommerceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProfileController;
@@ -33,9 +34,7 @@ Route::get('/cart', function () {
     return view('cart');
 })->name('cart');
 
-Route::get('/search', function () {
-    return view('ecommerce');
-})->name('ecommerce');
+Route::get('/search', [EcommerceController::class, 'index'])->name('ecommerce');
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
 // GET /dashboard -> admin vai para o painel; cliente volta para a home.
 Route::get('/dashboard', function () {
