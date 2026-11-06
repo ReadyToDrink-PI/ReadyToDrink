@@ -33,6 +33,9 @@ Route::get('/cart', function () {
     return view('cart');
 })->name('cart');
 
+Route::get('/search', function () {
+    return view('ecommerce');
+})->name('ecommerce');
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
 // GET /dashboard -> admin vai para o painel; cliente volta para a home.
 Route::get('/dashboard', function () {

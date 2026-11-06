@@ -1,0 +1,413 @@
+
+/* =========================================
+   CONFIGURAÇÕES GERAIS
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+
+    background-color: #000;
+    color: #fff;
+
+    overflow-x: hidden;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+
+/* =========================================
+   HERO
+========================================= */
+
+#hero {
+    width: 100%;
+    background-color: #000;
+}
+
+/* =========================================
+   BARRA DE PESQUISA DOS PRODUTOS
+========================================= */
+
+.ecommerce-main > .search {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 130px;
+
+    gap: 10px;
+
+    width: 100%;
+    align-items: center;
+}
+
+/* Campo de pesquisa */
+
+.ecommerce-main > .search > input {
+    width: 100%;
+    height: 42px;
+
+    padding: 0 15px;
+
+    background-color: #fff;
+    color: #000;
+
+    border: 1px solid #888;
+    border-radius: 7px;
+
+    outline: none;
+
+    font-family: 'Figtree', sans-serif;
+    font-size: 13px;
+}
+
+.ecommerce-main > .search > input:focus {
+    border-color: #B41019;
+}
+
+/* Botão pesquisar */
+
+.ecommerce-main > .search > button {
+    height: 42px;
+
+    background-color: #B41019;
+    color: #fff;
+
+    border: none;
+    border-radius: 7px;
+
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.ecommerce-main > .search > button:hover {
+    background-color: #85000D;
+}
+
+/* =========================================
+   ÁREA PRINCIPAL DO E-COMMERCE
+========================================= */
+
+.ecommerce-content {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 320px;
+
+    gap: 35px;
+
+    width: 100%;
+    max-width: 1500px;
+
+    margin: 0 auto;
+    padding: 30px 4%;
+    
+    background-color: #000;
+
+    isolation: isolate;
+}
+
+
+/* =========================================
+   FAIXAS VERMELHAS DO FUNDO
+========================================= */
+
+.ecommerce-content {
+    position: relative;
+    isolation: isolate;
+
+    /* IMPORTANTE: permite que as faixas ultrapassem o conteúdo */
+    overflow: visible;
+
+    /* Remove o fundo para as faixas aparecerem atrás dos elementos */
+    background: transparent;
+}
+
+.ecommerce-content::before {
+    content: "";
+
+    position: absolute;
+
+    /* Posicionamento */
+    top: 100px;
+    left: 50%;
+
+    /* Largura maior que a tela */
+    width: 180vw;
+    height: 250px;
+
+    background-color: #430008;
+
+    /* Centraliza e rotaciona */
+    transform: translateX(-50%) rotate(18deg);
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+.ecommerce-content::after {
+    content: "";
+
+    position: absolute;
+
+    top: 750px;
+    left: 50%;
+
+    width: 180vw;
+    height: 170px;
+
+    background-color: #350006;
+
+    transform: translateX(-50%) rotate(-8deg);
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* =========================================
+   COLUNA DOS PRODUTOS
+========================================= */
+
+.ecommerce-main {
+    min-width: 0;
+    width: 100%;
+
+    background: transparent;
+}
+
+#drinks {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 35px 25px;
+
+    width: 100%;
+    margin-top: 55px;
+}
+
+/* =========================================
+   SELOS DA LOJA
+========================================= */
+
+.ecommerce-main > .search > .selo {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 100px;
+
+    width: 100%;
+    margin-top: 5px;
+}
+
+.ecommerce-main > .search > .selo img {
+    width: 300px;
+    height: 38px;
+
+    object-fit: contain;
+
+    cursor: pointer;
+}
+
+/* =========================================
+   CARDS DOS PRODUTOS
+========================================= */
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    padding: 10px;
+
+    background-color: #000;
+
+    border: 1px solid #888;
+
+    position: relative;
+    z-index: 1;
+}
+
+.product-card img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+
+    object-fit: cover;
+}
+
+.product-card h4 {
+    text-align: center;
+
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+
+    margin: 12px 0;
+}
+
+.product-card .btn {
+    display: flex;
+    gap: 8px;
+
+    width: 100%;
+}
+
+.product-card .btn a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+
+    padding: 8px 5px;
+
+    color: #fff;
+    text-decoration: none;
+
+    border: 1px solid #888;
+}
+
+.product-card .product-cart {
+    background-color: #B41019;
+}
+
+
+/* =========================================
+   COLUNA DOS FILTROS
+========================================= */
+
+.filtros {
+    width: 100%;
+    min-width: 0;
+
+    position: relative;
+    z-index: 2;
+
+    background-color: transparent;
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .ecommerce-content {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    #drinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .ecommerce-content {
+        display: flex;
+        flex-direction: column;
+
+        padding: 20px 15px;
+    }
+
+    .filtros {
+        order: -1;
+        width: 100%;
+    }
+
+    #drinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+}
+
+/* =========================================
+   PAGINAÇÃO DOS PRODUTOS
+========================================= */
+
+
+#pages {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 45px auto;
+}
+
+#pages button {
+    width: 30px;
+    height: 30px;
+
+    background-color: #000;
+    color: #fff;
+
+    border: 1px solid #888;
+
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#pages button:hover:not(:disabled),
+#pages button.active {
+    background-color: #B41019;
+    border-color: #B41019;
+}
+
+#pages button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVIDADE DA PESQUISA
+========================================= */
+
+@media (max-width: 650px) {
+
+    .ecommerce-main > .search {
+        grid-template-columns: minmax(0, 1fr) 100px;
+        gap: 7px;
+    }
+
+    .ecommerce-main > .search > .selo {
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .ecommerce-main > .search > .selo img {
+        width: 30%;
+        max-width: 110px;
+        height: auto;
+    }
+
+    .ecommerce-content::before {
+        width: 220vw;
+    }
+
+    .ecommerce-content::after {
+        width: 220vw;
+    }
+}
