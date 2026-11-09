@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    {{-- <x-app-layout forcar-escuro> deixa a página sempre no tema escuro (usada no catálogo) --}}
+    @php($forcarEscuro = $attributes->has('forcar-escuro'))
+
     <head>
         @include('partials.head')
+
+        {{-- Cada página pode acrescentar CSS/JS próprios com @push('head') --}}
+        @stack('head')
     </head>
 
     <body class="min-h-screen bg-preto font-sans text-branco antialiased">
@@ -12,14 +18,8 @@
 
         @include('layouts.navigation')
 
-        {{-- Mensagens de sucesso / erro de qualquer tela --}}
-        @if (session('sucesso') || session('erro'))
-            <div class="mx-auto max-w-5xl px-4 pt-4 sm:px-6">
-                <div class="rounded-2xl border px-4 py-3 text-sm {{ session('erro') ? 'border-vermelho text-red-500' : 'border-branco/30' }}">
-                    {{ session('sucesso') ?? session('erro') }}
-                </div>
-            </div>
-        @endif
+        {{-- Avisos de sucesso / erro (somem sozinhos) --}}
+        @include('partials.avisos')
 
         @isset($header)
             <header class="border-b border-branco/20">
@@ -28,5 +28,10 @@
         @endisset
 
         <main>{{ $slot }}</main>
+
+        {{-- Rodapé: aparece em todas as telas, menos no painel do admin --}}
+        @unless (request()->routeIs('admin.*'))
+            <x-rodape />
+        @endunless
     </body>
 </html>

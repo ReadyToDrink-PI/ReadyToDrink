@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="font-cinzel-deco text-3xl uppercase">Novo produto</h1>
+        <h1 class="font-cinzel-deco text-3xl uppercase text-center">Novo produto</h1>
     </x-slot>
 
     <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">

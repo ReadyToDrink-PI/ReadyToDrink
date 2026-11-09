@@ -1,3 +1,8 @@
+// Classes Tailwind dos itens que o JavaScript cria na hora
+const CLASSE_CHIP = 'inline-flex items-center gap-2 rounded-xl bg-[#F2F2F2] px-2.5 py-1.5 text-[11px] font-bold capitalize text-black';
+const CLASSE_REMOVER = 'cursor-pointer border-0 bg-transparent p-0 text-[17px] leading-none text-[#85000D]';
+const CLASSE_SUGESTAO = 'block w-full cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 text-left text-xs capitalize text-white transition hover:bg-vermelho focus:bg-vermelho focus:outline-none';
+
 document.addEventListener('DOMContentLoaded', () => {
     configurarPrecos();
     configurarIngredientes();
@@ -20,7 +25,7 @@ function configurarPrecos() {
     const numeroMax = secao.querySelector('[data-price-number="max"]');
     const labelMin = secao.querySelector('[data-price-label="min"]');
     const labelMax = secao.querySelector('[data-price-label="max"]');
-    const trilha = secao.querySelector('.range-inputs');
+    const trilha = secao.querySelector('[data-price-track]');
 
     if (!rangeMin || !rangeMax || !numeroMin || !numeroMax) {
         return;
@@ -118,7 +123,7 @@ function configurarIngredientes() {
         const campo = picker.querySelector('[data-ingredient-search]');
         const lista = picker.querySelector('[data-ingredient-suggestions]');
         const areaSelecionados = picker.querySelector('[data-ingredient-selected]');
-        const fixos = Array.from(picker.querySelectorAll('.ingredient-options input[type="checkbox"]'));
+        const fixos = Array.from(picker.querySelectorAll('[data-ingredient-fixed] input[type="checkbox"]'));
 
         if (!campo || !lista) {
             return;
@@ -154,7 +159,7 @@ function configurarIngredientes() {
 
         const criarChip = (nome) => {
             const chip = document.createElement('span');
-            chip.className = 'ingredient-chip';
+            chip.className = CLASSE_CHIP;
             chip.dataset.ingredientChip = '';
 
             const valor = document.createElement('input');
@@ -168,6 +173,7 @@ function configurarIngredientes() {
 
             const remover = document.createElement('button');
             remover.type = 'button';
+            remover.className = CLASSE_REMOVER;
             remover.dataset.ingredientRemove = '';
             remover.setAttribute('aria-label', `Remover ${nome}`);
             remover.textContent = '×';
@@ -228,6 +234,7 @@ function configurarIngredientes() {
                 const botao = document.createElement('button');
 
                 botao.type = 'button';
+                botao.className = CLASSE_SUGESTAO;
                 botao.textContent = nome;
 
                 botao.addEventListener('click', () => adicionar(nome));

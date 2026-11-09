@@ -37,7 +37,7 @@ class DashboardController extends Controller
             'periodo'      => $periodo,
             'totalPedidos' => $pedidos->count(),
             'vendas'       => $pedidos->sum('total'),
-            'novos'        => Pedido::where('status', 'recebido')->count(),
+            'novos'        => Pedido::where('status', 'pendente')->count(),
             'clientes'     => User::where('tipo', 'cliente')->count(),
             'publicados'   => Produto::where('ativo', true)->count(),
             'top'          => $top,

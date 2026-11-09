@@ -4,196 +4,141 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use App\Models\Produto;
-use App\Models\Tag;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class EcommerceController extends Controller
 {
-    /** Opções fixas de ingredientes (valor enviado => texto exibido). */
-    public const INGREDIENTES_FIXOS = [
-        'frutas cítricas' => 'Frutas Cítricas',
+    /** Ingredientes que aparecem como caixinhas fixas no filtro: valor => texto na tela */
+    private const INGREDIENTES_FIXOS = [
+        'frutas cítricas'  => 'Frutas Cítricas',
         'frutas vermelhas' => 'Frutas Vermelhas',
-        'energético' => 'Energético',
-        'chá' => 'Chá',
-        'gás' => 'Gás',
+        'energético'       => 'Energético',
+        'gin'              => 'Gin',
+        'vodka'            => 'Vodka',
+        'rum'              => 'Rum',
     ];
 
-    /**
-     * Vitrine pública: pesquisa e filtros usam os produtos, categorias e tags do banco.
-     */
-    public function index(Request $request): View
+    private const RESTRICOES = ['zero lactose', 'light', 'diet'];
+
+    /** Catálogo com busca e todos os filtros (categorias, preço, estabelecimento, origem, ingredientes, restrições) */
+    public function index(Request $request)
     {
-        $busca = trim((string) $request->query('busca', ''));
-        $estabelecimento = trim((string) $request->query('establishment', ''));
+        // ---------- O que a pessoa escolheu ----------
+        $busca           = trim((string) $request->query('busca'));
+        $estabelecimento = trim((string) $request->query('establishment'));
+        $origem          = in_array($request->query('origin'), ['nacional', 'internacional'], true) ? $request->query('origin') : null;
 
-        $categoriasSelecionadas = collect((array) $request->query('categories', []))
-            ->filter(fn ($id) => is_numeric($id))
-            ->map(fn ($id) => (int) $id)
-            ->unique()
-            ->values()
-            ->all();
+        $categoriasSelecionadas   = array_map('intval', array_filter((array) $request->query('categories')));
+        $ingredientesSelecionados = $this->lista($request->query('ingredients'));
+        $restricoesSelecionadas   = array_values(array_intersect($this->lista($request->query('restrictions')), self::RESTRICOES));
 
-        $origem = $request->query('origin');
-        $origemSelecionada = is_string($origem) && in_array($origem, ['nacional', 'internacional'], true)
-            ? $origem
-            : null;
+        // ---------- Faixa de preço (menor e maior preço publicados) ----------
+        $precoMinBanco = (float) Produto::where('ativo', true)->min('preco');
+        $precoMaxBanco = (float) Produto::where('ativo', true)->max('preco');
 
-        $ingredientesSelecionados = $this->listaNormalizada($request->query('ingredients', []));
-        $restricoesSelecionadas = $this->listaNormalizada($request->query('restrictions', []));
+        $precoMin = $this->preco($request->query('price_min'), $precoMinBanco, $precoMinBanco, $precoMaxBanco);
+        $precoMax = $this->preco($request->query('price_max'), $precoMaxBanco, $precoMinBanco, $precoMaxBanco);
 
-        $precoMin = $this->valorNumerico($request->query('price_min'));
-        $precoMax = $this->valorNumerico($request->query('price_max'));
-
-        if ($precoMin !== null && $precoMax !== null && $precoMin > $precoMax) {
+        if ($precoMin > $precoMax) {
             [$precoMin, $precoMax] = [$precoMax, $precoMin];
         }
 
-        $faixa = Produto::query()
+        // Posição (em %) das bolinhas do slider
+        $faixa         = max($precoMaxBanco - $precoMinBanco, 0.01);
+        $percentualMin = round(($precoMin - $precoMinBanco) / $faixa * 100, 2);
+        $percentualMax = round(($precoMax - $precoMinBanco) / $faixa * 100, 2);
+
+        // ---------- Consulta ----------
+        $query = Produto::with(['categoria', 'tags'])
             ->where('ativo', true)
-            ->selectRaw('MIN(preco) AS minimo, MAX(preco) AS maximo')
-            ->first();
+            ->when($busca !== '', function ($q) use ($busca) {
+                $q->where(function ($q) use ($busca) {
+                    $q->where('nome', 'like', "%{$busca}%")
+                      ->orWhereHas('tags', fn ($t) => $t->where('nome', 'like', "%{$busca}%"));
+                });
+            })
+            ->when($categoriasSelecionadas, fn ($q) => $q->whereIn('categoria_id', $categoriasSelecionadas))
+            ->when($precoMin > $precoMinBanco, fn ($q) => $q->where('preco', '>=', $precoMin))
+            ->when($precoMax < $precoMaxBanco, fn ($q) => $q->where('preco', '<=', $precoMax))
+            ->when($estabelecimento !== '', fn ($q) => $q->where('estabelecimento', 'like', "%{$estabelecimento}%"))
+            ->when($origem, fn ($q) => $q->where('origem', $origem));
 
-        $precoMinBanco = (float) ($faixa?->minimo ?? 0);
-        $precoMaxBanco = (float) ($faixa?->maximo ?? 1000);
-
-        if ($precoMaxBanco <= $precoMinBanco) {
-            $precoMaxBanco = $precoMinBanco + 1;
+        // O produto precisa ter TODOS os ingredientes e restrições marcados
+        foreach ($ingredientesSelecionados as $ingrediente) {
+            $query->whereJsonContains('ingredientes', $ingrediente);
+        }
+        foreach ($restricoesSelecionadas as $restricao) {
+            $query->whereJsonContains('restricoes', $restricao);
         }
 
-        $precoMinSelecionado = max($precoMinBanco, min($precoMaxBanco, $precoMin ?? $precoMinBanco));
-        $precoMaxSelecionado = max($precoMinSelecionado, min($precoMaxBanco, $precoMax ?? $precoMaxBanco));
+        $produtos = $query->latest()->paginate(9)->withQueryString();
 
-        $intervaloPreco = $precoMaxBanco - $precoMinBanco;
-        $percentualMin = $intervaloPreco > 0
-            ? (($precoMinSelecionado - $precoMinBanco) / $intervaloPreco) * 100
-            : 0;
-        $percentualMax = $intervaloPreco > 0
-            ? (($precoMaxSelecionado - $precoMinBanco) / $intervaloPreco) * 100
-            : 100;
-
-        $produtos = Produto::query()
-            ->with(['categoria', 'tags'])
-            ->where('ativo', true)
-            ->when($busca !== '', fn (Builder $query) => $this->aplicarBusca($query, $busca))
-            ->when($categoriasSelecionadas !== [], fn (Builder $query) => $query->whereIn('categoria_id', $categoriasSelecionadas))
-            ->when($precoMin !== null, fn (Builder $query) => $query->where('preco', '>=', $precoMin))
-            ->when($precoMax !== null, fn (Builder $query) => $query->where('preco', '<=', $precoMax))
-            ->when($estabelecimento !== '', fn (Builder $query) => $this->aplicarBusca($query, $estabelecimento))
-            ->when($origemSelecionada !== null, fn (Builder $query) => $this->aplicarOrigem($query, $origemSelecionada))
-            ->when(
-                $ingredientesSelecionados !== [],
-                fn (Builder $query) => $query->whereHas(
-                    'tags',
-                    fn (Builder $tag) => $tag->whereIn('nome', $ingredientesSelecionados)
-                )
-            )
-            ->when(
-                $restricoesSelecionadas !== [],
-                fn (Builder $query) => $query->whereHas(
-                    'tags',
-                    fn (Builder $tag) => $tag->whereIn('nome', $restricoesSelecionadas)
-                )
-            )
-            ->orderByDesc('destaque')
-            ->orderBy('nome')
-            ->paginate(9)
-            ->withQueryString();
-
-        $temFiltros = $busca !== ''
-            || $estabelecimento !== ''
-            || $categoriasSelecionadas !== []
-            || $origemSelecionada !== null
-            || $ingredientesSelecionados !== []
-            || $restricoesSelecionadas !== []
-            || $precoMin !== null
-            || $precoMax !== null;
-
-        // Diferencia "catálogo ainda vazio" de "nenhum resultado para os filtros".
-        $catalogoVazio = Produto::query()->where('ativo', true)->doesntExist();
+        // Sugestões do campo "Pesquisar ingredientes": todos os ingredientes já cadastrados
+        $sugestoes = Produto::where('ativo', true)->whereNotNull('ingredientes')
+            ->pluck('ingredientes')->flatten()
+            ->map(fn ($i) => mb_strtolower($i))->unique()->sort()->values();
 
         return view('ecommerce', [
-            'produtos' => $produtos,
-            'catalogoVazio' => $catalogoVazio,
-            'busca' => $busca,
-            'estabelecimento' => $estabelecimento,
-            'categorias' => Categoria::query()
-                ->withCount(['produtos' => fn (Builder $query) => $query->where('ativo', true)])
-                ->orderBy('nome')
-                ->get(),
-            'categoriasSelecionadas' => $categoriasSelecionadas,
-            'origemSelecionada' => $origemSelecionada,
-            'ingredientesFixos' => self::INGREDIENTES_FIXOS,
-            'ingredientesSelecionados' => $ingredientesSelecionados,
-            'ingredientesDinamicos' => array_values(array_diff(
-                $ingredientesSelecionados,
-                array_keys(self::INGREDIENTES_FIXOS)
-            )),
-            'restricoesSelecionadas' => $restricoesSelecionadas,
-            'sugestoesIngredientes' => Tag::query()->orderBy('nome')->pluck('nome')->all(),
-            'precoMinBanco' => $precoMinBanco,
-            'precoMaxBanco' => $precoMaxBanco,
-            'precoMinSelecionado' => $precoMinSelecionado,
-            'precoMaxSelecionado' => $precoMaxSelecionado,
-            'percentualMin' => $percentualMin,
-            'percentualMax' => $percentualMax,
-            'temFiltros' => $temFiltros,
+            'produtos'      => $produtos,
+            'busca'         => $busca,
+            'catalogoVazio' => ! Produto::where('ativo', true)->exists(),
+            'temFiltros'    => $busca !== '' || $estabelecimento !== '' || $origem !== null
+                               || $categoriasSelecionadas || $ingredientesSelecionados || $restricoesSelecionadas
+                               || $precoMin > $precoMinBanco || $precoMax < $precoMaxBanco,
+
+            // usadas pelo layouts.filter
+            'categorias'                => Categoria::orderBy('nome')->get(),
+            'categoriasSelecionadas'    => $categoriasSelecionadas,
+            'precoMinBanco'             => $precoMinBanco,
+            'precoMaxBanco'             => $precoMaxBanco,
+            'precoMinSelecionado'       => $precoMin,
+            'precoMaxSelecionado'       => $precoMax,
+            'percentualMin'             => max(0, min(100, $percentualMin)),
+            'percentualMax'             => max(0, min(100, $percentualMax)),
+            'estabelecimento'           => $estabelecimento,
+            'origemSelecionada'         => $origem,
+            'sugestoesIngredientes'     => $sugestoes,
+            'ingredientesFixos'         => self::INGREDIENTES_FIXOS,
+            'ingredientesSelecionados'  => $ingredientesSelecionados,
+            'ingredientesDinamicos'     => array_values(array_diff($ingredientesSelecionados, array_keys(self::INGREDIENTES_FIXOS))),
+            'restricoesSelecionadas'    => $restricoesSelecionadas,
         ]);
     }
 
-    /** Pesquisa livre no nome, descrição, categoria e tags do produto. */
-    private function aplicarBusca(Builder $query, string $termo): void
+    /** Página de um produto (GET /bebidas/{produto}): detalhes, ingredientes e produtos parecidos */
+    public function show(Produto $produto)
     {
-        $partes = preg_split('/\s+/', trim($termo), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        // Produto despublicado só o admin enxerga
+        abort_if(! $produto->ativo && ! auth()->user()?->isAdmin(), 404);
 
-        if ($partes === []) {
-            return;
-        }
+        $produto->load(['categoria', 'tags']);
 
-        $query->where(function (Builder $consulta) use ($partes): void {
-            foreach ($partes as $parte) {
-                $consulta->where(function (Builder $busca) use ($parte): void {
-                    $busca->where('nome', 'like', "%{$parte}%")
-                        ->orWhere('descricao', 'like', "%{$parte}%")
-                        ->orWhereHas('tags', fn (Builder $tag) => $tag->where('nome', 'like', "%{$parte}%"))
-                        ->orWhereHas('categoria', fn (Builder $categoria) => $categoria->where('nome', 'like', "%{$parte}%"));
-                });
-            }
-        });
+        $relacionados = Produto::with('tags')
+            ->where('ativo', true)
+            ->where('categoria_id', $produto->categoria_id)
+            ->whereKeyNot($produto->id)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        return view('produto.show', compact('produto', 'relacionados'));
     }
 
-    /** Origem é identificada pelas tags salvas no banco (nacional, Brasil, importado...). */
-    private function aplicarOrigem(Builder $query, string $origem): void
-    {
-        $termos = $origem === 'nacional'
-            ? ['nacional', 'brasil', 'brasileir']
-            : ['internacional', 'importad', 'estrangeir'];
-
-        $query->whereHas('tags', function (Builder $tag) use ($termos): void {
-            $tag->where(function (Builder $consulta) use ($termos): void {
-                foreach ($termos as $termo) {
-                    $consulta->orWhere('nome', 'like', "%{$termo}%");
-                }
-            });
-        });
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function listaNormalizada(mixed $valor): array
+    /** Transforma o que veio da URL em lista de textos minúsculos, sem repetir e sem vazios */
+    private function lista(mixed $valor): array
     {
         return collect((array) $valor)
-            ->filter(fn ($item) => is_string($item) && trim($item) !== '')
-            ->map(fn ($item) => mb_strtolower(trim($item)))
-            ->unique()
-            ->values()
-            ->all();
+            ->map(fn ($v) => mb_strtolower(trim((string) $v)))
+            ->filter()->unique()->values()->all();
     }
 
-    private function valorNumerico(mixed $valor): ?float
+    /** Preço vindo da URL, dentro do mínimo e do máximo (se não for número, usa o padrão) */
+    private function preco(mixed $valor, float $padrao, float $min, float $max): float
     {
-        return is_numeric($valor) ? (float) $valor : null;
+        if (! is_numeric($valor)) {
+            return $padrao;
+        }
+
+        return max($min, min($max, (float) $valor));
     }
 }

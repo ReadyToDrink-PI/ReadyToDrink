@@ -6,69 +6,66 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PedidoController as AdminPedidoController;
 use App\Http\Controllers\Admin\ProdutoController;
 use App\Http\Controllers\Admin\TagController;
+use App\Http\Controllers\AvaliacaoController;
+use App\Http\Controllers\CarrinhoController;
+use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\EcommerceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\ProdutoDetalheController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Rotas do site
-|--------------------------------------------------------------------------
-| Cada Route::get/post/... liga um endereço (URL) a um método de controller
-| ou a uma função. O ->name() cria um apelido usado pelo route('nome') nas
-| views, assim o link continua funcionando mesmo se a URL mudar.
-*/
-
 // ---------- PÚBLICO: qualquer visitante ----------
-// GET / -> HomeController@index (home pública, sem exigir login)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/bebidas', [EcommerceController::class, 'index'])->name('ecommerce');
+Route::get('/produto/{produto}', ProdutoDetalheController::class)->name('produto.show');
+Route::view('/faq', 'faq')->name('faq');
+Route::post('/contato', [ContatoController::class, 'enviar'])->middleware('throttle:5,1')->name('contato.enviar');
 
-Route::get('/faq', function () {
-    return view('faq');
-})->name('faq');
-
-Route::get('/cart', function () {
-    return view('cart');
-})->name('cart');
-
-Route::get('/search', [EcommerceController::class, 'index'])->name('ecommerce');
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
-// GET /dashboard -> admin vai para o painel; cliente volta para a home.
 Route::get('/dashboard', function () {
-    // O ?-> evita o aviso de "possível null": o middleware 'auth' garante
-    // que existe usuário, mas o editor não sabe disso ao analisar o arquivo.
-    return redirect()->route(auth()->user()?->isAdmin() ? 'admin.dashboard' : 'home');
+    return redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'home');
 })->middleware('auth')->name('dashboard');
 
 // ---------- LOGADO (cliente ou admin) ----------
-// O middleware 'auth' bloqueia quem não está logado (redireciona para /login).
 Route::middleware('auth')->group(function () {
-    // Perfil: o próprio usuário edita os seus dados
+    // Perfil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Compras do cliente
+    // Avaliações dos produtos (nota + comentário)
+    Route::post('/produto/{produto}/avaliar', [AvaliacaoController::class, 'store'])->name('produto.avaliar');
+    Route::delete('/avaliacoes/{avaliacao}', [AvaliacaoController::class, 'destroy'])->name('avaliacao.destroy');
+
+    // Meus pedidos
     Route::get('/meus-pedidos', [PedidoController::class, 'index'])->name('pedidos.index');
-    Route::post('/pedidos', [PedidoController::class, 'store'])->name('pedidos.store');
+
+    // Carrinho e Checkout (Unificados e sem duplicatas)
+    Route::get('/carrinho', [CarrinhoController::class, 'index'])->name('cart');
+    Route::post('/carrinho/adicionar', [CarrinhoController::class, 'add'])->name('cart.add');
+    Route::post('/carrinho/cupom', [CarrinhoController::class, 'cupom'])->name('cart.coupon');
+    
+    // Rota principal de checkout/finalização de compra (POST)
+    Route::post('/carrinho/finalizar', [CarrinhoController::class, 'checkout'])->name('cart.checkout');
+    
+    // Caso alguma view utilize o nome 'payment' para o checkout, adicionamos o alias apontando para a mesma função:
+    Route::post('/carrinho/finalizar-pagamento', [CarrinhoController::class, 'checkout'])->name('payment');
+
+    Route::patch('/carrinho/{item}', [CarrinhoController::class, 'update'])->name('cart.update');
+    Route::delete('/carrinho/{item}', [CarrinhoController::class, 'remove'])->name('cart.remove');
 });
 
 // ---------- ADMIN ----------
-// 'auth' exige login e EnsureUserIsAdmin::class retorna 403 para clientes.
-// prefix('admin') -> URLs começam com /admin; name('admin.') -> nomes começam com admin.
 Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    Route::get('clientes', [ClienteController::class, 'index'])->name('clientes.index');   // só lista
+    Route::get('clientes', [ClienteController::class, 'index'])->name('clientes.index');
 
-    // resource cria as rotas index, create, store, edit, update e destroy de uma vez.
-    // except('show') remove a rota de visualizar um produto isolado (não usamos).
     Route::resource('produtos', ProdutoController::class)->except('show');
 
-    // Cadastro de categorias e tags (usadas no formulário de produto)
     Route::resource('categorias', CategoriaController::class)->only(['index', 'store', 'destroy']);
     Route::resource('tags', TagController::class)->only(['store', 'destroy']);
 

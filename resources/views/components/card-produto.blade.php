@@ -1,39 +1,45 @@
-{{-- Cartão de produto da home. Uso: <x-card-produto :produto="$p" /> --}}
+{{--
+    Card de produto (home e catálogo): foto, nome, preço e um botão "Comprar".
+    Clicar na foto, no nome ou no preço abre a página do produto.
+    Visitante -> "Comprar" leva ao login. Cliente -> vai para o carrinho. Admin -> link para editar.
+    Uso: <x-card-produto :produto="$produto" />
+--}}
 @props(['produto'])
 
-<div class="flex flex-col overflow-hidden rounded-2xl border border-branco/30">
-    @if ($produto->imagem_url)
-        <img src="{{ $produto->imagem_url }}" alt="{{ $produto->nome }}" class="aspect-square w-full object-cover">
-    @else
-        <div class="flex aspect-square items-center justify-center text-xs text-branco/40">sem foto</div>
-    @endif
+<article class="group relative flex flex-col overflow-hidden border border-branco/30 bg-preto p-2 transition duration-300 hover:-translate-y-1 hover:border-vermelho hover:shadow-[0_10px_25px_rgba(180,16,25,0.25)]">
 
-    <div class="flex flex-1 flex-col p-4">
-        <h3 class="font-cinzel font-bold uppercase">{{ $produto->nome }}</h3>
-
-        <div class="mt-1 flex flex-wrap gap-1">
-            @foreach ($produto->tags->take(3) as $tag)
-                <span class="etiqueta">{{ $tag->nome }}</span>
+    {{-- Selos (só aparecem se o model Produto tiver o campo "selos") --}}
+    @if (! empty($produto->selos))
+        <div class="absolute right-3 top-3 z-10 flex flex-col gap-1">
+            @foreach ($produto->selos as $selo)
+                <img src="{{ asset($selo['imagem']) }}" alt="{{ $selo['titulo'] }}" title="{{ $selo['titulo'] }}"
+                     class="w-7 drop-shadow-lg">
             @endforeach
         </div>
+    @endif
 
-        <p class="mt-2 line-clamp-2 text-xs text-branco/60">{{ $produto->descricao }}</p>
+    {{-- Parte que abre a página do produto --}}
+    <a href="{{ route('produto.show', $produto) }}" class="block" aria-label="Ver detalhes de {{ $produto->nome }}">
+        <img src="{{ $produto->imagem_url ?? asset('img/placeholder.svg') }}" alt="{{ $produto->nome }}"
+             class="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-105">
 
-        <p class="mt-auto pt-3 font-cinzel text-lg font-bold">{{ $produto->preco_formatado }}</p>
+        <h4 class="mt-3 truncate text-center font-cinzel text-sm font-semibold">{{ $produto->nome }}</h4>
 
-        {{-- Visitante: precisa entrar. Cliente: compra. Admin: não compra. --}}
-        @guest
-            <a href="{{ route('login') }}" class="btn-vermelho mt-3 text-center">Entrar para comprar</a>
+        <p class="mb-3 mt-1 text-center font-cinzel text-base font-bold">{{ $produto->preco_formatado }}</p>
+    </a>
+
+    {{-- Botão (fora do link) --}}
+    @auth
+        @if (auth()->user()->isAdmin())
+            <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-card mt-auto">Editar</a>
         @else
-            @unless (auth()->user()->isAdmin())
-                <form method="POST" action="{{ route('pedidos.store') }}" class="mt-3 flex gap-2">
-                    @csrf
-                    <input type="hidden" name="produto_id" value="{{ $produto->id }}">
-                    <input type="number" name="quantidade" value="1" min="1" max="20"
-                           class="campo w-20 px-2 text-center" aria-label="Quantidade">
-                    <button type="submit" class="btn-vermelho flex-1 px-4">Comprar</button>
-                </form>
-            @endunless
-        @endguest
-    </div>
-</div>
+            <form method="POST" action="{{ route('cart.add') }}" class="mt-auto flex">
+                @csrf
+                <input type="hidden" name="produto_id" value="{{ $produto->id }}">
+                <button type="submit" name="ir" value="carrinho" class="btn-card">Comprar</button>
+            </form>
+        @endif
+    @else
+        <a href="{{ route('login') }}" class="btn-card mt-auto">Comprar</a>
+    @endauth
+</article>

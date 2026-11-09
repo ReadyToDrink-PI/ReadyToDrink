@@ -10,14 +10,14 @@
 
     {{-- Nome --}}
     <div>
-        <label for="nome" class="rotulo text-lg">Nome</label>
+        <label for="nome" class="rotulo">Nome</label>
         <input id="nome" type="text" name="nome" value="{{ old('nome', $produto->nome) }}" class="campo" required autofocus>
         @error('nome') <p class="erro">{{ $message }}</p> @enderror
     </div>
 
     {{-- Descrição --}}
     <div>
-        <label for="descricao" class="rotulo text-lg">Descrição do produto</label>
+        <label for="descricao" class="rotulo">Descrição do produto</label>
         <textarea id="descricao" name="descricao" rows="4" class="campo normal-case">{{ old('descricao', $produto->descricao) }}</textarea>
         @error('descricao') <p class="erro">{{ $message }}</p> @enderror
     </div>
@@ -25,7 +25,7 @@
     {{-- Preço + categoria --}}
     <div class="grid gap-4 sm:grid-cols-2">
         <div>
-            <label for="preco" class="rotulo text-lg">Preço (R$)</label>
+            <label for="preco" class="rotulo">Preço (R$)</label>
             <input id="preco" type="text" name="preco" inputmode="decimal" placeholder="0,00"
                    value="{{ old('preco', $produto->exists ? number_format((float) $produto->preco, 2, ',', '') : '') }}"
                    class="campo" required>
@@ -33,7 +33,7 @@
         </div>
 
         <div>
-            <label for="categoria_id" class="rotulo text-lg">Categoria</label>
+            <label for="categoria_id" class="rotulo">Categoria</label>
             <select id="categoria_id" name="categoria_id" class="campo" required>
                 <option value="">Selecione</option>
                 @foreach ($categorias as $c)
@@ -41,16 +41,16 @@
                 @endforeach
             </select>
             @error('categoria_id') <p class="erro">{{ $message }}</p> @enderror
-            <a href="{{ route('admin.categorias.index') }}" class="link-claro mt-2 inline-block text-lg">Cadastrar nova categoria</a>
+            <a href="{{ route('admin.categorias.index') }}" class="link-claro mt-1 inline-block text-xs">Cadastrar nova categoria</a>
         </div>
     </div>
 
     {{-- Tags: marque as que valem para este produto (a ligação fica na tabela pivot produto_tag) --}}
     <div>
-        <label class="rotulo text-lg">Tags</label>
+        <label class="rotulo">Tags</label>
 
         @if ($tags->isEmpty())
-            <p class="text-lg text-branco/60">Nenhuma tag cadastrada ainda.</p>
+            <p class="text-xs text-branco/60">Nenhuma tag cadastrada ainda.</p>
         @else
             <div class="flex flex-wrap gap-2">
                 @foreach ($tags as $tag)
@@ -64,13 +64,55 @@
             </div>
         @endif
 
-        <a href="{{ route('admin.categorias.index') }}" class=" text-lg link-claro mt-2 inline-block">Cadastrar novas tags</a>
+        <a href="{{ route('admin.categorias.index') }}" class="link-claro mt-2 inline-block text-xs">Cadastrar novas tags</a>
         @error('tags.*') <p class="erro">{{ $message }}</p> @enderror
+    </div>
+
+    {{-- Dados usados nos filtros da página de bebidas --}}
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="estabelecimento" class="rotulo">Estabelecimento</label>
+            <input id="estabelecimento" type="text" name="estabelecimento" placeholder="Ex.: Adega Central"
+                   value="{{ old('estabelecimento', $produto->estabelecimento) }}" class="campo normal-case">
+            @error('estabelecimento') <p class="erro">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label for="origem" class="rotulo">Origem</label>
+            <select id="origem" name="origem" class="campo">
+                <option value="">Não informar</option>
+                <option value="nacional" @selected(old('origem', $produto->origem) === 'nacional')>Nacional</option>
+                <option value="internacional" @selected(old('origem', $produto->origem) === 'internacional')>Internacional</option>
+            </select>
+            @error('origem') <p class="erro">{{ $message }}</p> @enderror
+        </div>
+    </div>
+
+    <div>
+        <label for="ingredientes" class="rotulo">Ingredientes</label>
+        <input id="ingredientes" type="text" name="ingredientes" placeholder="gin, limão, frutas cítricas"
+               value="{{ old('ingredientes', implode(', ', $produto->ingredientes ?? [])) }}" class="campo normal-case">
+        <p class="mt-1 text-xs text-branco/60">Separe com vírgula. Dica: use os mesmos nomes do filtro (ex.: "gin", "frutas cítricas").</p>
+        @error('ingredientes') <p class="erro">{{ $message }}</p> @enderror
+    </div>
+
+    <div>
+        <label class="rotulo">Restrições</label>
+        <div class="flex flex-wrap gap-6">
+            @foreach (['zero lactose' => 'Zero lactose', 'light' => 'Light', 'diet' => 'Diet'] as $valor => $rotulo)
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="restricoes[]" value="{{ $valor }}"
+                           @checked(in_array($valor, old() ? old('restricoes', []) : ($produto->restricoes ?? [])))
+                           class="h-5 w-5 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+                    {{ $rotulo }}
+                </label>
+            @endforeach
+        </div>
     </div>
 
     {{-- Imagem (com pré-visualização) --}}
     <div x-data="{ previa: @js($produto->imagem_url) }">
-        <label for="imagem" class="rotulo text-lg">Imagem do produto</label>
+        <label for="imagem" class="rotulo">Imagem do produto</label>
 
         <div class="flex flex-wrap items-center gap-4">
             <template x-if="previa">
@@ -79,13 +121,13 @@
 
             <input id="imagem" type="file" name="imagem" accept="image/png,image/jpeg,image/webp"
                    @change="previa = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : previa"
-                   class="block min-w-0 flex-1 text-lg text-branco/80 file:mr-4 file:rounded-md file:border-0 file:bg-vermelho file:px-4 file:py-2 file:font-cinzel file:text-xs file:uppercase file:text-white">
+                   class="block min-w-0 flex-1 text-sm text-branco/80 file:mr-4 file:rounded-md file:border-0 file:bg-vermelho file:px-4 file:py-2 file:font-cinzel file:text-xs file:uppercase file:text-white">
         </div>
-        <p class="mt-1 text-lg text-branco/60">JPG, PNG ou WEBP, até 2 MB.</p>
+        <p class="mt-1 text-xs text-branco/60">JPG, PNG ou WEBP, até 2 MB.</p>
         @error('imagem') <p class="erro">{{ $message }}</p> @enderror
 
         @if ($produto->imagem)
-            <label class="mt-2 flex items-center gap-2 text-lg">
+            <label class="mt-2 flex items-center gap-2 text-xs">
                 <input type="checkbox" name="remover_imagem" value="1"
                        class="h-4 w-4 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
                 Remover a imagem atual

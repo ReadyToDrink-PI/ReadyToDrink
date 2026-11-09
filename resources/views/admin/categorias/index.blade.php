@@ -2,8 +2,8 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="font-cinzel-deco text-3xl uppercase">Categorias e tags</h1>
-                <p class="mt-1 text-sm text-branco/60">Cadastre aqui e depois escolha no formulário do produto.</p>
+                <h1 class="font-cinzel-deco text-3xl uppercase text-center">Categorias e tags</h1>
+                <p class="mt-1 text-sm text-branco/60 text-center">Cadastre aqui e depois escolha no formulário do produto.</p>
             </div>
             <a href="{{ route('admin.produtos.index') }}" class="btn-contorno">← Produtos</a>
         </div>

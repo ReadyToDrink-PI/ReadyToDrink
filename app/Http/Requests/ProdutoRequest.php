@@ -26,8 +26,14 @@ class ProdutoRequest extends FormRequest
             'preco'        => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'categoria_id' => ['required', 'exists:categorias,id'],
             'imagem'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // até 2 MB
-            'tags'   => ['nullable', 'array'],
-            'tags.*' => ['exists:tags,id'],
+            'tags'         => ['nullable', 'array'],
+            'tags.*'       => ['exists:tags,id'],
+            // Usados nos filtros da página de bebidas
+            'estabelecimento' => ['nullable', 'string', 'max:120'],
+            'origem'          => ['nullable', 'in:nacional,internacional'],
+            'ingredientes'    => ['nullable', 'string', 'max:255'],
+            'restricoes'      => ['nullable', 'array'],
+            'restricoes.*'    => ['in:zero lactose,light,diet'],
         ];
     }
 

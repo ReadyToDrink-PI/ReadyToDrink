@@ -1,139 +1,98 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ready To Drink</title>
-    @vite([
-        'resources/css/app.css',
-        'resources/css/filter.css',
-        'resources/css/ecommerce.css',
-        'resources/js/app.js',
-        'resources/js/ecommerce.js',
-    ])
-</head>
-<body>
+{{-- Catálogo. "forcar-escuro": o filtro lateral só tem visual escuro --}}
+<x-app-layout forcar-escuro>
 
-@include('layouts.navigation')
+    {{-- JS do filtro (slider de preço e busca de ingredientes) --}}
+    @push('head')
+        @vite(['resources/js/ecommerce.js'])
+    @endpush
 
-<section id="hero">
-    <div class="seloVerify">
-        <img src="{{ asset('img/ecommerce-hero.png') }}" alt="Ready To Drink">
-    </div>
-</section>
-
-{{-- A barra de pesquisa e o filtro fazem parte do mesmo formulário: os dois botões "Pesquisar" consultam o banco. --}}
-<form method="GET" action="{{ route('ecommerce') }}" class="ecommerce-content">
-
-    <!-- COLUNA DOS PRODUTOS -->
-    <main class="ecommerce-main">
-
-        <div class="search">
-            <input type="search" name="busca" value="{{ $busca }}" placeholder="Pesquisar bebidas...">
-            <button type="submit">Pesquisar</button>
+    {{-- Topo --}}
+    <section class="w-full bg-black">
+        <div class="seloVerify">
+            <img src="{{ asset('img/ecommerce-hero.png') }}" alt="Ready To Drink" class="w-full">
         </div>
+    </section>
 
-        <section id="drinks">
+    {{-- Faixas vermelhas decorativas ficam atrás de tudo --}}
+    <div class="relative isolate overflow-hidden">
+        <div class="pointer-events-none absolute left-1/2 top-24 -z-10 h-64 w-[220vw] -translate-x-1/2 rotate-[18deg] bg-[#430008] sm:w-[180vw]"></div>
+        <div class="pointer-events-none absolute left-1/2 top-[750px] -z-10 h-64 w-[220vw] -translate-x-1/2 -rotate-[8deg] bg-[#350006] sm:w-[180vw]"></div>
 
-            @forelse ($produtos as $produto)
+        <div class="mx-auto flex max-w-[1500px] flex-col gap-8 px-[4%] py-8 md:grid md:grid-cols-[minmax(0,1fr)_260px] lg:grid-cols-[minmax(0,1fr)_320px]">
 
-                <article class="product-card">
+            {{-- ============ COLUNA DOS PRODUTOS ============ --}}
+            <main class="min-w-0">
 
-                    @if ($produto->selos)
-                        <div class="product-selos">
-                            @foreach ($produto->selos as $selo)
-                                <img src="{{ asset($selo['imagem']) }}"
-                                     alt="{{ $selo['titulo'] }}"
-                                     title="{{ $selo['titulo'] }}">
-                            @endforeach
-                        </div>
-                    @endif
+                {{-- Pesquisa: pertence ao mesmo formulário do filtro (form="filtros-form") --}}
+                <div class="grid grid-cols-[minmax(0,1fr)_100px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_130px] sm:gap-3">
+                    <input type="search" form="filtros-form" name="busca" value="{{ $busca }}" placeholder="Pesquisar bebidas..."
+                           class="h-11 w-full rounded-lg border border-neutral-500 bg-white px-4 text-sm text-black outline-none focus:border-vermelho">
 
-                    <img
-                        src="{{ $produto->imagem_url ?? asset('img/placeholder.svg') }}"
-                        alt="{{ $produto->nome }}"
-                    >
-
-                    <h4>{{ $produto->nome }}</h4>
-
-                    <p class="product-price">{{ $produto->preco_formatado }}</p>
-
-                    <div class="btn">
-
-                        <a href="{{ auth()->check() ? route('cart') : route('login') }}"
-                           class="product-buy">
-                            Comprar
-                        </a>
-
-                        <a href="{{ auth()->check() ? route('cart') : route('login') }}"
-                           class="product-cart"
-                           aria-label="Adicionar ao carrinho">
-                            🛒
-                        </a>
-
-                    </div>
-
-                </article>
-
-            @empty
-
-                <div class="no-products">
-                    @if ($catalogoVazio)
-                        <p>Ainda não há produtos cadastrados para aparecer nas pesquisas.</p>
-                        <p>Assim que novas bebidas forem cadastradas, elas aparecerão aqui.</p>
-                    @else
-                        <p>Nenhuma bebida encontrada.</p>
-
-                        @if ($temFiltros)
-                            <a href="{{ route('ecommerce') }}">Limpar filtros</a>
-                        @endif
-                    @endif
+                    <button type="submit" form="filtros-form"
+                            class="h-11 rounded-lg bg-vermelho font-cinzel text-xs text-white transition hover:bg-vermelho-escuro">Pesquisar</button>
                 </div>
 
-            @endforelse
+                {{-- Cards --}}
+                <section id="drinks" class="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-8">
 
-        </section>
+                    @forelse ($produtos as $produto)
+                        <x-card-produto :produto="$produto" />
+                    @empty
+                        <div class="col-span-full px-5 py-16 text-center text-neutral-300">
+                            @if ($catalogoVazio)
+                                <p class="mb-3 font-cinzel text-lg">Ainda não há produtos cadastrados para aparecer nas pesquisas.</p>
+                                <p class="mb-3 font-cinzel text-lg">Assim que novas bebidas forem cadastradas, elas aparecerão aqui.</p>
+                            @else
+                                <p class="mb-3 font-cinzel text-lg">Nenhuma bebida encontrada.</p>
 
-        @if ($produtos->hasPages())
-            <nav id="pages" aria-label="Paginação dos produtos">
-                @if ($produtos->onFirstPage())
-                    <span class="page-link disabled" aria-hidden="true">&lt;</span>
-                @else
-                    <a href="{{ $produtos->previousPageUrl() }}" class="page-link" aria-label="Página anterior">&lt;</a>
+                                @if ($temFiltros)
+                                    <a href="{{ route('ecommerce') }}" class="font-cinzel text-xs uppercase text-vermelho hover:underline">Limpar filtros</a>
+                                @endif
+                            @endif
+                        </div>
+                    @endforelse
+
+                </section>
+
+                {{-- Paginação --}}
+                @if ($produtos->hasPages())
+                    @php
+                        $pagina = 'flex h-8 w-8 items-center justify-center border border-neutral-500 bg-black font-cinzel text-[11px] text-white transition';
+                    @endphp
+
+                    <nav class="mx-auto my-12 flex items-center justify-center gap-2" aria-label="Paginação dos produtos">
+                        @if ($produtos->onFirstPage())
+                            <span class="{{ $pagina }} cursor-not-allowed opacity-35" aria-hidden="true">&lt;</span>
+                        @else
+                            <a href="{{ $produtos->previousPageUrl() }}" class="{{ $pagina }} hover:border-vermelho hover:bg-vermelho" aria-label="Página anterior">&lt;</a>
+                        @endif
+
+                        @foreach ($produtos->getUrlRange(1, $produtos->lastPage()) as $numero => $url)
+                            <a href="{{ $url }}"
+                               class="{{ $pagina }} {{ $produtos->currentPage() === $numero ? 'border-vermelho bg-vermelho' : 'hover:border-vermelho hover:bg-vermelho' }}"
+                               @if ($produtos->currentPage() === $numero) aria-current="page" @endif>
+                                {{ str_pad((string) $numero, 2, '0', STR_PAD_LEFT) }}
+                            </a>
+                        @endforeach
+
+                        @if ($produtos->hasMorePages())
+                            <a href="{{ $produtos->nextPageUrl() }}" class="{{ $pagina }} hover:border-vermelho hover:bg-vermelho" aria-label="Próxima página">&gt;</a>
+                        @else
+                            <span class="{{ $pagina }} cursor-not-allowed opacity-35" aria-hidden="true">&gt;</span>
+                        @endif
+                    </nav>
                 @endif
 
-                @foreach ($produtos->getUrlRange(1, $produtos->lastPage()) as $pagina => $url)
-                    <a href="{{ $url }}"
-                       class="page-link {{ $produtos->currentPage() === $pagina ? 'active' : '' }}"
-                       @if ($produtos->currentPage() === $pagina) aria-current="page" @endif>
-                        {{ str_pad((string) $pagina, 2, '0', STR_PAD_LEFT) }}
-                    </a>
-                @endforeach
+            </main>
 
-                @if ($produtos->hasMorePages())
-                    <a href="{{ $produtos->nextPageUrl() }}" class="page-link" aria-label="Próxima página">&gt;</a>
-                @else
-                    <span class="page-link disabled" aria-hidden="true">&gt;</span>
-                @endif
-            </nav>
-        @endif
+            {{-- ============ COLUNA DOS FILTROS (no celular aparece primeiro) ============ --}}
+            <aside class="relative z-10 order-first min-w-0 md:order-none">
+                <form id="filtros-form" method="GET" action="{{ route('ecommerce') }}">
+                    @include('layouts.filter')
+                </form>
+            </aside>
 
-    </main>
+        </div>
+    </div>
 
-
-    <!-- COLUNA DOS FILTROS -->
-    <aside class="filtros">
-
-        @include('layouts.filter')
-
-    </aside>
-
-</form>
-
-<footer class="flex flex-col items-center justify-center gap-3 py-10">
-    <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-12 w-auto object-contain">
-    <p class="text-xs text-branco/60">&copy; {{ date('Y') }} Ready To Drink</p>
-</footer>
-
-</body>
-</html>
+</x-app-layout>

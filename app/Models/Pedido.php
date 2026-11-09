@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pedido extends Model
 {
-    /** Status do pedido: valor salvo no banco => texto na tela */
+    /** Status do pedido: valor salvo no banco => texto na tela. Todo pedido novo nasce "pendente". */
     public const STATUS = [
+        'pendente'   => 'Pendente',
         'recebido'   => 'Recebido',
         'preparando' => 'Preparando',
         'pronto'     => 'Pronto',
@@ -17,7 +18,21 @@ class Pedido extends Model
         'cancelado'  => 'Cancelado',
     ];
 
-    protected $fillable = ['user_id', 'status', 'total'];
+    /** Formas de pagamento: valor salvo no banco => texto na tela */
+    public const PAGAMENTOS = [
+        'pix'            => 'Pix',
+        'cartao_entrega' => 'Cartão na entrega',
+        'dinheiro'       => 'Dinheiro na entrega',
+    ];
+
+    protected $fillable = [
+        'user_id', 'status', 'total', 'endereco', 'frete', 'desconto', 'cupom', 'pagamento', 'pago',
+    ];
+
+    protected function casts(): array
+    {
+        return ['pago' => 'boolean'];
+    }
 
     public function user(): BelongsTo
     {
@@ -38,5 +53,11 @@ class Pedido extends Model
     public function getTotalFormatadoAttribute(): string
     {
         return 'R$ ' . number_format((float) $this->total, 2, ',', '.');
+    }
+
+    /** "Pix", "Cartão na entrega"... */
+    public function getPagamentoNomeAttribute(): string
+    {
+        return self::PAGAMENTOS[$this->pagamento] ?? '—';
     }
 }

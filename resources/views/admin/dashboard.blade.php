@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h1 class="font-cinzel-deco text-3xl uppercase">Visão geral</h1>
+            <h1 class="font-cinzel-deco text-3xl uppercase text-center">Visão geral</h1>
 
             {{-- Filtro de período --}}
             <div class="flex gap-2 text-xs">
@@ -33,9 +33,9 @@
 
         {{-- Aviso de pedidos novos --}}
         @if ($novos > 0)
-            <a href="{{ route('admin.pedidos.index', ['status' => 'recebido']) }}"
+            <a href="{{ route('admin.pedidos.index', ['status' => 'pendente']) }}"
                class="block rounded-2xl border border-vermelho px-4 py-3 text-sm hover:bg-vermelho hover:text-white">
-                Você tem <strong>{{ $novos }}</strong> {{ $novos == 1 ? 'pedido novo' : 'pedidos novos' }} aguardando. Ver agora →
+                Você tem <strong>{{ $novos }}</strong> {{ $novos == 1 ? 'pedido pendente' : 'pedidos pendentes' }} aguardando confirmação. Ver agora →
             </a>
         @endif
 
@@ -53,7 +53,7 @@
                             <span class="text-branco/70">{{ $item->vendidos }} un.</span>
                         </div>
                         <div class="mt-1 h-2 rounded-full bg-branco/10">
-                            <div class="h-2 rounded-full bg-vermelho" style="width: {{ round($item->vendidos / $maior * 100) }}%"></div>
+                            <div class="h-2 rounded-full bg-vermelho" style="width:{{ round($item->vendidos / $maior * 100) }}%"></div>
                         </div>
                     </li>
                 @empty

@@ -2,18 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
+use App\Models\Produto;
+
 class HomeController extends Controller
 {
-    /**
-     * Home pública: qualquer visitante acessa, sem login e sem confirmação de idade.
-     * O menu da página (layouts.navigation) mostra as opções certas
-     * para visitantes e para usuários logados.
-     *
-     * O conteúdo desta página é estático por enquanto. Quando os produtos
-     * vindos do banco forem usados aqui, basta voltar a consultar os models.
-     */
+    /** Home pública: mostra TODOS os produtos publicados, agrupados por categoria */
     public function index()
     {
-        return view('home');
+        // Todos os produtos publicados (do mais novo para o mais antigo), separados por categoria
+        $porCategoria = Produto::with('tags')
+            ->where('ativo', true)
+            ->latest()
+            ->get()
+            ->groupBy('categoria_id');
+
+        $categorias = Categoria::orderBy('nome')->get();
+
+        // Uma seção por categoria que tenha produto (até 8 por seção). "Drinks" vem primeiro.
+        $secoes = $categorias
+            ->filter(fn ($c) => $porCategoria->has($c->id))
+            ->sortBy(fn ($c) => $c->nome === 'Drinks' ? '' : $c->nome)
+            ->map(fn ($c) => ['categoria' => $c, 'produtos' => $porCategoria[$c->id]->take(8)])
+            ->values();
+
+        return view('home', [
+            'categorias' => $categorias,   // botões "Opções"
+            'secoes'     => $secoes,
+        ]);
     }
 }

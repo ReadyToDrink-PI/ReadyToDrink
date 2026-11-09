@@ -10,6 +10,10 @@
  * No tema escuro: fundo preto, texto branco. No claro, os dois se invertem.
  * Assim todas as classes (bg-preto, text-branco, border-branco/30...) mudam sozinhas.
  */
+html {
+    scroll-behavior: smooth;
+}
+
 :root {
     --cor-fundo: #000000;
     --cor-texto: #FFFFFF;
@@ -40,6 +44,14 @@
     --font-cinzel: 'Cinzel', serif;
     --font-cinzel-deco: 'Cinzel Decorative', serif;
     --font-abril: 'Abril Fatface', serif;
+
+    /* letreiro de patrocinadores: class="animate-marquee" */
+    --animate-marquee: marquee 25s linear infinite;
+
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
 }
 
 @layer components {
@@ -66,6 +78,17 @@
         @apply rounded-md border-2 border-branco px-6 py-2 font-cinzel text-sm font-bold uppercase
                tracking-wider text-branco transition hover:bg-branco hover:text-preto
                focus:outline-none focus:ring-2 focus:ring-vermelho;
+    }
+
+    /* Botões do card de produto (funcionam em <a> e em <button>) */
+    .btn-card {
+        @apply flex flex-1 items-center justify-center border border-branco/40 bg-preto px-2 py-2
+               font-cinzel text-xs text-branco transition hover:border-vermelho hover:bg-vermelho hover:text-white;
+    }
+
+    .btn-card-icone {
+        @apply flex w-10 shrink-0 items-center justify-center border border-vermelho bg-vermelho
+               text-white transition hover:bg-vermelho-escuro;
     }
 
     .cartao {

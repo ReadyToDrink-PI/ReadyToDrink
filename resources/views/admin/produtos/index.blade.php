@@ -2,8 +2,8 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="font-cinzel-deco text-3xl uppercase">Produtos</h1>
-                <p class="mt-1 text-sm text-branco/60">Gerencie o catálogo da plataforma.</p>
+                <h1 class="font-cinzel-deco text-3xl uppercase text-center">Produtos</h1>
+                <p class="mt-1 text-sm text-branco/60 text-center">Gerencie o catálogo da plataforma.</p>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="{{ route('admin.categorias.index') }}" class="btn-contorno">Categorias e tags</a>

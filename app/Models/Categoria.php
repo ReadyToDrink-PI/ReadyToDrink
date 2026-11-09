@@ -11,7 +11,7 @@ class Categoria extends Model
 
     public function produtos(): HasMany
     {
+        // A coluna na tabela produtos se chama categoria_id (padrão do Laravel)
         return $this->hasMany(Produto::class);
     }
 }
-

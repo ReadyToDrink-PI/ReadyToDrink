@@ -9,41 +9,55 @@
             ['Produtos', 'admin.produtos.index', 'admin.produtos.*'],
             ['Clientes', 'admin.clientes.index', 'admin.clientes.*'],
         ];
-    } elseif ($user) {
-        $links = [['Início', 'home', 'home'], ['Meus pedidos', 'pedidos.index', 'pedidos.*']];
     } else {
-        $links = [['Início', 'home', 'home']];
+        $links = [['Início', 'home', 'home'], ['Bebidas', 'ecommerce', 'ecommerce'], ['FAQ', 'faq', 'faq']];
+
+        if ($user) {
+            $links[] = ['Meus pedidos', 'pedidos.index', 'pedidos.*'];
+        }
     }
 
-    // "Meu perfil" fica junto dos links do meio
     if ($user) {
         $links[] = ['Meu perfil', 'profile.edit', 'profile.*'];
     }
+
+    // Carrinho: aparece para visitante (leva ao login) e cliente; admin não compra
+    $mostrarCarrinho = ! $user?->isAdmin();
+    $qtdCarrinho = ($user && $mostrarCarrinho) ? \App\Models\CarrinhoItem::where('user_id', $user->id)->sum('quantidade') : 0;
+
+    // Telas só escuras (home, carrinho, bebidas) escondem o botão de tema
+    $mostrarTema = empty($forcarEscuro);
 
     $ativo = 'border-b-2 border-vermelho';
     $inativo = 'border-b-2 border-transparent hover:border-branco/50';
 @endphp
 
-<nav x-data="{ aberto: false }" class="border-b border-branco/20 bg-preto">
+<nav x-data="{ aberto: false }" class="border-b border-branco/20 bg-preto text-branco">
 
-    {{-- Celular: logo + botões. Computador (md): 3 colunas = logo | links | tema e sair --}}
-    <div class="flex items-center justify-between px-4 py-3 sm:px-8 md:grid md:grid-cols-3">
+    {{-- Celular: logo + botões. Computador (lg): 3 colunas = logo | links | carrinho, tema e sair --}}
+    <div class="flex items-center justify-between px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[auto_1fr_auto]">
 
-        {{-- ESQUERDA: logo no canto --}}
+        {{-- ESQUERDA: logo --}}
         <a href="{{ route($user?->isAdmin() ? 'admin.dashboard' : 'home') }}" class="justify-self-start">
             <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-12 w-auto object-contain">
         </a>
 
-        {{-- MEIO: links centralizados --}}
-        <div class="hidden items-center justify-center gap-6 font-cinzel text-sm uppercase md:flex">
+        {{-- MEIO: links --}}
+        <div class="hidden items-center justify-center gap-6 font-cinzel text-sm uppercase lg:flex">
             @foreach ($links as [$texto, $rota, $padrao])
                 <a href="{{ route($rota) }}" class="pb-1 {{ request()->routeIs($padrao) ? $ativo : $inativo }}">{{ $texto }}</a>
             @endforeach
         </div>
 
-        {{-- DIREITA: botão de tema e Sair (ou Entrar/Cadastrar) no canto --}}
-        <div class="hidden items-center justify-end gap-3 md:flex">
-            <x-botao-tema />
+        {{-- DIREITA: carrinho, tema e Sair (ou Entrar/Cadastrar) --}}
+        <div class="hidden items-center justify-end gap-3 lg:flex">
+            @if ($mostrarCarrinho)
+                <x-icone-carrinho :qtd="$qtdCarrinho" />
+            @endif
+
+            @if ($mostrarTema)
+                <x-botao-tema />
+            @endif
 
             @auth
                 <form method="POST" action="{{ route('logout') }}">
@@ -57,8 +71,14 @@
         </div>
 
         {{-- Botões do celular --}}
-        <div class="flex items-center gap-1 md:hidden">
-            <x-botao-tema />
+        <div class="flex items-center gap-1 lg:hidden">
+            @if ($mostrarCarrinho)
+                <x-icone-carrinho :qtd="$qtdCarrinho" />
+            @endif
+
+            @if ($mostrarTema)
+                <x-botao-tema />
+            @endif
 
             <button type="button" @click="aberto = ! aberto" aria-label="Abrir menu"
                     class="rounded-md p-2 hover:bg-branco/10 focus:outline-none focus:ring-2 focus:ring-vermelho">
@@ -71,7 +91,7 @@
     </div>
 
     {{-- Menu no celular --}}
-    <div :class="{ 'hidden': ! aberto }" class="hidden border-t border-branco/20 px-4 py-4 md:hidden">
+    <div :class="{ 'hidden': ! aberto }" class="hidden border-t border-branco/20 px-4 py-4 lg:hidden">
         @auth
             <p class="mb-3 text-sm text-branco/70">{{ $user->name }}</p>
         @endauth
