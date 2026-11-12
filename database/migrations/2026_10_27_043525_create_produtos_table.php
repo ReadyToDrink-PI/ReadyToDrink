@@ -6,21 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /** Dados que o filtro da página de bebidas usa: estabelecimento, origem, ingredientes e restrições */
     public function up(): void
     {
-        Schema::table('produtos', function (Blueprint $table) {
-            $table->string('estabelecimento')->nullable()->after('categoria_id');
-            $table->string('origem', 20)->nullable()->after('estabelecimento'); // nacional | internacional
-            $table->json('ingredientes')->nullable()->after('origem');          // ["gin", "limão"]
-            $table->json('restricoes')->nullable()->after('ingredientes');      // ["zero lactose", "light"]
+        Schema::create('produtos', function (Blueprint $table) {
+            $table->id();
+            $table->string('nome');
+            $table->text('descricao')->nullable();
+            $table->decimal('preco', 10, 2);
+            // Se a categoria for apagada, o produto fica "sem categoria" (não é apagado)
+            $table->foreignId('categoria_id')->nullable()->constrained('categorias')->nullOnDelete();
+            $table->string('imagem')->nullable();            // caminho do arquivo em storage/app/public
+            $table->boolean('destaque')->default(false);
+            $table->boolean('ativo')->default(true);
+            $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::table('produtos', function (Blueprint $table) {
-            $table->dropColumn(['estabelecimento', 'origem', 'ingredientes', 'restricoes']);
-        });
+        Schema::dropIfExists('produtos');
     }
 };

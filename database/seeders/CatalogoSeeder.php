@@ -6,14 +6,25 @@ use App\Models\Categoria;
 use App\Models\Produto;
 use App\Models\Tag;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class CatalogoSeeder extends Seeder
 {
+    /** Restrições alimentares: também gravadas no campo "restricoes" usado pelo filtro. */
+    private const RESTRICOES = ['zero lactose', 'light', 'diet'];
+
+    /** Tags de origem/selo/restrição que não devem entrar na lista de ingredientes. */
+    private const TAGS_SEM_INGREDIENTE = [
+        'nacional', 'internacional', 'oficial', 'distribuidora',
+        'não alcoólica', 'zero lactose', 'light', 'diet',
+    ];
+
     /**
      * Catálogo de demonstração: 8 bebidas alcoólicas e 8 não alcoólicas.
      *
-     * As tags alimentam a busca, os filtros de origem/ingrediente/restrição e os selos dos cards.
+     * As tags alimentam a busca e os selos dos cards; os campos de filtro
+     * (estabelecimento, origem, ingredientes e restrições) são derivados delas.
      * Rode com: php artisan db:seed --class=CatalogoSeeder
      */
     public function run(): void
@@ -23,23 +34,51 @@ class CatalogoSeeder extends Seeder
 
             $imagem = $this->copiarImagem($dados['imagem_origem'], $dados['imagem_destino']);
 
+            $tags = collect($dados['tags'])
+                ->map(fn (string $nome): string => mb_strtolower($nome))
+                ->unique()
+                ->values();
+
             $produto = Produto::updateOrCreate(
                 ['nome' => $dados['nome']],
                 [
                     'descricao' => $dados['descricao'],
                     'preco' => $dados['preco'],
                     'categoria_id' => $categoria->id,
+                    'estabelecimento' => $this->estabelecimento($tags),
+                    'origem' => $tags->first(fn (string $tag): bool => in_array($tag, ['nacional', 'internacional'], true)),
+                    'ingredientes' => $this->ingredientes($tags),
+                    'restricoes' => $tags->intersect(self::RESTRICOES)->values()->all(),
                     'imagem' => $imagem,
                     'destaque' => $dados['destaque'] ?? false,
                     'ativo' => true,
                 ]
             );
 
-            $ids = collect($dados['tags'])
-                ->map(fn (string $nome): int => Tag::firstOrCreate(['nome' => mb_strtolower($nome)])->id);
-
-            $produto->tags()->sync($ids);
+            $produto->tags()->sync(
+                $tags->map(fn (string $nome): int => Tag::firstOrCreate(['nome' => $nome])->id)
+            );
         }
+    }
+
+    /** Estabelecimento que vende o produto, de acordo com o selo da tag. */
+    private function estabelecimento(Collection $tags): ?string
+    {
+        return match (true) {
+            $tags->contains('distribuidora') => 'Distribuidora Nacional',
+            $tags->contains('oficial') => 'Adega Central',
+            default => null,
+        };
+    }
+
+    /** @return array<int, string> Ingredientes usados pelo filtro da página de bebidas. */
+    private function ingredientes(Collection $tags): array
+    {
+        return $tags
+            ->reject(fn (string $tag): bool => in_array($tag, self::TAGS_SEM_INGREDIENTE, true))
+            ->take(12)
+            ->values()
+            ->all();
     }
 
     /**

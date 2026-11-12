@@ -73,17 +73,37 @@ it('pesquisa por palavra-chave no nome e nas tags', function () {
 
 it('filtra por categoria, preço, origem, ingrediente e restrição', function () {
     criarProdutoEcommerce(
-        ['nome' => 'Drink Nacional', 'preco' => 120, 'categoria' => 'Drinks'],
+        [
+            'nome' => 'Drink Nacional',
+            'preco' => 120,
+            'categoria' => 'Drinks',
+            'origem' => 'nacional',
+            'ingredientes' => ['frutas cítricas'],
+            'restricoes' => ['light'],
+        ],
         ['nacional', 'frutas cítricas', 'light']
     );
 
     criarProdutoEcommerce(
-        ['nome' => 'Drink Importado', 'preco' => 800, 'categoria' => 'Drinks'],
+        [
+            'nome' => 'Drink Importado',
+            'preco' => 800,
+            'categoria' => 'Drinks',
+            'origem' => 'internacional',
+            'ingredientes' => ['chá'],
+        ],
         ['internacional', 'chá']
     );
 
     criarProdutoEcommerce(
-        ['nome' => 'Outra Categoria', 'preco' => 120, 'categoria' => 'Vinhos'],
+        [
+            'nome' => 'Outra Categoria',
+            'preco' => 120,
+            'categoria' => 'Vinhos',
+            'origem' => 'nacional',
+            'ingredientes' => ['frutas cítricas'],
+            'restricoes' => ['light'],
+        ],
         ['nacional', 'frutas cítricas', 'light']
     );
 

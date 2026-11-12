@@ -1,30 +1,33 @@
-# 🍷 Ready To Drink?
+# 🍷 Ready Drink
 
 Plataforma web de venda de bebidas que conecta **quem compra** a **quem vende**: mais praticidade para o cliente e mais controle para o administrador.
 
-Projeto de estudo (PI) feito com Laravel. Funciona no computador e no celular, e tem tema escuro e claro.
+Projeto de estudo (PI) feito com Laravel e Tailwind CSS. Funciona no computador e no celular, e tem tema escuro e claro.
 
 ---
 
 ## ✨ O que o sistema faz
 
 **👀 Visitante (sem conta)**
-- 🏠 Abre a home e vê as bebidas publicadas, por categoria e em destaque.
+- 🏠 Abre a home, o catálogo e a página de cada bebida, com as **avaliações e comentários** de outros clientes.
 - 🔞 Ao entrar, confirma se tem 18 anos ou mais. Quem responde "Não" é levado para fora do site.
 - 🚫 Pode navegar, mas **não pode comprar** sem se cadastrar.
+- 📩 Pode enviar uma mensagem pelo formulário de **Contatos**.
 
 **🛒 Cliente**
-- Cadastro com nome, CPF (validado), data de nascimento (só maiores de 18), e-mail e senha.
-- Depois de se cadastrar, volta para a tela de login e entra com a conta nova.
-- Compra bebidas, acompanha o status em **Meus pedidos** e edita os próprios dados, a senha ou exclui a conta em **Meu perfil**.
-- Recupera a senha pelo "Esqueceu a senha?".
+- Cadastro com nome, CPF (validado), nascimento (só maiores de 18), e-mail e senha. Depois do cadastro volta ao login.
+- Clica na bebida para ver os **detalhes** (ingredientes, origem, restrições, avaliações e bebidas semelhantes) e clica em **Comprar**.
+- ⭐ **Avalia** as bebidas com nota de 1 a 5 estrelas e um comentário (e pode atualizar a própria avaliação depois).
+- Confere o **carrinho** (quantidades, cupom, endereço), vai para o **pagamento** (Pix, cartão ou pagar na entrega) e acompanha tudo em **Meus pedidos**.
+- Edita os próprios dados, a senha ou exclui a conta em **Meu perfil**.
 
 **🛠️ Administrador**
 - 📊 **Visão geral:** pedidos, vendas, clientes, produtos publicados e top produtos, por semana, mês ou ano.
-- 👥 **Clientes:** lista com busca (só consulta, sem editar nem excluir).
-- 🍾 **Produtos:** criar, editar, excluir e publicar, com foto, nome, preço, descrição, categoria e tags.
-- 🏷️ **Categorias e tags:** cadastra uma vez e depois escolhe no formulário do produto.
-- 📦 **Pedidos:** vê todos os pedidos e muda o status (Recebido, Preparando, Pronto, Entregue, Cancelado).
+- 📦 **Pedidos:** vê todos os pedidos e **muda o status** (Pendente, Recebido, Preparando, Pronto, Entregue, Cancelado). Vê endereço e forma de pagamento.
+- 🍾 **Produtos:** criar, editar, excluir e publicar, com foto, preço, categoria, tags, ingredientes, origem, estabelecimento e restrições.
+- 🏷️ **Categorias e tags:** cadastra uma vez e escolhe no formulário do produto.
+- 👥 **Clientes:** lista com busca (só consulta).
+- ⭐ **Avaliações:** pode excluir comentários inadequados direto na página da bebida.
 
 ---
 
@@ -34,21 +37,17 @@ Projeto de estudo (PI) feito com Laravel. Funciona no computador e no celular, e
 |---|---|
 | Back-end | Laravel (versão mais recente) + PHP |
 | Login e cadastro | Laravel Breeze (Blade) |
-| Visual | Tailwind CSS v4 |
-| Interações | Alpine.js (já vem com o Breeze) e JavaScript simples |
+| Visual | Tailwind CSS v4 (sem CSS próprio, só classes) |
+| Interações | Alpine.js (carrossel, menus, janelas) e JavaScript simples (filtro) |
 | Build do front-end | Vite + npm |
-| Banco de dados | MySQL (ou SQLite) |
+| Banco de dados | MySQL ou SQLite |
 | Fontes | Cinzel, Cinzel Decorative, Abril Fatface e Figtree |
 
 ---
 
 ## 📋 O que instalar antes
 
-- **PHP** (a versão exigida pelo seu Laravel, normalmente 8.2 ou superior)
-- **Composer**
-- **Node.js** (versão LTS) e **npm**
-- **MySQL** (XAMPP, Laragon ou similar). Se preferir, dá para usar SQLite.
-- **Git**
+PHP (versão exigida pelo seu Laravel), Composer, Node.js (LTS) e npm, MySQL (ou SQLite) e Git.
 
 ---
 
@@ -68,7 +67,7 @@ composer install
 npm install
 ```
 
-### 3️⃣ Criar o arquivo de configuração
+### 3️⃣ Criar o `.env` e a chave
 
 ```bash
 # Windows (CMD)
@@ -76,17 +75,15 @@ copy .env.example .env
 
 # Mac, Linux ou Git Bash
 cp .env.example .env
-```
 
-Depois gere a chave do app:
-
-```bash
 php artisan key:generate
 ```
 
-### 4️⃣ Configurar o banco de dados
+### 4️⃣ Configurar o banco
 
-Crie um banco vazio (ex.: `readydrink`) e ajuste estas linhas no `.env`:
+**SQLite (mais simples):** deixe só `DB_CONNECTION=sqlite` no `.env`, apague as outras linhas `DB_*` e crie o arquivo vazio `database/database.sqlite`.
+
+**MySQL:** crie um banco vazio (ex.: `readydrink`) e ajuste:
 
 ```env
 DB_CONNECTION=mysql
@@ -95,12 +92,17 @@ DB_PORT=3306
 DB_DATABASE=readydrink
 DB_USERNAME=root
 DB_PASSWORD=
-
-APP_URL=http://127.0.0.1:8000
-APP_LOCALE=pt_BR
 ```
 
-> **Usar SQLite no lugar do MySQL?** Deixe `DB_CONNECTION=sqlite`, apague as outras linhas `DB_*` e crie o arquivo `database/database.sqlite`.
+Confira também:
+
+```env
+APP_URL=http://127.0.0.1:8000
+APP_LOCALE=pt_BR
+MAIL_MAILER=log
+```
+
+> Com `MAIL_MAILER=log`, os e-mails (recuperar senha e o formulário de contato) ficam em `storage/logs/laravel.log`. Para enviar de verdade, configure um SMTP (Gmail, Mailtrap...) no `.env`.
 
 ### 5️⃣ Criar as tabelas e os dados iniciais
 
@@ -111,17 +113,20 @@ php artisan db:seed --class=AdminSeeder
 php artisan storage:link
 ```
 
-- `migrate` cria as tabelas (usuários, produtos, categorias, tags, pedidos).
-- `CategoriaSeeder` cadastra as categorias iniciais.
-- `AdminSeeder` cria o administrador de teste.
-- `storage:link` deixa as fotos dos produtos visíveis no site. **Sem esse comando as imagens não aparecem.**
+`storage:link` deixa as fotos dos produtos visíveis. **Sem ele as imagens não aparecem.**
 
 ### 6️⃣ Colocar as imagens do site
 
 Salve em `public/img/`:
 
-- `logo.png`: o logo do Ready Drink
-- as imagens das telas de login, cadastro e recuperação de senha (os nomes estão no `imagem="..."` de cada arquivo em `resources/views/auth/`, por exemplo `whisky.png`)
+| Arquivo | Onde aparece |
+|---|---|
+| `logo.png` | menu, rodapé e telas de login |
+| `placeholder.svg` | espaços ainda sem imagem |
+| `carrossel/carrossel_1.png`, `_2.png`, `_3.png` | carrossel da home |
+| `ecommerce-hero.png` | topo do catálogo |
+| `footer.png` | ilustração vermelha da base do rodapé (opcional) |
+| imagens de login e cadastro | veja o `imagem="..."` em `resources/views/auth/` |
 
 ### 7️⃣ Ligar o sistema
 
@@ -131,7 +136,7 @@ Abra **dois terminais** na pasta do projeto e deixe os dois abertos:
 # Terminal 1: o site
 php artisan serve
 
-# Terminal 2: o CSS e o JavaScript
+# Terminal 2: CSS e JavaScript
 npm run dev
 ```
 
@@ -146,9 +151,9 @@ Acesse **http://127.0.0.1:8000**.
 | Administrador | `admin@readydrink.com` | `Admin@12345` |
 | Cliente | crie em **Cadastrar** | a que você escolher |
 
-⚠️ **Troque a senha do administrador** em *Meu perfil → Alterar senha* logo no primeiro acesso, e nunca use essa senha de teste num servidor público.
+⚠️ Troque a senha do administrador em *Meu perfil → Alterar senha* no primeiro acesso.
 
-Para transformar uma conta existente em administrador:
+Para promover uma conta existente a administrador:
 
 ```bash
 php artisan tinker
@@ -157,23 +162,81 @@ php artisan tinker
 App\Models\User::where('email', 'seu@email.com')->update(['tipo' => 'admin']);
 ```
 
-Para recuperar senha sem e-mail configurado, deixe `MAIL_MAILER=log` no `.env`: o link de redefinição aparece em `storage/logs/laravel.log`.
-
 ---
 
 ## 🔄 Como o fluxo funciona
 
 ```
-Visitante ──► Home (pergunta "18+?") ──► navega, mas "Comprar" pede login
+Visitante ─► Home (pergunta "18+?") ─► clica na bebida ─► Página do produto
+     │                                         │
+     │                                  "Comprar" pede login
      │
-     ├─► Cadastrar ──► volta para o Login ──► Entrar ──► Home (cliente)
-     │
-Cliente ──► Comprar ──► Meus pedidos (acompanha o status)
+     └─► Cadastrar ─► volta ao Login ─► Entrar ─► Home (cliente)
 
-Admin ──► Login ──► /admin ──► Pedidos · Produtos · Clientes · Categorias e tags
+Cliente ─► Página da bebida ─► ⭐ nota + comentário (opcional)
+
+Cliente ─► Comprar ─► Carrinho (quantidade, cupom, endereço)
+        ─► Comprar ─► Pagamento (Pix, cartão ou na entrega)
+        ─► Pedido PENDENTE ─► Meus pedidos
+
+Admin ─► vê o pedido PENDENTE ─► confirma e muda o status até ENTREGUE (ou CANCELADO)
 ```
 
-Depois do login, a rota `/dashboard` decide para onde ir: **admin vai para `/admin`** e **cliente vai para a home**.
+### 📦 Status do pedido
+
+| Status | Quem define | Significado |
+|---|---|---|
+| 🟡 Pendente | automático | Acabou de ser feito, aguardando a loja |
+| 🔵 Recebido | admin | A loja confirmou o pedido |
+| 🟠 Preparando | admin | Está sendo separado |
+| 🟣 Pronto | admin | Pronto para sair |
+| 🟢 Entregue | admin | Chegou ao cliente |
+| 🔴 Cancelado | admin | Cancelado |
+
+---
+
+## 💳 Pagamento
+
+A tela de pagamento é **simulada** (demonstração): ninguém é cobrado e os dados do cartão **nunca são salvos**. Ela valida o formulário (número de cartão com o algoritmo de Luhn, validade, CVV), cria o pedido e guarda só a forma de pagamento escolhida.
+
+Cartão de teste: `4111 1111 1111 1111`, qualquer validade futura e qualquer CVV.
+
+**Para cobrar de verdade**, é preciso um gateway de pagamento. Os mais usados no Brasil: Mercado Pago, Stripe, Pagar.me e Asaas. O caminho é: criar a cobrança pela API do gateway (com a chave secreta no `.env`), levar o cliente ao pagamento e receber a confirmação por **webhook** (uma rota do site que o gateway chama). Em desenvolvimento, o webhook precisa de um endereço público (ex.: ngrok). A troca é feita dentro de `PagamentoController@store`.
+
+---
+
+## ⭐ Página do produto e avaliações
+
+A página `/produto/{id}` segue o protótipo do Figma:
+
+- **Galeria** da foto (com miniaturas e setas quando houver mais de uma) e **painel da empresa** com nome, nota média, preço, origem, **quantidade (− / +)**, o botão 🛒 (só adiciona ao carrinho) e **Comprar** (vai ao carrinho).
+- **Abas** (Descrição, Ingredientes, Localização e Origem) que trocam sem recarregar a página.
+- **Avaliações:** nota média, total de votos, filtro por nota (1 a 5 estrelas) e lista de comentários com rolagem.
+- **Semelhantes:** as 4 bebidas mais parecidas com a que está aberta.
+
+### Como funcionam as avaliações
+
+| Regra | Detalhe |
+|---|---|
+| Quem avalia | Só cliente logado. O visitante vê um convite para entrar, e o admin não avalia |
+| O que enviar | Nota de 1 a 5 e comentário opcional (até 500 letras) |
+| Uma por pessoa | Cada cliente tem uma avaliação por bebida. Enviar de novo **atualiza** a anterior |
+| Excluir | O próprio autor ou o admin |
+| Nome exibido | Só o primeiro nome |
+
+### Como as bebidas semelhantes são escolhidas
+
+Cada bebida publicada ganha pontos em relação à que está aberta, e aparecem as 4 com mais pontos:
+
+| Critério | Pontos |
+|---|---|
+| Mesma categoria | +3 |
+| Cada tag em comum | +2 |
+| Cada ingrediente em comum | +1 |
+| Mesma origem (nacional ou internacional) | +1 |
+| Preço até 30% parecido | +1 |
+
+Bebidas sem nenhum ponto não aparecem. Por isso, quanto mais tags e ingredientes o admin cadastra, melhores ficam as sugestões.
 
 ---
 
@@ -181,9 +244,14 @@ Depois do login, a rota `/dashboard` decide para onde ir: **admin vai para `/adm
 
 | Quem | Endereço | O que é |
 |---|---|---|
-| Todos | `/` | Home com as bebidas |
+| Todos | `/` | Home com as bebidas por categoria |
+| Todos | `/bebidas` | Catálogo com busca e filtros |
+| Todos | `/produto/{id}` | Detalhes, avaliações e bebidas semelhantes |
+| Todos | `/faq` | Perguntas frequentes |
 | Todos | `/login`, `/register`, `/forgot-password` | Entrar, cadastrar, recuperar senha |
-| Cliente | `/meus-pedidos` | Pedidos do cliente |
+| Cliente | `/carrinho` | Carrinho |
+| Cliente | `/pagamento` | Pagamento |
+| Cliente | `/meus-pedidos` | Pedidos e status |
 | Cliente e admin | `/profile` | Meu perfil |
 | Admin | `/admin` | Visão geral |
 | Admin | `/admin/pedidos` | Pedidos e status |
@@ -191,7 +259,7 @@ Depois do login, a rota `/dashboard` decide para onde ir: **admin vai para `/adm
 | Admin | `/admin/categorias` | Categorias e tags |
 | Admin | `/admin/clientes` | Lista de clientes |
 
-Quem não é administrador e tenta abrir `/admin/...` recebe o erro 403.
+Quem não é administrador e tenta abrir `/admin/...` recebe erro 403.
 
 ---
 
@@ -200,43 +268,78 @@ Quem não é administrador e tenta abrir `/admin/...` recebe o erro 403.
 ```
 app/
  ├─ Http/Controllers/
- │   ├─ HomeController.php            Home pública
- │   ├─ PedidoController.php          Compras do cliente
+ │   ├─ HomeController.php            Home
+ │   ├─ EcommerceController.php       Catálogo e filtros
+ │   ├─ ProdutoDetalheController.php  Página do produto (detalhes, avaliações e semelhantes)
+ │   ├─ AvaliacaoController.php       Salvar e excluir avaliações
+ │   ├─ CarrinhoController.php        Carrinho, cupom e endereço
+ │   ├─ PagamentoController.php       Pagamento (simulado) e criação do pedido
+ │   ├─ PedidoController.php          Meus pedidos
+ │   ├─ ContatoController.php         Formulário de contatos
  │   ├─ ProfileController.php         Perfil
  │   ├─ Auth/                         Login, cadastro, senha (Breeze)
  │   └─ Admin/                        Painel do admin
- ├─ Http/Middleware/EnsureUserIsAdmin.php   Barra quem não é admin
- ├─ Http/Requests/ProdutoRequest.php        Regras do formulário de produto
- ├─ Models/                           User, Produto, Categoria, Tag, Pedido, PedidoItem
- └─ Rules/Cpf.php                     Validação de CPF
-database/
- ├─ migrations/                       Estrutura das tabelas
- └─ seeders/                          Categorias e administrador
+ ├─ Http/Middleware/EnsureUserIsAdmin.php
+ ├─ Models/                           User, Produto, Categoria, Tag, Avaliacao, Pedido, PedidoItem, CarrinhoItem
+ ├─ Services/Carrinho.php             Contas do carrinho (subtotal, frete, cupom, total)
+ └─ Rules/Cpf.php
+database/migrations/                  Estrutura das tabelas
+database/seeders/                     Categorias e administrador
 resources/
  ├─ css/app.css                       Cores, fontes, tema claro e classes prontas
- └─ views/                            Telas (Blade)
-routes/
- ├─ web.php                           Rotas do site
- └─ auth.php                          Rotas de login e cadastro (Breeze)
+ ├─ js/ecommerce.js                   Slider de preço e ingredientes do filtro
+ └─ views/
+     ├─ home, produto, cart, pagamento, faq, ecommerce
+     ├─ pedidos/                      Meus pedidos
+     ├─ admin/                        Telas do painel
+     ├─ layouts/                      app, guest, navigation, filter
+     ├─ components/                   card-produto, secao-produtos, footer, estrelas, ...
+     └─ partials/                     head, avisos
+routes/web.php                        Rotas do site
 ```
 
 ### 🗄️ Banco de dados
 
-- **users**: nome, e-mail, CPF, nascimento, `tipo` (`cliente` ou `admin`) e senha.
+- **users**: nome, e-mail, CPF, nascimento, `tipo` (`cliente`, `admin`...) e senha.
 - **categorias** e **tags**: cadastradas pelo admin.
-- **produtos**: nome, descrição, preço, categoria, imagem, destaque e publicado.
-- **produto_tag**: tabela pivot que liga cada produto às suas tags (um produto tem várias tags, e uma tag está em vários produtos).
-- **pedidos** e **pedido_itens**: compras dos clientes e o que foi comprado.
+- **produtos**: nome, descrição, preço, categoria, imagem, destaque, publicado, estabelecimento, origem, ingredientes e restrições.
+- **produto_tag**: tabela pivot que liga produtos e tags.
+- **avaliacoes**: nota (1 a 5) e comentário de cada cliente em cada produto (uma avaliação por pessoa em cada bebida).
+- **carrinho_itens**: o carrinho de cada cliente.
+- **pedidos** e **pedido_itens**: compras, com endereço, frete, desconto, cupom, forma de pagamento e status.
 
 ---
 
 ## 🎨 Cores, fontes e tema
 
-Definidos em `resources/css/app.css`:
+Definidos em `resources/css/app.css`: preto `#000000`, branco `#FFFFFF` e vermelho `#B41019`. O botão ◐ alterna o tema claro/escuro. As classes `preto` e `branco` significam "cor do fundo" e "cor do texto" e se invertem no tema claro. O catálogo fica sempre escuro (`<x-app-layout forcar-escuro>`).
 
-- Cores: **preto** `#000000`, **branco** `#FFFFFF` e **vermelho** `#B41019`
-- Fontes: Cinzel, Cinzel Decorative e Abril Fatface
-- **Tema claro/escuro:** o botão ◐ do menu alterna e lembra a escolha no navegador. As classes `preto` e `branco` significam "cor do fundo" e "cor do texto", e se invertem no tema claro.
+---
+
+## 🆕 Atualizações
+
+**Versão atual**
+- ✅ **Nova página do produto**, seguindo o Figma: galeria, painel da empresa com **quantidade (− / +)**, abas (Descrição, Ingredientes, Localização e Origem), avaliações e semelhantes.
+- ✅ **Avaliações:** nota de 1 a 5 e comentário, média e total de votos, filtro por nota e exclusão pelo autor ou pelo admin.
+- ✅ **Bebidas semelhantes** calculadas a partir da bebida aberta (categoria, tags, ingredientes, origem e faixa de preço).
+
+**Versão anterior**
+- ✅ **Correção:** a relação `Categoria::produtos()` usava a coluna errada (`id_categoria`); agora usa `categoria_id`. Era o motivo de o cliente não ver os produtos.
+- ✅ Home mostra **todos** os produtos publicados, uma seção por categoria.
+- ✅ Cards só com **foto, nome, preço e botão Comprar**; clicar no card abre a **página do produto**.
+- ✅ Nova **página do produto** (ingredientes, origem, restrições, tags e "você também pode gostar").
+- ✅ Nova **tela de pagamento** (Pix, cartão e pagar na entrega), simulada.
+- ✅ Pedido novo nasce **Pendente** (antes aparecia verde, como se estivesse pronto). Cada status tem a sua cor.
+- ✅ **Rodapé** em todas as telas, com a ilustração `footer.png`.
+- ✅ **FAQ** no menu, já com menu e rodapé.
+- ✅ **Formulário de contato** redesenhado e funcionando (envia e-mail).
+
+**Antes**
+- Carrinho no banco, com cupom `DRINKS10` e frete grátis a partir de R$ 100.
+- Conversão de todo o CSS próprio (home, carrinho, catálogo e filtro) para **Tailwind**, e carrossel em Alpine.
+- Catálogo com filtros: categoria, preço, estabelecimento, origem, ingredientes e restrições.
+- Painel do admin: visão geral, pedidos, produtos (com tags em tabela pivot e categorias), clientes.
+- Cadastro volta ao login, janela de 18+ e tema claro/escuro.
 
 ---
 
@@ -244,28 +347,37 @@ Definidos em `resources/css/app.css`:
 
 | Sintoma | O que fazer |
 |---|---|
-| Tela sem estilo (tudo branco e sem CSS) | O `npm run dev` precisa estar rodando. Se der `Can't resolve 'tailwindcss'`, rode `npm install` de novo |
+| Tela sem estilo | O `npm run dev` precisa estar rodando |
 | Fotos dos produtos não aparecem | Rode `php artisan storage:link` |
-| `Target class ... does not exist` | Falta um arquivo ou a pasta está errada. Confira o nome e rode `composer dump-autoload` |
-| `View [...] not found` | O arquivo da tela não está na pasta certa de `resources/views` |
+| Cliente não vê produtos | O produto precisa estar **Publicado**; confira também o `Categoria.php` (`hasMany(Produto::class)`) |
+| `Target class ... does not exist` | Falta um arquivo ou a pasta está errada. Rode `composer dump-autoload` |
+| `View [...] not found` | O arquivo não está na pasta certa de `resources/views` |
 | Erro depois de copiar arquivos novos | Rode `php artisan optimize:clear` |
-| Não consigo entrar como admin | Rode `php artisan db:seed --class=AdminSeeder` e use o login da tabela de acessos de teste |
+| Erro de coluna ou tabela não encontrada (ex.: `avaliacoes`) | Rode `php artisan migrate` |
+| A página do produto não mostra semelhantes | Eles só aparecem se houver bebidas com categoria, tags ou ingredientes em comum |
+| Não consigo entrar como admin | Rode `php artisan db:seed --class=AdminSeeder` |
 | Qualquer outro erro | Veja a última mensagem em `storage/logs/laravel.log` |
 
 ---
 
-## 🔮 Limitações atuais e próximos passos
+## 🔮 Limitações e próximos passos
 
-- Cada pedido tem **um produto** (com quantidade). Ainda não há carrinho nem pagamento.
+- O pagamento é **simulado** (veja a seção Pagamento).
 - A pergunta de 18+ da home funciona só no navegador. A proteção real é que **comprar exige cadastro**, e o cadastro confere a idade no servidor.
-- O admin consulta os clientes, mas não edita nem exclui. Cada cliente cuida dos próprios dados.
-- Próximas ideias: carrinho, pagamento, endereço de entrega, perfis de Distribuidora e Adega, e notificações de pedido.
+- O admin consulta os clientes, mas não edita nem exclui.
+- A galeria da página do produto aceita várias fotos, mas hoje cada produto tem **uma** (falta o envio de várias fotos no admin).
+- Qualquer cliente logado pode avaliar uma bebida, mesmo sem ter comprado.
+- O bloco "Empresa" mostra o nome do estabelecimento; ainda não existe o endereço dele.
+- Ideias: gateway de pagamento real, e-mail ao cliente quando o status muda, painel de mensagens de contato, Distribuidoras e Adegas com os próprios produtos.
 
 ---
 
 ## 🔒 Segurança
 
-- **Nunca** envie o arquivo `.env` para o GitHub (ele já vem ignorado pelo `.gitignore` do Laravel).
+- **Nunca** envie o `.env` para o GitHub.
 - Troque a senha do administrador de teste antes de publicar o sistema.
+- Nunca guarde número de cartão no banco: use sempre um gateway de pagamento.
 
 ---
+
+Feito por estudantes como projeto integrador. 🥂
