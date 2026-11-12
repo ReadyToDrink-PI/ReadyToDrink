@@ -47,12 +47,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/carrinho', [CarrinhoController::class, 'index'])->name('cart');
     Route::post('/carrinho/adicionar', [CarrinhoController::class, 'add'])->name('cart.add');
     Route::post('/carrinho/cupom', [CarrinhoController::class, 'cupom'])->name('cart.coupon');
-    
-    // Rota principal de checkout/finalização de compra (POST)
+
+    // Envia o carrinho (com o endereço) e abre a tela de pagamento (POST)
     Route::post('/carrinho/finalizar', [CarrinhoController::class, 'checkout'])->name('cart.checkout');
-    
-    // Caso alguma view utilize o nome 'payment' para o checkout, adicionamos o alias apontando para a mesma função:
-    Route::post('/carrinho/finalizar-pagamento', [CarrinhoController::class, 'checkout'])->name('payment');
+
+    // Tela de pagamento (GET) e confirmação do pedido (POST)
+    Route::get('/carrinho/finalizar-pagamento', [CarrinhoController::class, 'pagamento'])->name('payment');
+    Route::post('/carrinho/finalizar-pagamento', [CarrinhoController::class, 'confirmar'])->name('payment.confirm');
 
     Route::patch('/carrinho/{item}', [CarrinhoController::class, 'update'])->name('cart.update');
     Route::delete('/carrinho/{item}', [CarrinhoController::class, 'remove'])->name('cart.remove');
