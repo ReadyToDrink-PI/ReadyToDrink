@@ -19,6 +19,9 @@ class DatabaseSeeder extends Seeder
             ContaSeeder::class,
             CategoriaSeeder::class,
             CatalogoSeeder::class,
+            ProdutoSeeder::class,
         ]);
     }
+
+    
 }

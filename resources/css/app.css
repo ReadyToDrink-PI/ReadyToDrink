@@ -14,6 +14,14 @@ html {
     scroll-behavior: smooth;
 }
 
+/* Ícones de contato: no tema claro ficam pretos, e no hover vermelho ficam brancos */
+    :root.claro #contatos .icone-contato {
+        filter: brightness(0);
+    }
+
+    :root.claro #contatos a.group:hover .icone-contato {
+        filter: brightness(0) invert(1);
+    }
 :root {
     --cor-fundo: #000000;
     --cor-texto: #FFFFFF;
@@ -30,6 +38,19 @@ html {
 :root.claro .logo-tema {
     filter: invert(1);
 }
+
+.icone-tema {
+        transition: filter 0.2s ease;
+    }
+
+    :root.claro .icone-tema {
+        filter: brightness(0);
+    }
+
+    :root.claro a.group:hover .icone-tema,
+    :root.claro button.group:hover .icone-tema {
+        filter: brightness(0) invert(1);
+    }
 
 @theme inline {
     --color-preto: var(--cor-fundo);
@@ -145,4 +166,6 @@ html {
     .etiqueta {
         @apply inline-block rounded-md bg-branco/10 px-2 py-0.5 text-xs text-branco/80;
     }
+
+    
 }

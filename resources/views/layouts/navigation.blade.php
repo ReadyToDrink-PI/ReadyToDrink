@@ -77,7 +77,7 @@
             @endif
 
             @if ($mostrarTema)
-                <x-botao-tema />
+                <x-botao-tema/>
             @endif
 
             <button type="button" @click="aberto = ! aberto" aria-label="Abrir menu"

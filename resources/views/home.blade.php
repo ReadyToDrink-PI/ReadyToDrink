@@ -87,8 +87,8 @@
 
     {{-- ================= NOVIDADES (banners) ================= --}}
     <div class="mx-auto mb-6 grid w-[90%] max-w-5xl grid-cols-2 gap-3">
-        <img src="{{ asset('img/placeholder.svg') }}" alt="Novidade em breve" class="h-24 w-full border border-branco/30 object-cover sm:h-36">
-        <img src="{{ asset('img/placeholder.svg') }}" alt="Ready to Drink em breve" class="h-24 w-full border border-branco/30 object-cover sm:h-36">
+        <img src="{{ asset('img/banner1.svg') }}" alt="Novidade em breve" class="h-24 w-full border border-branco/30 object-cover sm:h-36">
+        <img src="{{ asset('img/image.svg') }}" alt="Ready to Drink em breve" class="h-24 w-full border border-branco/30 object-cover sm:h-36">
     </div>
 
 
@@ -144,7 +144,7 @@
     </section>
 
 
-    {{-- ================= CONTATOS ================= --}}
+   {{-- ================= CONTATOS ================= --}}
     @php
         // campos do formulário (mesmas classes nos três)
         $campoContato = 'w-full rounded-md border border-branco/30 bg-preto px-4 py-3 text-sm text-branco placeholder:text-branco/50 focus:border-vermelho focus:ring-1 focus:ring-vermelho';
@@ -155,15 +155,20 @@
 
         <div class="mx-auto grid max-w-5xl overflow-hidden rounded-lg border border-branco/30 bg-branco/5 md:grid-cols-[280px_1fr]">
 
-            {{-- Informações de contato --}}
+          {{-- Informações de contato --}}
             <div class="flex flex-col justify-center gap-6 border-b border-branco/20 p-6 md:border-b-0 md:border-r">
                 @foreach ([
-                    ['💬', 'WhatsApp',  '(11) 08312-0932',          'https://wa.me/5511083120932'],
-                    ['✉️', 'E-mail',    'contato@readytodrink.com', 'mailto:contato@readytodrink.com'],
-                    ['📷', 'Instagram', '@readytodrink',            'https://instagram.com/readytodrink'],
+                    ['img/whatsapp.png',  'WhatsApp',  '(11) 08312-0932',          'https://wa.me/5511083120932'],
+                    ['img/email.png',     'E-mail',    'contato@readytodrink.com', 'mailto:contato@readytodrink.com'],
+                    ['img/instagram.png', 'Instagram', '@readytodrink',            'https://instagram.com/readytodrink'],
                 ] as [$icone, $rotulo, $valor, $link])
                     <a href="{{ $link }}" class="group flex items-center gap-4">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-branco/40 text-lg transition group-hover:border-vermelho group-hover:bg-vermelho">{{ $icone }}</span>
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-branco/40 p-2.5 transition group-hover:border-vermelho group-hover:bg-vermelho">
+                            <img src="{{ asset($icone) }}"
+                                 alt="{{ $rotulo }}"
+                                 onerror="this.style.display='none'"
+                                 class="icone-contato h-full w-full object-contain transition">
+                        </span>
                         <span class="min-w-0">
                             <span class="block text-[11px] uppercase tracking-wider text-branco/60">{{ $rotulo }}</span>
                             <span class="block break-words text-sm">{{ $valor }}</span>
@@ -206,19 +211,47 @@
         </div>
     </section>
 
+   {{-- ================= PATROCINADORES (letreiro infinito) ================= --}}
+<section id="patrocinadores"
+         aria-label="Patrocinadores"
+         class="group relative w-full overflow-hidden bg-neutral-300 py-5">
 
-    {{-- ================= PATROCINADORES (letreiro) ================= --}}
-    <section class="group flex w-full overflow-hidden bg-neutral-300 py-5">
-        <div class="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-            @foreach ([false, true] as $copia)
-                <div class="flex items-center gap-5 pr-5" @if ($copia) aria-hidden="true" @endif>
-                    @foreach (range(1, 6) as $numero)
-                        <img src="{{ asset('img/placeholder.svg') }}" alt="{{ $copia ? '' : 'Patrocinador ' . $numero }}"
-                             class="h-20 w-20 rounded-full border border-neutral-500 object-contain">
-                    @endforeach
-                </div>
-            @endforeach
-        </div>
-    </section>
+    <style>
+        @keyframes rtdMoverPatrocinadores {
+            from {
+                transform: translate3d(0, 0, 0);
+            }
+            to {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        #patrocinadores .rtd-trilho {
+            display: flex;
+            width: max-content;
+            animation-name: rtdMoverPatrocinadores;
+            animation-duration: 20s;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            will-change: transform;
+        }
+
+        #patrocinadores:hover .rtd-trilho {
+            animation-play-state: paused;
+        }
+    </style>
+
+    <div class="rtd-trilho">
+        @foreach ([false, true] as $copia)
+            <div class="flex shrink-0 items-center gap-6 pr-6" @if ($copia) aria-hidden="true" @endif>
+                @foreach (range(1, 10) as $numero)
+                    <img src="{{ asset('img/placeholder.svg') }}"
+                         alt="{{ $copia ? '' : 'Patrocinador ' . $numero }}"
+                         class="h-20 w-20 shrink-0 rounded-full border border-neutral-500 bg-white object-contain p-1">
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+</section>
 
 </x-app-layout>
