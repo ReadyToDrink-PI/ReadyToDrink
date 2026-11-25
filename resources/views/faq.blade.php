@@ -86,13 +86,13 @@
                         <span class="text-xl font-bold transition group-open:rotate-45">+</span>
                     </summary>
                     <div class="border-t border-branco/20 p-5 text-xs sm:text-sm text-branco/70 leading-relaxed bg-branco/5">
-                        <p>Estabelecimentos que comercializam bebidas, como bares, adegas e distribuidoras, podem solicitar o cadastro, conforme os critérios da plataforma.</p>
+                        <p>Estabelecimentos que comercializam bebidas, como bares, vendedores e distribuidoras, podem solicitar o cadastro, conforme os critérios da plataforma.</p>
                     </div>
                 </details>
 
                 <details class="group rounded-xs border border-branco/30 bg-preto transition overflow-hidden">
                     <summary class="flex cursor-pointer items-center justify-between p-5 font-cinzel text-sm sm:text-base uppercase text-branco select-none hover:bg-branco/5">
-                        <span>Como cadastrar meu bar, adega ou distribuidora?</span>
+                        <span>Como cadastrar meu bar, vendedor ou distribuidora?</span>
                         <span class="text-xl font-bold transition group-open:rotate-45">+</span>
                     </summary>
                     <div class="border-t border-branco/20 p-5 text-xs sm:text-sm text-branco/70 leading-relaxed bg-branco/5">

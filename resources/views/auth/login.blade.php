@@ -1,6 +1,4 @@
 <x-guest-layout imagem="whisky.png">
-    <x-abas-perfil ativa="cliente" />
-
     <h1 class="titulo-pagina">Login</h1>
 
     {{-- Mensagem de status (ex.: "Senha redefinida com sucesso") --}}

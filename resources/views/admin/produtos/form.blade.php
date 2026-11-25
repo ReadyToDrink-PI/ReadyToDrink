@@ -72,7 +72,7 @@
     <div class="grid gap-4 sm:grid-cols-2">
         <div>
             <label for="estabelecimento" class="rotulo">Estabelecimento</label>
-            <input id="estabelecimento" type="text" name="estabelecimento" placeholder="Ex.: Adega Central"
+            <input id="estabelecimento" type="text" name="estabelecimento" placeholder="Ex.: Vendedor Central"
                    value="{{ old('estabelecimento', $produto->estabelecimento) }}" class="campo normal-case">
             @error('estabelecimento') <p class="erro">{{ $message }}</p> @enderror
         </div>

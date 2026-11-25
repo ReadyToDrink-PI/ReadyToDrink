@@ -1,16 +1,24 @@
-{{-- Abas Cliente | Distribuidora | Adega. Por enquanto só "Cliente" está ativa. --}}
-@props(['ativa' => 'cliente'])
+{{-- Abas do cadastro: Cliente | Distribuidora | Vendedor. A seleção define o tipo gravado no cadastro. --}}
+@props(['ativa' => 'cliente', 'name' => 'tipo'])
 
 @php
-    $abas = ['cliente' => 'Cliente', 'distribuidora' => 'Distribuidora', 'adega' => 'Adega'];
+    $abas = App\Models\User::TIPOS;
+    $selecionada = old($name, $ativa);
 @endphp
 
-<nav class="mb-8 flex justify-center gap-4 font-cinzel text-sm uppercase">
-    @foreach ($abas as $chave => $texto)
-        @if ($chave === $ativa)
-            <span class="border-b-2 border-vermelho px-2 pb-1">{{ $texto }}</span>
-        @else
-            <span class="cursor-not-allowed border-b border-branco/50 px-2 pb-1 text-branco/40" title="Em breve">{{ $texto }}</span>
-        @endif
-    @endforeach
-</nav>
+<fieldset class="mb-8">
+    <legend class="sr-only">Tipo de cadastro</legend>
+
+    <div class="flex flex-wrap justify-center gap-3 font-cinzel text-sm uppercase">
+        @foreach ($abas as $chave => $texto)
+            <label class="cursor-pointer">
+                <input type="radio" name="{{ $name }}" value="{{ $chave }}"
+                       @checked($selecionada === $chave)
+                       class="peer sr-only">
+                <span class="block border-b-2 border-transparent px-2 pb-1 text-branco/50 transition peer-checked:border-vermelho peer-checked:text-branco peer-focus-visible:ring-2 peer-focus-visible:ring-vermelho">{{ $texto }}</span>
+            </label>
+        @endforeach
+    </div>
+
+    @error($name) <p class="erro mt-2 text-center">{{ $message }}</p> @enderror
+</fieldset>

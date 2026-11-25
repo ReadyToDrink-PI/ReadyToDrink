@@ -6,6 +6,14 @@ test('registration screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
+test('registration screen offers cliente, distribuidora and vendedor', function () {
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee('Cliente')
+        ->assertSee('Distribuidora')
+        ->assertSee('Vendedor');
+});
+
 test('new users can register', function () {
     $response = $this->post('/register', [
         'name' => 'Test User',
@@ -13,6 +21,7 @@ test('new users can register', function () {
         'dia' => 1,
         'mes' => 1,
         'ano' => 1990,
+        'tipo' => 'cliente',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
@@ -27,4 +36,57 @@ test('new users can register', function () {
         'email' => 'test@example.com',
         'tipo' => 'cliente',
     ]);
+});
+
+test('registration saves the selected public role', function (string $tipo) {
+    $this->post('/register', [
+        'name' => 'Test User',
+        'cpf' => '529.982.247-25',
+        'dia' => 1,
+        'mes' => 1,
+        'ano' => 1990,
+        'tipo' => $tipo,
+        'email' => "{$tipo}@example.com",
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'termos' => '1',
+    ])->assertRedirect(route('login'));
+
+    $this->assertDatabaseHas('users', [
+        'email' => "{$tipo}@example.com",
+        'tipo' => $tipo,
+    ]);
+})->with(['cliente', 'distribuidora', 'vendedor']);
+
+test('registration rejects the admin role', function () {
+    $this->post('/register', [
+        'name' => 'Admin Falso',
+        'cpf' => '529.982.247-25',
+        'dia' => 1,
+        'mes' => 1,
+        'ano' => 1990,
+        'tipo' => 'admin',
+        'email' => 'admin-falso@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'termos' => '1',
+    ])->assertSessionHasErrors('tipo');
+
+    $this->assertDatabaseMissing('users', ['email' => 'admin-falso@example.com']);
+});
+
+test('registration requires a role', function () {
+    $this->post('/register', [
+        'name' => 'Test User',
+        'cpf' => '529.982.247-25',
+        'dia' => 1,
+        'mes' => 1,
+        'ano' => 1990,
+        'email' => 'sem-tipo@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'termos' => '1',
+    ])->assertSessionHasErrors('tipo');
+
+    $this->assertDatabaseMissing('users', ['email' => 'sem-tipo@example.com']);
 });

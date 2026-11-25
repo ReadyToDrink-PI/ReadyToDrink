@@ -12,6 +12,10 @@
 @endphp
 
 <x-app-layout>
+    @if ($exigeIdade)
+        <x-verifica-idade />
+    @endif
+
     <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6" x-data="{ aba: 'descricao' }">
 
         {{-- Voltar --}}
@@ -102,8 +106,10 @@
                 <div class="mt-auto pt-5">
                     @auth
                         @if (auth()->user()->isAdmin())
-                            <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-vermelho block text-center">Editar produto</a>
-                        @elseif ($produto->ativo)
+                            <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-contorno mb-3 block text-center">Editar produto</a>
+                        @endif
+
+                        @if ($produto->ativo && auth()->user()->podeComprar())
                             <form method="POST" action="{{ route('cart.add') }}" x-data="{ qtd: 1 }">
                                 @csrf
                                 <input type="hidden" name="produto_id" value="{{ $produto->id }}">
@@ -275,7 +281,7 @@
                     {{-- Formulário: estrelas + comentário --}}
                     <div class="border-t border-branco/20 p-4">
                         @auth
-                            @if (auth()->user()->isAdmin())
+                            @if (! auth()->user()->podeComprar())
                                 <p class="text-center text-xs text-branco/60">Quem gerencia a loja não avalia produtos.</p>
                             @else
                                 <form method="POST" action="{{ route('produto.avaliar', $produto) }}" class="space-y-3"

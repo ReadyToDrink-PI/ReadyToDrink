@@ -11,8 +11,8 @@ class ContaSeeder extends Seeder
     /**
      * Contas de demonstração para os perfis do sistema.
      *
-     * Administrativos (acessam o painel e cadastram produtos): adega e distribuidora.
-     * Não administrativos: cliente e vendedor.
+     * Podem acessar o painel e cadastrar produtos: vendedor e distribuidora.
+     * Somente consulta: cliente. O admin vem do AdminSeeder.
      */
     public function run(): void
     {
@@ -24,13 +24,7 @@ class ContaSeeder extends Seeder
                 'password' => 'Cliente@12345',
             ],
             [
-                'name' => 'Adega Central',
-                'email' => 'adega@readydrink.com',
-                'tipo' => 'adega',
-                'password' => 'Adega@12345',
-            ],
-            [
-                'name' => 'Vendedor Demonstração',
+                'name' => 'Vendedor Central',
                 'email' => 'vendedor@readydrink.com',
                 'tipo' => 'vendedor',
                 'password' => 'Vendedor@12345',

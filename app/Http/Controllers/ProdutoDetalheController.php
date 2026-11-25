@@ -15,9 +15,17 @@ class ProdutoDetalheController extends Controller
 
         $produto->load(['categoria', 'tags']);
 
+        // Visitantes só veem bebida alcoólica depois de confirmar a idade.
+        $respostaIdade = $request->cookie('maior18');
+        $exigeIdade = ! auth()->check() && $produto->isAlcoolica() && $respostaIdade !== 'sim';
+
+        if ($exigeIdade && $respostaIdade === 'nao') {
+            return back();
+        }
+
         // ---------- Avaliações ----------
-        $total   = $produto->avaliacoes()->count();
-        $media   = $total ? round($produto->avaliacoes()->avg('nota'), 1) : null;
+        $total = $produto->avaliacoes()->count();
+        $media = $total ? round($produto->avaliacoes()->avg('nota'), 1) : null;
         $porNota = $produto->avaliacoes()->selectRaw('nota, count(*) as qtd')->groupBy('nota')->pluck('qtd', 'nota'); // [5 => 12, 4 => 3...]
 
         $filtro = (int) $request->query('nota');   // ?nota=4 mostra só os comentários de 4 estrelas
@@ -34,14 +42,15 @@ class ProdutoDetalheController extends Controller
         $minha = auth()->check() ? $produto->avaliacoes()->where('user_id', auth()->id())->first() : null;
 
         return view('produto.show', [
-            'produto'     => $produto,
+            'produto' => $produto,
             'semelhantes' => $this->semelhantes($produto),
-            'total'       => $total,
-            'media'       => $media,
-            'porNota'     => $porNota,
-            'filtro'      => $filtro,
+            'total' => $total,
+            'media' => $media,
+            'porNota' => $porNota,
+            'filtro' => $filtro,
             'comentarios' => $comentarios,
-            'minha'       => $minha,
+            'minha' => $minha,
+            'exigeIdade' => $exigeIdade,
         ]);
     }
 
@@ -52,7 +61,7 @@ class ProdutoDetalheController extends Controller
      */
     private function semelhantes(Produto $produto)
     {
-        $tagsDele         = $produto->tags->pluck('id');
+        $tagsDele = $produto->tags->pluck('id');
         $ingredientesDele = $produto->ingredientes ?? [];
 
         return Produto::with('tags')

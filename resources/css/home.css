@@ -1,428 +1,21 @@
-
-/* ==========================================
-   CONFIGURAÇÕES GERAIS
-========================================== */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    width: 100%;
-    overflow-x: hidden;
-
-    background-color: #000;
-    color: #fff;
-
-    font-family: 'Figtree', sans-serif;
-}
-
-h1, h2, h3, h4 {
-    font-family: 'Cinzel', serif;
-}
-
-section {
-    position: relative;
-}
-
-button {
-    font-family: inherit;
-    cursor: pointer;
-}
+/*
+ * CSS específico da HOME.
+ * Carregado somente em resources/views/home.blade.php.
+ *
+ * IMPORTANTE: este arquivo estiliza APENAS #sobre, #respiro e .distribuidoras.
+ * Nada aqui deve afetar o restante da página (hero, contatos, patrocinadores,
+ * footer etc.), que continua sendo controlado pelo Tailwind em app.css.
+ */
 
 :root {
-    --black: #000;
-    --white: #fff;
-    --red: #B41019;
     --wine: #69000B;
-    --gray: #777;
-}
-
-
-/* ==========================================
-   HERO / CARROSSEL
-========================================== */
-
-#hero {
-    width: 100%;
-    position: relative;
-    overflow: hidden;
-}
-
-.hero-carousel {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-}
-
-.hero-track {
-    display: flex;
-    width: 100%;
-
-    transition: transform 0.8s ease-in-out;
-}
-
-.hero-slide {
-    position: relative;
-
-    min-width: 100%;
-    width: 100%;
-
-    height: 550px;
-    overflow: hidden;
-
-    display: flex;
-    align-items: center;
-}
-
-.hero-image {
-
-    /* >>> IMAGEM DE FUNDO DO HERO: TROQUE A IMAGEM NO HTML <<< */
-
-    position: absolute;
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-    object-position: center;
-
-    z-index: 0;
-}
-
-/* Camada escura para melhorar a leitura dos textos */
-
-.hero-slide::after {
-    content: "";
-
-    position: absolute;
-    inset: 0;
-
-    background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.85),
-        rgba(0, 0, 0, 0.15) 75%
-    );
-
-    z-index: 1;
-}
-
-.hero-content {
-    position: relative;
-    z-index: 2;
-
-    width: 55%;
-    padding: 40px;
-}
-
-.txt {
-    position: relative;
-}
-
-.txt h1 {
-    font-size: clamp(35px, 5vw, 65px);
-    text-transform: uppercase;
-    line-height: 1.1;
-}
-
-.txt h4 {
-    max-width: 300px;
-
-    font-size: 12px;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.txt h2 {
-    font-size: clamp(40px, 6vw, 75px);
-    text-transform: uppercase;
-}
-
-.question {
-    position: absolute;
-
-    right: -30px;
-    top: 25%;
-
-    font-family: 'Cinzel Decorative', serif;
-    font-size: 65px;
-}
-
-.hero-content .btn {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.hero-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    min-width: 130px;
-    padding: 12px 20px;
-
-    border: 1px solid #fff;
-
-    color: #fff;
-    text-decoration: none;
-
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-
-    transition: 0.3s;
-}
-
-.hero-btn:first-child,
-.hero-btn:hover {
-    background-color: var(--red);
-    border-color: var(--red);
-}
-
-/* Setas */
-
-.hero-arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-
-    z-index: 5;
-
-    width: 40px;
-    height: 40px;
-
-    border: none;
-    border-radius: 50%;
-
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-
-    font-size: 20px;
-}
-
-.hero-arrow:hover {
-    background-color: var(--red);
-}
-
-.hero-arrow.prev {
-    left: 15px;
-}
-
-.hero-arrow.next {
-    right: 15px;
-}
-
-.hero-options {
-    display: block;
-    width: fit-content;
-
-    margin: -30px auto 25px;
-
-    position: relative;
-    z-index: 3;
-
-    color: #fff;
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    text-decoration: none;
-}
-
-
-/* ==========================================
-   OPÇÕES / CATEGORIAS
-========================================== */
-
-.opcoes {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-
-    gap: 8px;
-
-    width: 90%;
-    max-width: 1000px;
-
-    margin: 0 auto 20px;
-}
-
-.opcoes button,
-.opcoes .opcao {
-    flex: 1;
-    min-width: 100px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 12px 8px;
-
-    background: #111;
-    border: 1px solid #777;
-
-    color: #fff;
-    text-decoration: none;
-
-    font-family: 'Cinzel', serif;
-    font-size: 11px;
-
-    transition: 0.3s;
-}
-
-.opcoes button:hover,
-.opcoes .opcao:hover {
-    background: var(--red);
-    border-color: var(--red);
-}
-
-
-/* ==========================================
-   NEWS / BANNERS
-========================================== */
-
-.news {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-
-    width: 90%;
-    max-width: 1100px;
-
-    margin: 0 auto 25px;
-
-    gap: 10px;
-}
-
-.news img {
-    width: 100%;
-    height: 140px;
-
-    object-fit: cover;
-
-    border: 1px solid #555;
-}
-
-
-/* ==========================================
-   CARDS DE PRODUTOS
-========================================== */
-
-.drink,
-.semAlcool {
-    width: 90%;
-    max-width: 1100px;
-
-    margin: 25px auto;
-    padding: 15px;
-
-    border: 1px solid #777;
-}
-
-.drink #drinks,
-.semAlcool .drinks {
-    width: 100%;
-}
-
-.drink h2,
-.semAlcool h2 {
-    font-size: 24px;
-    font-weight: 400;
-
-    margin-bottom: 10px;
-}
-
-.cards {
-    display: grid;
-
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
-
-    width: 100%;
-    padding: 10px;
-}
-
-.product-card {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    padding: 5px;
-
-    background-color: #111;
-    border: 1px solid #444;
-
-    text-align: center;
-}
-
-.product-card img {
-    /* >>> IMAGENS DOS PRODUTOS: TROQUE OS CAMINHOS NO HTML <<< */
-
-    width: 100%;
-    aspect-ratio: 3 / 4;
-
-    object-fit: cover;
-}
-
-.product-card h4 {
-    font-size: 12px;
-    margin: 8px 0;
-
-    font-weight: 400;
-}
-
-.product-card .btn {
-    display: flex;
-    gap: 4px;
-
-    margin-top: auto;
-}
-
-.product-card button,
-.product-card .product-buy,
-.product-card .product-cart {
-    flex: 1;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 0;
-    padding: 7px 3px;
-
-    background: #000;
-    border: 1px solid #777;
-
-    color: #fff;
-    text-decoration: none;
-
-    font-size: 10px;
-}
-
-.product-card button:last-child,
-.product-card .product-cart {
-    flex: 0 0 30px;
-
-    background: var(--red);
-    border-color: var(--red);
-}
-
-.product-card button:hover,
-.product-card .product-buy:hover,
-.product-card .product-cart:hover {
-    background: var(--red);
+    --red: #B41019;
 }
 
 
 /* ==========================================
    RESPIRO
-========================================== */
+   ========================================== */
 
 #respiro {
     display: flex;
@@ -439,7 +32,7 @@ button {
 
     background:
         linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)),
-        url('/img/placeholder.svg') center / cover;
+        url('/img/home/Respiro.svg') center / cover;
 
     border: 1px solid #777;
 }
@@ -460,7 +53,7 @@ button {
 
 /* ==========================================
    DISTRIBUIDORAS
-========================================== */
+   ========================================== */
 
 .distribuidoras {
     width: 90%;
@@ -480,7 +73,7 @@ button {
     margin-top: -35px;
     margin-bottom: 15px;
     padding-left: 10px;
-    background: #000;
+    background: var(--cor-fundo, #000);
 
     width: fit-content;
     margin-left: auto;
@@ -514,279 +107,180 @@ button {
     position: relative;
     isolation: isolate;
 
-    width: 100%;
-    padding: 70px 8%;
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+
+    padding: 60px 35px;
 
     overflow: hidden;
+    scroll-margin-top: 5rem;
+
+    background-color: var(--cor-fundo, #000);
+    color: var(--cor-texto, #fff);
 }
 
-/* >>> FAIXA VERMELHA DECORATIVA DO SOBRE <<< */
-
+/* Faixa vermelha decorativa */
 #sobre::before {
     content: "";
-
     position: absolute;
 
-    top: 0;
-    left: -10%;
+    top: 30px;
+    left: -8%;
 
-    width: 120%;
-    height: 220px;
+    width: 116%;
+    height: 250px;
 
     background: var(--wine);
 
-    transform: skewY(10deg);
+    transform: skewY(8deg);
     transform-origin: left top;
 
     z-index: -1;
 }
 
+/* Título principal */
 #sobre h2 {
     text-align: center;
 
-    font-size: clamp(40px, 6vw, 65px);
+    font-size: clamp(40px, 5vw, 65px);
     text-transform: uppercase;
+    line-height: 1.1;
+
+    margin-bottom: 5px;
 }
 
-#sobre > h3 {
+/* Subtítulo */
+#sobre > h3:first-of-type {
     text-align: center;
-    font-size: 15px;
+
+    font-size: 16px;
     font-weight: 400;
+
+    margin-bottom: 35px;
 }
 
+/* Apresentação */
 #sobre > p {
-    max-width: 850px;
-
-    margin: 35px auto 20px;
+    max-width: 900px;
+    margin: 0 auto 35px;
 
     font-family: 'Cinzel', serif;
-    font-size: 14px;
+    font-size: clamp(14px, 1.2vw, 17px);
     line-height: 1.8;
+
     text-transform: uppercase;
 }
 
+/* Objetivo */
 .objetivo {
     display: flex;
     align-items: center;
+    justify-content: space-between;
 
-    gap: 30px;
+    gap: 50px;
 
-    margin: 30px 0 45px;
+    margin: 40px 0 55px;
 }
 
 .objetivo p {
     flex: 1;
 
     font-family: 'Cinzel', serif;
-    font-size: 13px;
+    font-size: clamp(15px, 1.5vw, 20px);
     line-height: 1.8;
 }
 
 .objetivo img {
-    /* >>> IMAGEM DA SEÇÃO SOBRE: COLOQUE AQUI <<< */
-
     width: 40%;
-    max-height: 280px;
+    max-width: 420px;
+    max-height: 320px;
+
+    aspect-ratio: 4 / 3;
 
     object-fit: cover;
+
+    border: 1px solid #777;
+    border-radius: 8px;
 }
 
+/* Benefícios */
 #sobre > h3:nth-of-type(2),
 #sobre > h3:nth-of-type(3) {
-    max-width: 550px;
+    width: 48%;
+    max-width: none;
 
     margin: 30px 0;
 
-    font-size: 22px;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Primeiro benefício */
+#sobre > h3:nth-of-type(2) {
+    margin-right: auto;
     text-align: left;
 }
 
+/* Segundo benefício */
 #sobre > h3:nth-of-type(3) {
     margin-left: auto;
     text-align: right;
 }
 
+/* FAQ */
 .faq {
     display: flex;
     align-items: center;
+    justify-content: center;
 
-    gap: 20px;
+    gap: 25px;
 
-    margin-top: 35px;
+    width: 100%;
+    max-width: 850px;
+
+    margin: 45px auto 0;
 }
 
 .faq button,
 .faq .faq-button {
-    width: 30%;
-    padding: 12px;
+    width: 250px;
+    flex-shrink: 0;
+
+    padding: 15px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    background: #555;
-    border: 1px solid #aaa;
+    background: transparent;
+    border: 1px solid var(--cor-texto, #fff);
 
-    color: #fff;
+    color: var(--cor-texto, #fff);
     text-decoration: none;
 
     font-family: 'Cinzel', serif;
+    font-size: 14px;
+
+    transition: 0.3s;
+}
+
+.faq button:hover,
+.faq .faq-button:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
 }
 
 .faq p {
     flex: 1;
+    max-width: 450px;
 
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-
-/* ==========================================
-   CONTATOS
-========================================== */
-
-#contatos {
-    position: relative;
-
-    width: 100%;
-    padding: 50px 8% 80px;
-}
-
-#contatos h2 {
-    text-align: center;
-
-    margin-bottom: 35px;
-
-    font-size: 30px;
-}
-
-#contatos .form {
-    display: flex;
-
-    width: 100%;
-    max-width: 1000px;
-
-    margin: 0 auto;
-    padding: 25px;
-
-    background: #171717;
-    border: 1px solid #777;
-
-    gap: 25px;
-}
-
-#contatos .info {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    gap: 12px;
-
-    width: 25%;
-
-    border-right: 1px solid #555;
-}
-
-#contatos .info img {
-    /* >>> ÍCONES DE CONTATO: COLOQUE AS IMAGENS AQUI <<< */
-
-    width: 30px;
-    height: 30px;
-
-    object-fit: contain;
-}
-
-#contatos .info h4 {
-    font-family: 'Figtree', sans-serif;
-    font-size: 11px;
-    font-weight: 400;
-}
-
-#contatos .formulario {
-    flex: 1;
-    min-width: 0;
-}
-
-.formulario h3 {
     font-size: 15px;
-    margin-bottom: 20px;
+    line-height: 1.7;
 }
-
-.formulario .dados {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-
-/* ==========================================
-   PATROCINADORES
-========================================== */
-
-#patrocinadores {
-    display: flex;
-
-    width: 100%;
-    overflow: hidden;
-
-    padding: 20px 0;
-
-    background: #ddd;
-}
-
-.sponsor-track {
-    display: flex;
-    width: max-content;
-
-    animation: sponsorsMove 25s linear infinite;
-}
-
-.sponsor-group {
-    display: flex;
-    align-items: center;
-
-    gap: 20px;
-    padding-right: 20px;
-}
-
-.sponsor-group img {
-    /* >>> LOGOS DOS PATROCINADORES: TROQUE NO HTML <<< */
-
-    width: 80px;
-    height: 80px;
-
-    object-fit: contain;
-
-    border: 1px solid #888;
-    border-radius: 50%;
-}
-
-#patrocinadores:hover .sponsor-track {
-    animation-play-state: paused;
-}
-
-@keyframes sponsorsMove {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-
-/* ==========================================
-   FOOTER
-========================================== */
-
-footer {
-    width: 100%;
-    min-height: 160px;
-
-    background-color: #000;
-}
-
 
 /* ==========================================
    RESPONSIVIDADE
@@ -794,40 +288,102 @@ footer {
 
 @media (max-width: 768px) {
 
-    .hero-slide {
-        height: 420px;
+    #sobre {
+        width: 95%;
+        padding: 50px 20px;
     }
 
-    .hero-content {
-        width: 80%;
-        padding: 25px;
+    #sobre::before {
+        height: 280px;
     }
 
-    .hero-arrow {
-        width: 32px;
-        height: 32px;
-        font-size: 15px;
+    #sobre > p {
+        margin-bottom: 25px;
     }
 
-    .opcoes button,
-    .opcoes .opcao {
-        min-width: 28%;
-        font-size: 10px;
+    .objetivo {
+        flex-direction: column;
+        gap: 25px;
+        margin: 30px 0 40px;
     }
 
-    .news img {
-        height: 100px;
+    .objetivo p {
+        width: 100%;
     }
 
-    .cards {
-        gap: 8px;
-        padding: 5px;
+    .objetivo img {
+        width: 100%;
+        max-width: 500px;
     }
 
-    .product-card h4 {
-        font-size: 10px;
+    #sobre > h3:nth-of-type(2),
+    #sobre > h3:nth-of-type(3) {
+        width: 100%;
+        max-width: none;
+
+        margin: 25px 0;
+
+        text-align: left;
     }
 
+    #sobre > h3:nth-of-type(3) {
+        text-align: right;
+    }
+
+    .faq {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .faq button,
+    .faq .faq-button {
+        width: 100%;
+    }
+
+    .faq p {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    #sobre {
+        padding: 40px 15px;
+    }
+
+    #sobre h2 {
+        font-size: 38px;
+    }
+
+    #sobre > h3:first-of-type {
+        font-size: 14px;
+    }
+
+    #sobre > p {
+        font-size: 12px;
+    }
+
+    .objetivo p {
+        font-size: 14px;
+    }
+
+    #sobre > h3:nth-of-type(2),
+    #sobre > h3:nth-of-type(3) {
+        font-size: 18px;
+    }
+
+    .faq p {
+        font-size: 13px;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVIDADE (somente destes blocos)
+   ========================================== */
+
+@media (max-width: 768px) {
     #respiro {
         flex-direction: column;
         align-items: flex-start;
@@ -846,85 +402,12 @@ footer {
         width: 100%;
     }
 
-    #contatos .form {
-        flex-direction: column;
-    }
-
-    #contatos .info {
-        flex-direction: row;
-        flex-wrap: wrap;
-
-        width: 100%;
-
-        border-right: none;
-        border-bottom: 1px solid #555;
-
-        padding-bottom: 15px;
+    .distrIcons {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 480px) {
-
-    .hero-slide {
-        height: 350px;
-    }
-
-    .hero-content {
-        width: 90%;
-        padding: 20px;
-    }
-
-    .txt h1 {
-        font-size: 34px;
-    }
-
-    .txt h2 {
-        font-size: 40px;
-    }
-
-    .txt h4 {
-        font-size: 9px;
-    }
-
-    .question {
-        font-size: 45px;
-        right: -15px;
-    }
-
-    .hero-btn {
-        min-width: 95px;
-        padding: 9px;
-        font-size: 10px;
-    }
-
-    .opcoes {
-        width: 95%;
-        gap: 5px;
-    }
-
-    .opcoes button,
-    .opcoes .opcao {
-        min-width: 30%;
-        padding: 9px 3px;
-        font-size: 9px;
-    }
-
-    .drink,
-    .semAlcool,
-    .distribuidoras {
-        width: 95%;
-        padding: 8px;
-    }
-
-    .cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .distrIcons {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     #sobre {
         padding: 50px 6%;
     }
@@ -933,29 +416,12 @@ footer {
         flex-direction: column;
     }
 
-    .faq button {
+    .faq button,
+    .faq .faq-button {
         width: 100%;
     }
 
     .faq p {
         width: 100%;
-    }
-
-    #contatos {
-        padding: 35px 5%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    .sponsor-track {
-        animation: none;
-    }
-
-    .hero-track {
-        transition: none;
     }
 }

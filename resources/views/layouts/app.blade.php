@@ -11,11 +11,6 @@
     </head>
 
     <body class="min-h-screen bg-preto font-sans text-branco antialiased">
-        {{-- Visitante (sem login) precisa confirmar que é maior de 18 --}}
-        @guest
-            <x-verifica-idade />
-        @endguest
-
         @include('layouts.navigation')
 
         {{-- Avisos de sucesso / erro (somem sozinhos) --}}

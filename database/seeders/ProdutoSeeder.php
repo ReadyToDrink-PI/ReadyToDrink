@@ -56,7 +56,7 @@ class ProdutoSeeder extends Seeder
                 'descricao' => 'Vinho tinto seco com notas de frutas negras, especiarias e toque sutil de carvalho.',
                 'preco' => 89.90,
                 'categoria' => 'Vinhos Tintos',
-                'estabelecimento' => 'Adega Imperial',
+                'estabelecimento' => 'Loja Imperial',
                 'origem' => 'internacional',
                 'ingredientes' => ['uva cabernet sauvignon', 'sulfitos'],
                 'restricoes' => ['sem glúten', 'sem lactose'],

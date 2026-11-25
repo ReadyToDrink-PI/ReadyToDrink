@@ -75,3 +75,23 @@ it('exige um endereço antes de seguir para o pagamento', function () {
         ->post(route('cart.checkout'), ['endereco' => 'curto'])
         ->assertSessionHasErrors('endereco');
 });
+
+it('permite que cliente, vendedor e distribuidora adicionem ao carrinho', function (string $tipo) {
+    $usuario = User::factory()->create(['tipo' => $tipo]);
+    $produto = prepararCarrinho($usuario);
+
+    $this->actingAs($usuario)
+        ->post(route('cart.add'), ['produto_id' => $produto->id, 'quantidade' => 1])
+        ->assertRedirect();
+
+    expect(CarrinhoItem::where('user_id', $usuario->id)->where('produto_id', $produto->id)->value('quantidade'))->toBe(3);
+})->with(['cliente', 'vendedor', 'distribuidora']);
+
+it('bloqueia o admin ao adicionar produtos ao carrinho', function () {
+    $admin = User::factory()->create(['tipo' => 'admin']);
+    $produto = prepararCarrinho($admin);
+
+    $this->actingAs($admin)
+        ->post(route('cart.add'), ['produto_id' => $produto->id])
+        ->assertForbidden();
+});

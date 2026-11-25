@@ -14,7 +14,9 @@ class CarrinhoController extends Controller
 {
     // Regras da loja: troque os valores aqui
     private const FRETE = 10.00;               // frete cobrado...
+
     private const FRETE_GRATIS_ACIMA = 60.00; // ...a não ser que o subtotal chegue a este valor
+
     private const CUPONS = ['DRINKS10' => 10]; // código => % de desconto
 
     /** Itens do carrinho do usuário (só de produtos ainda publicados) */
@@ -32,13 +34,13 @@ class CarrinhoController extends Controller
     {
         $subtotal = $itens->sum(fn ($i) => $i->produto->preco * $i->quantidade);
         $desconto = round($subtotal * (self::CUPONS[$cupom] ?? 0) / 100, 2);
-        $frete    = ($subtotal == 0 || $subtotal >= self::FRETE_GRATIS_ACIMA) ? 0 : self::FRETE;
+        $frete = ($subtotal == 0 || $subtotal >= self::FRETE_GRATIS_ACIMA) ? 0 : self::FRETE;
 
         return [
             'subtotal' => $subtotal,
             'desconto' => $desconto,
-            'frete'    => $frete,
-            'total'    => $subtotal - $desconto + $frete,
+            'frete' => $frete,
+            'total' => $subtotal - $desconto + $frete,
         ];
     }
 
@@ -54,7 +56,7 @@ class CarrinhoController extends Controller
     /** Adicionar produto ("Comprar" do card e botões da página do produto) */
     public function add(Request $request)
     {
-        abort_if($request->user()->isAdmin(), 403); // admin gerencia a loja, não compra
+        abort_if(! $request->user()->podeComprar(), 403); // só o admin não compra
 
         $dados = $request->validate([
             'produto_id' => ['required', 'exists:produtos,id'],
@@ -130,7 +132,7 @@ class CarrinhoController extends Controller
             'endereco' => ['required', 'string', 'min:10', 'max:500'],
         ], [
             'endereco.required' => 'Informe o endereço da entrega.',
-            'endereco.min'      => 'Informe o endereço completo (rua, número, bairro e cidade).',
+            'endereco.min' => 'Informe o endereço completo (rua, número, bairro e cidade).',
         ]);
 
         if ($this->itens($request)->isEmpty()) {
@@ -145,7 +147,7 @@ class CarrinhoController extends Controller
     /** Tela de pagamento (GET /pagamento) */
     public function pagamento(Request $request)
     {
-        $itens   = $this->itens($request);
+        $itens = $this->itens($request);
         $entrega = session('entrega');
 
         if ($itens->isEmpty()) {
@@ -160,13 +162,13 @@ class CarrinhoController extends Controller
 
         // Código Pix de DEMONSTRAÇÃO (não é um Pix de verdade). Fica guardado para não mudar a cada visita.
         if (! session()->has('pix_codigo')) {
-            session(['pix_codigo' => 'PIX-DEMO-' . strtoupper(Str::random(28))]);
+            session(['pix_codigo' => 'PIX-DEMO-'.strtoupper(Str::random(28))]);
         }
 
         return view('pagamento', [
-            'itens'     => $itens,
-            'entrega'   => $entrega,
-            'cupom'     => $cupom,
+            'itens' => $itens,
+            'entrega' => $entrega,
+            'cupom' => $cupom,
             'pixCodigo' => session('pix_codigo'),
         ] + $this->resumo($itens, $cupom));
     }
@@ -178,10 +180,10 @@ class CarrinhoController extends Controller
             'metodo' => ['required', Rule::in(array_keys(Pedido::PAGAMENTOS))],
         ], [
             'metodo.required' => 'Escolha a forma de pagamento.',
-            'metodo.in'       => 'Forma de pagamento inválida.',
+            'metodo.in' => 'Forma de pagamento inválida.',
         ]);
 
-        $itens   = $this->itens($request);
+        $itens = $this->itens($request);
         $entrega = session('entrega');
 
         if ($itens->isEmpty() || ! $entrega) {
@@ -193,23 +195,23 @@ class CarrinhoController extends Controller
 
         DB::transaction(function () use ($request, $itens, $cupom, $conta, $entrega, $dados) {
             $pedido = Pedido::create([
-                'user_id'   => $request->user()->id,
-                'status'    => 'pendente',            // acabou de ser feito: o admin ainda vai analisar
-                'total'     => $conta['total'],
-                'endereco'  => $entrega,
-                'frete'     => $conta['frete'],
-                'desconto'  => $conta['desconto'],
-                'cupom'     => $cupom,
+                'user_id' => $request->user()->id,
+                'status' => 'pendente',            // acabou de ser feito: o admin ainda vai analisar
+                'total' => $conta['total'],
+                'endereco' => $entrega,
+                'frete' => $conta['frete'],
+                'desconto' => $conta['desconto'],
+                'cupom' => $cupom,
                 'pagamento' => $dados['metodo'],
-                'pago'      => $dados['metodo'] === 'pix', // Pix de demonstração conta como pago
+                'pago' => $dados['metodo'] === 'pix', // Pix de demonstração conta como pago
             ]);
 
             foreach ($itens as $item) {
                 $pedido->itens()->create([
                     'produto_id' => $item->produto_id,
-                    'nome'       => $item->produto->nome,
+                    'nome' => $item->produto->nome,
                     'quantidade' => $item->quantidade,
-                    'preco'      => $item->produto->preco,
+                    'preco' => $item->produto->preco,
                 ]);
             }
 

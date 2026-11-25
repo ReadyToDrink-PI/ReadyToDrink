@@ -66,7 +66,7 @@ class CatalogoSeeder extends Seeder
     {
         return match (true) {
             $tags->contains('distribuidora') => 'Distribuidora Nacional',
-            $tags->contains('oficial') => 'Adega Central',
+            $tags->contains('oficial') => 'Vendedor Central',
             default => null,
         };
     }

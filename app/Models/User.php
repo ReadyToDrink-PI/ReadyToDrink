@@ -11,6 +11,13 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /** Tipos aceitos no cadastro público (valor => rótulo exibido na tela). */
+    public const TIPOS = [
+        'cliente' => 'Cliente',
+        'distribuidora' => 'Distribuidora',
+        'vendedor' => 'Vendedor',
+    ];
+
     protected $fillable = ['name', 'cpf', 'data_nascimento', 'tipo', 'email', 'password'];
 
     protected $hidden = ['password', 'remember_token'];
@@ -27,7 +34,13 @@ class User extends Authenticatable
     /** Pode acessar o painel e cadastrar produtos? */
     public function isAdmin(): bool
     {
-        return in_array($this->tipo, ['admin', 'adega', 'distribuidora'], true);
+        return in_array($this->tipo, ['admin', 'distribuidora', 'vendedor'], true);
+    }
+
+    /** Pode comprar e avaliar? Quem gerencia a loja também compra; só o admin não. */
+    public function podeComprar(): bool
+    {
+        return $this->tipo !== 'admin';
     }
 
     public function pedidos(): HasMany

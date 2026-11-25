@@ -1,5 +1,10 @@
 <x-app-layout>
 
+    {{-- CSS específico da home (inclui #sobre, #respiro e .distribuidoras) --}}
+    @push('head')
+        @vite(['resources/css/home.css'])
+    @endpush
+
     @php
         // Slides do carrossel (as imagens ficam em public/img/carrossel/)
         $slides = [
@@ -116,30 +121,24 @@
     </div>
 
 
-    {{-- ================= SOBRE (sempre escuro, com faixa vinho) ================= --}}
-    <section id="sobre" class="relative isolate mt-12 scroll-mt-20 overflow-hidden bg-black px-[6%] py-16 text-white sm:px-[8%]">
+    {{-- ================= SOBRE (configurações em resources/css/home.css) ================= --}}
+    <section id="sobre">
+        <h2>Sobre</h2>
+        <h3>Quem nós Somos?</h3>
 
-        {{-- faixa vinho inclinada --}}
-        <div class="absolute -left-[10%] top-0 -z-10 h-56 w-[120%] origin-top-left skew-y-[10deg] bg-[#69000b]"></div>
+        <p>Somos uma plataforma criada para modernizar a forma como bebidas são encontradas.</p>
 
-        <h2 class="text-center font-cinzel text-5xl uppercase sm:text-6xl">Sobre</h2>
-        <h3 class="text-center font-cinzel text-base">Quem nós Somos?</h3>
-
-        <p class="mx-auto mb-5 mt-9 max-w-3xl font-cinzel text-lg uppercase leading-8">Somos uma plataforma criada para modernizar a forma como bebidas são encontradas.</p>
-
-        <div class="my-8 flex flex-col items-center gap-8 md:flex-row">
-            <p class="flex-1 font-cinzel text-2xl leading-8">Nosso objetivo é aproximar consumidores, bares, adegas e distribuidores por meio de uma experiência simples, digital e integrada.</p>
-            <img src="{{ asset('img/sobre.svg') }}" alt="Imagem sobre a Ready to Drink"
-                 class="max-h-72 w-full object-cover md:w-2/5 rounded-[10px]">
+        <div class="objetivo">
+            <p>Nosso objetivo é aproximar consumidores, bares, vendedores e distribuidores por meio de uma experiência simples, digital e integrada.</p>
+            <img src="{{ asset('img/sobre.svg') }}" alt="Imagem sobre a Ready to Drink">
         </div>
 
-        <h3 class="my-6 max-w-lg font-cinzel text-2xl">Mais praticidade para quem compra.</h3>
-        <h3 class="my-6 ml-auto max-w-lg text-right font-cinzel text-2xl">Mais controle para quem vende.</h3>
+        <h3>Mais praticidade para quem compra.</h3>
+        <h3>Mais controle para quem vende.</h3>
 
-        <div class="mt-9 flex flex-col items-stretch gap-5 sm:flex-row sm:items-center">
-            <a href="{{ route('faq') }}"
-               class="flex items-center justify-center border border-neutral-400 bg-neutral-600 px-10 py-3 font-cinzel transition hover:bg-vermelho sm:w-[30%]">FAQ</a>
-            <p class="flex-1 text-lg leading-6">Ficou com alguma dúvida? Confira nossa página de FAQ e veja as perguntas mais frequentes.</p>
+        <div class="faq">
+            <a href="{{ route('faq') }}" class="faq-button">FAQ</a>
+            <p>Ficou com alguma dúvida? Confira nossa página de FAQ e veja as perguntas mais frequentes.</p>
         </div>
     </section>
 
@@ -158,11 +157,11 @@
           {{-- Informações de contato --}}
             <div class="flex flex-col justify-center gap-6 border-b border-branco/20 p-6 md:border-b-0 md:border-r">
                 @foreach ([
-                    ['img/whatsapp.png',  'WhatsApp',  '(11) 08312-0932',          'https://wa.me/5511083120932'],
-                    ['img/email.png',     'E-mail',    'contato@readytodrink.com', 'mailto:contato@readytodrink.com'],
-                    ['img/instagram.png', 'Instagram', '@readytodrink',            'https://instagram.com/readytodrink'],
-                ] as [$icone, $rotulo, $valor, $link])
-                    <a href="{{ $link }}" class="group flex items-center gap-4">
+                    ['img/whatsapp.png', 'WhatsApp', '(11) 08312-0932'],
+                    ['img/email.png', 'E-mail', 'contato@readytodrink.com'],
+                    ['img/instagram.png', 'Instagram', '@readytodrink'],
+                ] as [$icone, $rotulo, $valor])
+                    <div class="group flex items-center gap-4">
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-branco/40 p-2.5 transition group-hover:border-vermelho group-hover:bg-vermelho">
                             <img src="{{ asset($icone) }}"
                                  alt="{{ $rotulo }}"
@@ -173,7 +172,7 @@
                             <span class="block text-[11px] uppercase tracking-wider text-branco/60">{{ $rotulo }}</span>
                             <span class="block break-words text-sm">{{ $valor }}</span>
                         </span>
-                    </a>
+                    </div>
                 @endforeach
             </div>
 
