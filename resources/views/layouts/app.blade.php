@@ -11,7 +11,10 @@
     </head>
 
     <body class="min-h-screen bg-preto font-sans text-branco antialiased">
-        @include('layouts.navigation')
+        {{-- O dashboard do admin tem seu próprio header completo --}}
+        @unless (request()->routeIs('admin.dashboard'))
+            @include('layouts.navigation')
+        @endunless
 
         {{-- Avisos de sucesso / erro (somem sozinhos) --}}
         @include('partials.avisos')
