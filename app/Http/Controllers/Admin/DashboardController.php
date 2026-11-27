@@ -18,8 +18,8 @@ class DashboardController extends Controller
 
         $inicio = match ($periodo) {
             'semana' => now()->subWeek(),
-            'ano'    => now()->subYear(),
-            default  => now()->subMonth(),
+            'ano' => now()->subYear(),
+            default => now()->subMonth(),
         };
 
         // Pedidos do período, sem os cancelados
@@ -33,14 +33,24 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Produtos inativos e clientes cadastrados no período
+        $faltando = Produto::where('ativo', false)->count();
+        $novosClientes = User::where('tipo', 'cliente')->where('created_at', '>=', $inicio)->count();
+
+        // Gastos considerados: frete e desconto concedidos nos pedidos do período
+        $gastos = $pedidos->sum('frete') + $pedidos->sum('desconto');
+
         return view('admin.dashboard', [
-            'periodo'      => $periodo,
+            'periodo' => $periodo,
             'totalPedidos' => $pedidos->count(),
-            'vendas'       => $pedidos->sum('total'),
-            'novos'        => Pedido::where('status', 'pendente')->count(),
-            'clientes'     => User::where('tipo', 'cliente')->count(),
-            'publicados'   => Produto::where('ativo', true)->count(),
-            'top'          => $top,
+            'vendas' => $pedidos->sum('total'),
+            'gastos' => $gastos,
+            'novos' => Pedido::where('status', 'pendente')->count(),
+            'clientes' => User::where('tipo', 'cliente')->count(),
+            'novosClientes' => $novosClientes,
+            'publicados' => Produto::where('ativo', true)->count(),
+            'faltando' => $faltando,
+            'top' => $top,
         ]);
     }
 }
