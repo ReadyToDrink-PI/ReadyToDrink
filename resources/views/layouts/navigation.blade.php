@@ -35,7 +35,7 @@
 <nav x-data="{ aberto: false }" class="border-b border-branco/20 bg-preto text-branco">
 
     {{-- Celular: logo + botões. Computador (lg): 3 colunas = logo | links | carrinho, tema e sair --}}
-    <div class="flex items-center justify-between px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[auto_1fr_auto]">
+    <div class="flex items-center justify-between px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
 
         {{-- ESQUERDA: logo --}}
         <a href="{{ route($user?->isAdmin() ? 'admin.dashboard' : 'home') }}" class="justify-self-start">
@@ -43,14 +43,14 @@
         </a>
 
         {{-- MEIO: links --}}
-        <div class="hidden items-center justify-center gap-6 font-cinzel text-sm uppercase lg:flex">
+        <div class="hidden items-center justify-center gap-6 font-cinzel text-sm uppercase lg:flex lg:whitespace-nowrap">
             @foreach ($links as [$texto, $rota, $padrao])
                 <a href="{{ route($rota) }}" class="pb-1 {{ request()->routeIs($padrao) ? $ativo : $inativo }}">{{ $texto }}</a>
             @endforeach
         </div>
 
         {{-- DIREITA: carrinho, tema e Sair (ou Entrar/Cadastrar) --}}
-        <div class="hidden items-center justify-end gap-3 lg:flex">
+        <div class="hidden items-center justify-end gap-3 lg:flex lg:justify-self-end">
             @if ($mostrarCarrinho)
                 <x-icone-carrinho :qtd="$qtdCarrinho" />
             @endif

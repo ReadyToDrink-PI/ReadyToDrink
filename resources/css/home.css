@@ -2,7 +2,8 @@
  * CSS específico da HOME.
  * Carregado somente em resources/views/home.blade.php.
  *
- * IMPORTANTE: este arquivo estiliza APENAS #sobre, #respiro e .distribuidoras.
+ * IMPORTANTE: este arquivo estiliza APENAS #sobre e .distribuidoras.
+ * O #respiro tem CSS próprio em resources/css/respiro.css.
  * Nada aqui deve afetar o restante da página (hero, contatos, patrocinadores,
  * footer etc.), que continua sendo controlado pelo Tailwind em app.css.
  */
@@ -14,50 +15,12 @@
 
 
 /* ==========================================
-   RESPIRO
-   ========================================== */
-
-#respiro {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    gap: 30px;
-
-    width: 90%;
-    max-width: 1100px;
-
-    margin: 30px auto;
-    padding: 25px;
-
-    background:
-        linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)),
-        url('/img/home/Respiro.svg') center / cover;
-
-    border: 1px solid #777;
-}
-
-#respiro h2 {
-    flex: 1;
-
-    font-size: 22px;
-}
-
-#respiro p {
-    flex: 1;
-
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-
-/* ==========================================
    DISTRIBUIDORAS
    ========================================== */
 
 .distribuidoras {
-    width: 90%;
-    max-width: 1100px;
+    width: 94%;
+    max-width: 1300px;
 
     margin: 30px auto 40px;
     padding: 20px;
@@ -107,8 +70,8 @@
     position: relative;
     isolation: isolate;
 
-    width: 90%;
-    max-width: 1100px;
+    width: 94%;
+    max-width: 1300px;
     margin: 30px auto;
 
     padding: 60px 35px;
@@ -384,16 +347,6 @@
    ========================================== */
 
 @media (max-width: 768px) {
-    #respiro {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    #respiro h2,
-    #respiro p {
-        width: 100%;
-    }
-
     .objetivo {
         flex-direction: column;
     }

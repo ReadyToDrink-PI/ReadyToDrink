@@ -1,0 +1,58 @@
+/*
+ * Estilos exclusivos da seção #respiro.
+ * Carregado em resources/views/home.blade.php junto com home.css.
+ * Ajuste aqui o fundo e a legibilidade do texto desta seção.
+ */
+
+#respiro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 30px;
+
+    width: 94%;
+    max-width: 1300px;
+
+    margin: 30px auto;
+    padding: 25px;
+
+    /* Texto sempre branco, mesmo quando o tema claro está ativo */
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+
+    background-color: #2b0b0e;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
+        url('/img/home/Respiro.svg');
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    border: 1px solid #777;
+}
+
+#respiro h2 {
+    flex: 1;
+
+    font-size: 22px;
+}
+
+#respiro p {
+    flex: 1;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+    #respiro {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #respiro h2,
+    #respiro p {
+        width: 100%;
+    }
+}

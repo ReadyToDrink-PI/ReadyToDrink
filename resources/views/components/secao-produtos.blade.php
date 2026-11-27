@@ -1,7 +1,7 @@
 {{-- Seção com título, "Ver todos" e grade de cards. Uso: <x-secao-produtos id="drinks" titulo="Drinks" :categoria="$idDrinks" :produtos="$drinks" /> --}}
 @props(['id', 'titulo', 'produtos', 'categoria' => null, 'vazio' => 'Em breve, novidades por aqui.'])
 
-<section id="{{ $id }}" class="mx-auto my-8 w-[95%] max-w-5xl scroll-mt-20 border border-branco/40 p-4">
+<section id="{{ $id }}" class="mx-auto my-8 w-[94%] max-w-[1300px] scroll-mt-20 border border-branco/40 p-4">
 
     <div class="mb-4 flex items-end justify-between">
         <h2 class="relative pb-2 font-cinzel text-2xl after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-12 after:bg-vermelho">{{ $titulo }}</h2>
