@@ -1,15 +1,30 @@
 <x-app-layout>
+    @push('head')
+        @vite(['resources/css/faq-bolhas.css'])
+    @endpush
+
     <main class="min-h-screen bg-preto text-branco overflow-x-hidden">
 
         <!-- Hero / Cabeçalho com o estilo original do FAQ -->
         <section id="hero" class="relative flex flex-col items-center justify-center py-20 px-4 text-center overflow-hidden border-b border-branco/10">
-            <!-- Círculos decorativos de fundo estilo wireframe -->
-            <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
-                <div class="absolute top-10 left-12 w-16 h-16 rounded-full border border-branco"></div>
-                <div class="absolute top-24 right-20 w-12 h-12 rounded-full border border-branco"></div>
-                <div class="absolute bottom-6 left-1/4 w-20 h-20 rounded-full border border-branco"></div>
-                <div class="absolute top-8 left-1/3 w-10 h-10 rounded-full border border-branco"></div>
-                <div class="absolute bottom-10 right-1/3 w-14 h-14 rounded-full border border-branco"></div>
+            <!-- Bolhas subindo ao fundo (tamanhos variados) -->
+            <div class="faq-bolhas" aria-hidden="true">
+                <span class="faq-bolha" style="--x: 4%; --size: 5px; --opacity: .3; --duration: 8s; --delay: -1s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 10%; --size: 12px; --size-y: 11px; --opacity: .45; --duration: 11s; --delay: -5s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 16%; --size: 22px; --size-y: 20px; --opacity: .35; --duration: 14s; --delay: -9s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 23%; --size: 7px; --opacity: .4; --duration: 9s; --delay: -3s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 29%; --size: 28px; --size-y: 26px; --opacity: .3; --duration: 16s; --delay: -12s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 36%; --size: 9px; --opacity: .5; --duration: 8s; --delay: -6s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 43%; --size: 17px; --size-y: 16px; --opacity: .35; --duration: 12s; --delay: -2s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 50%; --size: 6px; --opacity: .3; --duration: 7s; --delay: -4s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 57%; --size: 24px; --size-y: 22px; --opacity: .4; --duration: 15s; --delay: -8s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 64%; --size: 11px; --size-y: 10px; --opacity: .45; --duration: 10s; --delay: -7s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 71%; --size: 19px; --size-y: 18px; --opacity: .35; --duration: 13s; --delay: -1s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 78%; --size: 8px; --opacity: .4; --duration: 9s; --delay: -6s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 84%; --size: 26px; --size-y: 24px; --opacity: .3; --duration: 16s; --delay: -5s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 90%; --size: 14px; --size-y: 13px; --opacity: .5; --duration: 11s; --delay: -9s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 95%; --size: 10px; --opacity: .35; --duration: 9s; --delay: -2s; --travel: 420px;"></span>
+                <span class="faq-bolha" style="--x: 98%; --size: 6px; --opacity: .3; --duration: 8s; --delay: -7s; --travel: 420px;"></span>
             </div>
 
             <!-- Ícones decorativos laterais -->

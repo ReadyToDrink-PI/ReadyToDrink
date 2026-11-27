@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/home.css',
                 'resources/css/respiro.css',
                 'resources/css/carrossel.css',
+                'resources/css/faq-bolhas.css',
                 'resources/js/app.js',
                 'resources/js/carrossel.js',
 
