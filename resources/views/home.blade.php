@@ -186,13 +186,6 @@
     </div>
 
 
-    {{-- ================= NOVIDADES (banners) ================= --}}
-    <div class="mx-auto mb-5 grid w-[94%] max-w-[1300px] grid-cols-1 gap-3 sm:grid-cols-2">
-        <img src="{{ asset('img/banner1.svg') }}" alt="Novidade em breve" class="aspect-[624/182] w-full border border-branco/30 object-cover">
-        <img src="{{ asset('img/image.svg') }}" alt="Ready to Drink em breve" class="aspect-[624/182] w-full border border-branco/30 object-cover">
-    </div>
-
-
     {{-- ================= PRODUTOS DO ADMIN: uma seção por categoria ================= --}}
     @forelse ($secoes as $secao)
         <x-secao-produtos :id="'categoria-' . $secao['categoria']->id"
