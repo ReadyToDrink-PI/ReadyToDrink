@@ -88,7 +88,7 @@
                     <p class="mt-0.5 text-[10px] text-[#8E8E8E]">Resumo de Vendas</p>
                 </div>
 
-                <div class="mt-4 space-y-2">
+                <div class="mt-4 flex flex-col gap-4">
                     @foreach ($resumo as $card)
                         <div class="rounded-xl bg-[#181818] p-3 text-center">
                             <div class="flex justify-center [&>svg]:h-5 [&>svg]:w-5" style="color: {{ $card['cor'] }}">
