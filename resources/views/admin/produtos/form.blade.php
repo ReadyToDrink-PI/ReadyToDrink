@@ -152,7 +152,7 @@
         </label>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3 pt-2">
+    <div class="acoes-form flex flex-wrap items-center gap-3 pt-2">
         <button type="submit" class="btn-vermelho">Salvar</button>
         <a href="{{ route('admin.produtos.index') }}" class="btn-contorno">Cancelar</a>
     </div>
