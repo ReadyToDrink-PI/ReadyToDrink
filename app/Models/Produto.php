@@ -14,6 +14,7 @@ class Produto extends Model
         'nome',
         'descricao',
         'preco',
+        'quantidade',
         'categoria_id',
         'estabelecimento',
         'origem',
@@ -28,6 +29,7 @@ class Produto extends Model
     {
         return [
             'preco' => 'decimal:2',
+            'quantidade' => 'integer',
             'ingredientes' => 'array',
             'restricoes' => 'array',
             'destaque' => 'boolean',
@@ -72,5 +74,17 @@ class Produto extends Model
     public function getPrecoFormatadoAttribute(): string
     {
         return 'R$ '.number_format((float) $this->preco, 2, ',', '.');
+    }
+
+    /** Valor total em estoque deste produto: preço unitário × quantidade. */
+    public function getValorTotalAttribute(): float
+    {
+        return (float) $this->preco * $this->quantidade;
+    }
+
+    /** Valor total em estoque formatado: 149.9 × 2 -> "R$ 299,80" */
+    public function getValorTotalFormatadoAttribute(): string
+    {
+        return 'R$ '.number_format($this->valor_total, 2, ',', '.');
     }
 }

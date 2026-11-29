@@ -46,6 +46,15 @@
         </div>
     </div>
 
+    {{-- Quantidade em estoque (informada pelo administrador) --}}
+    <div>
+        <label for="quantidade" class="rotulo">Quantidade em estoque</label>
+        <input id="quantidade" type="number" min="0" step="1" name="quantidade"
+               value="{{ old('quantidade', $produto->quantidade ?? 0) }}" class="campo" required>
+        <p class="mt-1 text-xs text-branco/60">Informe quantas unidades você tem deste produto.</p>
+        @error('quantidade') <p class="erro">{{ $message }}</p> @enderror
+    </div>
+
     {{-- Tags: marque as que valem para este produto (a ligação fica na tabela pivot produto_tag) --}}
     <div>
         <label class="rotulo">Tags</label>

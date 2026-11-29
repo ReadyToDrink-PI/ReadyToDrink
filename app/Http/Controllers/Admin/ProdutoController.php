@@ -38,7 +38,10 @@ class ProdutoController extends Controller
             'busca' => $busca,
             'categoria' => $categoria,
             'totalProdutos' => Produto::count(),
-            'valorInvestido' => (float) Produto::sum('preco'),
+            'totalUnidades' => (int) Produto::sum('quantidade'),
+            'valorInvestido' => (float) Produto::query()
+                ->selectRaw('COALESCE(SUM(preco * quantidade), 0) as total')
+                ->value('total'),
         ]);
     }
 
@@ -99,7 +102,7 @@ class ProdutoController extends Controller
      */
     private function dadosDoFormulario(ProdutoRequest $request, ?Produto $produto = null): array
     {
-        $dados = $request->safe()->only(['nome', 'descricao', 'preco', 'categoria_id', 'estabelecimento', 'origem']);
+        $dados = $request->safe()->only(['nome', 'descricao', 'preco', 'quantidade', 'categoria_id', 'estabelecimento', 'origem']);
 
         // Checkbox desmarcado não é enviado pelo navegador, por isso boolean()
         $dados['destaque'] = $request->boolean('destaque');

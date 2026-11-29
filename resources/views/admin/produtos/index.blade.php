@@ -15,9 +15,9 @@
         {{-- RESUMO DO ESTOQUE --}}
         <div class="mx-auto mb-6 grid w-full max-w-[1600px] shrink-0 gap-4 sm:grid-cols-2">
             <div class="rounded-xl border border-white/10 bg-[#181818] p-4">
-                <p class="font-cinzel text-xs uppercase tracking-wider text-[#B3B3B3]">Quantidade de produtos</p>
-                <p id="total-produtos" class="mt-2 inline-block border-b-2 border-[#A61C1C] font-cinzel text-2xl font-bold">{{ $totalProdutos }}</p>
-                <p class="mt-3 text-[10px] uppercase tracking-wider text-[#8E8E8E]">Itens cadastrados no estoque</p>
+                <p class="font-cinzel text-xs uppercase tracking-wider text-[#B3B3B3]">Quantidade em estoque</p>
+                <p id="total-unidades" class="mt-2 inline-block border-b-2 border-[#A61C1C] font-cinzel text-2xl font-bold">{{ $totalUnidades }}</p>
+                <p class="mt-3 text-[10px] uppercase tracking-wider text-[#8E8E8E]">{{ $totalProdutos }} produtos cadastrados</p>
             </div>
 
             <div class="rounded-xl border border-white/10 bg-[#181818] p-4">
@@ -40,13 +40,15 @@
             </div>
 
             <div class="min-h-0 flex-1 overflow-auto">
-                <table class="w-full min-w-[900px] border-collapse text-left">
+                <table class="w-full min-w-[1100px] border-collapse text-left">
                     <thead class="border-y border-[#262626] font-cinzel text-xs uppercase tracking-wider text-[#B3B3B3]">
                         <tr>
                             <th class="w-24 px-7 py-3.5 text-center font-medium">Produto</th>
                             <th class="px-7 py-3.5 font-medium">Nome</th>
                             <th class="px-7 py-3.5 font-medium">Categoria</th>
                             <th class="px-7 py-3.5 font-medium">Valor</th>
+                            <th class="px-7 py-3.5 text-center font-medium">Qtd.</th>
+                            <th class="px-7 py-3.5 font-medium">Valor total</th>
                             <th class="px-7 py-3.5 font-medium">Status</th>
                             <th class="px-7 py-3.5 text-center font-medium">Editar Status</th>
                         </tr>
@@ -81,6 +83,14 @@
                                     {{ $p->preco_formatado }}
                                 </td>
 
+                                <td class="px-7 py-6 align-middle text-center text-[13px] text-white">
+                                    {{ $p->quantidade }}
+                                </td>
+
+                                <td class="px-7 py-6 align-middle text-[13px] whitespace-nowrap font-bold text-white">
+                                    {{ $p->valor_total_formatado }}
+                                </td>
+
                                 <td class="px-7 py-6 align-middle">
                                     <span class="inline-block rounded px-[18px] py-1 text-[11px] {{ $p->ativo ? 'bg-[#2E6B24] text-[#D9F99D]' : 'bg-[#3A2020] text-[#F5A8A8]' }}">
                                         {{ $p->ativo ? 'Ativo' : 'Inativo' }}
@@ -99,7 +109,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-7 py-10 text-center text-sm text-[#8E8E8E]">Nenhum produto encontrado.</td>
+                                <td colspan="8" class="px-7 py-10 text-center text-sm text-[#8E8E8E]">Nenhum produto encontrado.</td>
                             </tr>
                         @endforelse
                     </tbody>
