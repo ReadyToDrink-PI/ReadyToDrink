@@ -4,7 +4,7 @@
         <div class="mx-auto mt-8 mb-6 w-full max-w-[1600px] shrink-0 text-left">
             <h1 class="font-cinzel text-[34px] font-bold uppercase leading-none">Clientes</h1>
             <p class="mt-2 font-cinzel text-[11px] uppercase tracking-wider text-[#8E8E8E]">
-                Somente consulta. Cada cliente edita os próprios dados no perfil dele.
+                Consulte os clientes cadastrados.
             </p>
             <div class="mt-2 inline-block min-w-[260px] border-b-[1.5px] border-[#A61C1C]"></div>
         </div>
