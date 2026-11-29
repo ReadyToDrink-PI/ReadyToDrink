@@ -32,6 +32,10 @@
     $inativo = 'border-b-2 border-transparent hover:border-branco/50';
 @endphp
 
+@if ($user?->isAdmin())
+    @include('admin.header', ['fixa' => true])
+@else
+
 <nav x-data="{ aberto: false }"
      class="fixed inset-x-0 top-0 z-40 border-b border-branco/20 bg-preto text-branco shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
 
@@ -114,3 +118,4 @@
         </div>
     </div>
 </nav>
+@endif

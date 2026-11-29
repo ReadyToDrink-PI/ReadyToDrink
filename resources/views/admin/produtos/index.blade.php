@@ -3,42 +3,7 @@
          x-data="{ excluir: null }" @keydown.escape.window="excluir = null">
 
         {{-- BARRA SUPERIOR --}}
-        <header class="mx-auto flex w-full max-w-[1600px] shrink-0 flex-wrap items-center justify-between gap-5 rounded-xl bg-black px-6 py-3 sm:px-8">
-            <a href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-10 w-auto object-contain">
-            </a>
-
-            <nav class="order-3 flex w-full items-center justify-center gap-10 border-t border-white/10 pt-4 font-cinzel text-xs uppercase tracking-widest sm:order-none sm:w-auto sm:border-0 sm:pt-0"
-                 aria-label="Menu do administrador">
-                @foreach ([
-                    ['Início', 'admin.dashboard'],
-                    ['Pedidos', 'admin.pedidos.index'],
-                    ['Estoque', 'admin.produtos.index'],
-                ] as [$texto, $rota])
-                    <a href="{{ route($rota) }}"
-                       class="border-b-2 pb-1 {{ request()->routeIs($rota) ? 'border-[#A61C1C]' : 'border-[#333333] hover:border-white/50' }}">{{ $texto }}</a>
-                @endforeach
-            </nav>
-
-            <div class="flex items-center gap-4">
-                <a href="{{ route('admin.pedidos.index') }}" aria-label="Notificações" class="relative">
-                    <svg class="h-6 w-6 text-[#8E8E8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 0 1-6 0" />
-                    </svg>
-                    <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#A61C1C] ring-2 ring-black"></span>
-                </a>
-
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#A61C1C] font-cinzel text-sm font-bold">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                </span>
-
-                <a href="{{ route('profile.edit') }}" aria-label="Abrir perfil" class="text-[#8E8E8E] hover:text-white">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
-                    </svg>
-                </a>
-            </div>
-        </header>
+        @include('admin.header')
 
         {{-- CABEÇALHO DA PÁGINA --}}
         <div class="mx-auto mt-8 mb-6 w-full max-w-[1600px] shrink-0 text-left">
