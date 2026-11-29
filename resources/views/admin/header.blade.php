@@ -31,7 +31,7 @@
             </a>
 
             <button type="button" @click="menuAberto = true" :aria-expanded="menuAberto"
-                    aria-label="Foto do perfil" title="Mudar foto"
+                    aria-label="Foto do perfil" title="Alterar foto do perfil"
                     class="relative shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[#A61C1C] focus:ring-offset-2 focus:ring-offset-black">
                 @if (Auth::user()->foto_url)
                     <img src="{{ Auth::user()->foto_url }}" alt="Foto de {{ Auth::user()->name }}"
@@ -72,7 +72,7 @@
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h3l1.5-2h7L17 7h3v12H4V7Zm8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
                     </svg>
-                    Mudar foto
+                    Alterar foto do perfil
                 </a>
 
                 <a href="{{ route('home') }}"
