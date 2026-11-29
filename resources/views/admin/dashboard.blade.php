@@ -33,11 +33,11 @@
         $totalVendido = $top->sum('vendidos') ?: 1;
     @endphp
 
-    <div class="min-h-screen bg-[#121212] px-4 py-6 text-white sm:px-6">
+    <div class="flex min-h-screen flex-col bg-[#121212] px-4 py-6 text-white sm:px-6 lg:h-screen lg:overflow-hidden lg:py-4">
         {{-- BARRA SUPERIOR --}}
-        <header class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-5 rounded-xl bg-black px-6 py-4 sm:px-8">
+        <header class="mx-auto flex w-full max-w-[1600px] shrink-0 flex-wrap items-center justify-between gap-5 rounded-xl bg-black px-6 py-3 sm:px-8">
             <a href="{{ route('admin.dashboard') }}">
-                <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-12 w-auto object-contain">
+                <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-10 w-auto object-contain">
             </a>
 
             <nav class="order-3 flex w-full items-center justify-center gap-10 border-t border-white/10 pt-4 font-cinzel text-xs uppercase tracking-widest sm:order-none sm:w-auto sm:border-0 sm:pt-0"
@@ -80,33 +80,33 @@
         </header>
 
         {{-- CORPO EM DUAS COLUNAS --}}
-        <div class="mx-auto mt-6 grid max-w-[1600px] gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <div class="mx-auto mt-4 grid w-full max-w-[1600px] gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[220px_minmax(0,1fr)] lg:overflow-hidden">
             {{-- COLUNA ESQUERDA --}}
-            <aside class="rounded-xl bg-black p-6">
+            <aside class="rounded-xl bg-black p-4 lg:h-full lg:overflow-y-auto">
                 <div class="text-center">
-                    <h2 class="font-cinzel text-base font-bold uppercase">Vendas de Atual</h2>
-                    <p class="mt-1 text-xs text-[#8E8E8E]">Resumo de Vendas</p>
+                    <h2 class="font-cinzel text-sm font-bold uppercase">Vendas de Atual</h2>
+                    <p class="mt-0.5 text-[10px] text-[#8E8E8E]">Resumo de Vendas</p>
                 </div>
 
-                <div class="mt-6 space-y-4">
+                <div class="mt-4 space-y-2">
                     @foreach ($resumo as $card)
-                        <div class="rounded-xl bg-[#181818] p-5 text-center">
-                            <div class="flex justify-center" style="color: {{ $card['cor'] }}">
+                        <div class="rounded-xl bg-[#181818] p-3 text-center">
+                            <div class="flex justify-center [&>svg]:h-5 [&>svg]:w-5" style="color: {{ $card['cor'] }}">
                                 {!! $card['icone'] !!}
                             </div>
-                            <p class="mt-3 font-cinzel text-2xl font-bold">{{ $card['valor'] }}</p>
-                            <p class="mt-1 text-xs text-[#8E8E8E]">{{ $card['legenda'] }}</p>
+                            <p class="mt-1.5 font-cinzel text-xl font-bold">{{ $card['valor'] }}</p>
+                            <p class="mt-0.5 text-[10px] text-[#8E8E8E]">{{ $card['legenda'] }}</p>
                         </div>
                     @endforeach
                 </div>
             </aside>
 
             {{-- COLUNA DIREITA --}}
-            <div class="space-y-6">
+            <div class="space-y-4 lg:h-full lg:overflow-y-auto">
                 {{-- VISÃO GERAL DE DESEMPENHO --}}
-                <section class="rounded-xl bg-black p-7">
+                <section class="rounded-xl bg-black p-5">
                     <div class="flex flex-wrap items-center justify-between gap-4">
-                        <h2 class="font-cinzel text-xl font-bold uppercase tracking-wider">Visão geral de desempenho</h2>
+                        <h2 class="font-cinzel text-lg font-bold uppercase tracking-wider">Visão geral de desempenho</h2>
 
                         <div class="flex items-center gap-2 rounded-md border border-[#444] p-1">
                             <svg class="h-4 w-4 text-[#8E8E8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -120,7 +120,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         @php
                             $cardsDesempenho = [
                                 ['TODOS OS CLIENTES', $clientes],
@@ -140,10 +140,10 @@
                 </section>
 
                 {{-- TOP PRODUTOS --}}
-                <section class="rounded-xl bg-black p-7">
-                    <h2 class="text-lg font-bold">Top Produtos</h2>
+                <section class="rounded-xl bg-black p-5">
+                    <h2 class="text-base font-bold">Top Produtos</h2>
 
-                    <div class="mt-5 overflow-x-auto">
+                    <div class="mt-4 overflow-x-auto">
                         <table class="w-full min-w-[640px] border-collapse text-left">
                             <thead>
                                 <tr class="border-b border-[#1F1F1F] text-xs uppercase tracking-wider text-[#8E8E8E]">
@@ -161,14 +161,14 @@
                                         $venda = round($item->vendidos / $totalVendido * 100);
                                     @endphp
                                     <tr class="border-b border-[#1F1F1F]">
-                                        <td class="py-4 text-sm text-[#8E8E8E]">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</td>
-                                        <td class="py-4 text-sm">{{ $item->nome }}</td>
-                                        <td class="py-4">
+                                        <td class="py-2.5 text-sm text-[#8E8E8E]">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td class="py-2.5 text-sm">{{ $item->nome }}</td>
+                                        <td class="py-2.5">
                                             <div class="h-1.5 w-full rounded-full bg-[#262626]">
                                                 <div class="h-1.5 rounded-full" style="width: {{ $popular }}%; background-color: {{ $cor }}"></div>
                                             </div>
                                         </td>
-                                        <td class="py-4 text-right">
+                                        <td class="py-2.5 text-right">
                                             <span class="inline-block rounded border px-3 py-0.5 text-xs font-semibold"
                                                   style="color: {{ $cor }}; border-color: {{ $cor }}; background-color: {{ $cor }}26">{{ $venda }}%</span>
                                         </td>
