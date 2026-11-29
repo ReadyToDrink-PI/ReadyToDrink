@@ -95,7 +95,7 @@
                                         <h2 class="font-cinzel text-4xl font-semibold uppercase leading-none sm:text-[4.25rem]">{{ $slide['destaque'] }}</h2>
 
                                         @if ($slide['pergunta'])
-                                            <span class="absolute -right-2 -top-1 font-cinzel-deco text-5xl leading-none sm:text-[4.5rem]">?</span>
+                                            <span class="absolute -right-5 -top-1 font-cinzel-deco text-5xl leading-none sm:text-[4.5rem]">?</span>
                                         @endif
                                     </div>
                                 </div>
