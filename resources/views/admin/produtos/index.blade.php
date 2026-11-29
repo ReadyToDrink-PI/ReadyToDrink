@@ -40,8 +40,8 @@
             </div>
 
             <div class="min-h-0 flex-1 overflow-auto">
-                <table class="w-full min-w-[1100px] border-collapse text-left">
-                    <thead class="border-y border-[#262626] font-cinzel text-xs uppercase tracking-wider text-[#B3B3B3]">
+                <table class="w-full min-w-[1200px] border-collapse text-left">
+                    <thead class="border-y border-[#262626] font-cinzel text-sm uppercase tracking-wider text-[#B3B3B3]">
                         <tr>
                             <th class="w-24 px-7 py-3.5 text-center font-medium">Produto</th>
                             <th class="px-7 py-3.5 font-medium">Nome</th>
@@ -61,38 +61,38 @@
                                     <div class="flex justify-center">
                                         @if ($p->imagem_url)
                                             <img src="{{ $p->imagem_url }}" alt="{{ $p->nome }}"
-                                                 class="h-12 w-12 rounded-lg bg-white object-contain">
+                                                 class="h-16 w-16 rounded-lg bg-white object-contain">
                                         @else
-                                            <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-[9px] text-[#737373]">—</div>
+                                            <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-white text-xs text-[#737373]">—</div>
                                         @endif
                                     </div>
                                 </td>
 
                                 <td class="px-7 py-6 align-middle">
-                                    <p class="text-sm text-white">{{ $p->nome }}</p>
+                                    <p class="text-[17px] font-semibold text-white">{{ $p->nome }}</p>
                                     @if ($p->descricao)
-                                        <p class="mt-1 max-w-[320px] text-[10px] leading-[1.3] text-[#737373]">{{ $p->descricao }}</p>
+                                        <p class="mt-1 max-w-[360px] text-xs leading-[1.4] text-[#A3A3A3]">{{ $p->descricao }}</p>
                                     @endif
                                 </td>
 
-                                <td class="px-7 py-6 align-middle text-xs text-[#E5E5E5]">
+                                <td class="px-7 py-6 align-middle text-sm text-[#E5E5E5]">
                                     {{ $p->categoria?->nome ?? '—' }}
                                 </td>
 
-                                <td class="px-7 py-6 align-middle text-[13px] whitespace-nowrap text-white">
+                                <td class="px-7 py-6 align-middle text-[15px] whitespace-nowrap text-white">
                                     {{ $p->preco_formatado }}
                                 </td>
 
-                                <td class="px-7 py-6 align-middle text-center text-[13px] text-white">
+                                <td class="px-7 py-6 align-middle text-center text-[15px] font-semibold text-white">
                                     {{ $p->quantidade }}
                                 </td>
 
-                                <td class="px-7 py-6 align-middle text-[13px] whitespace-nowrap font-bold text-white">
+                                <td class="px-7 py-6 align-middle text-[15px] whitespace-nowrap font-bold text-white">
                                     {{ $p->valor_total_formatado }}
                                 </td>
 
                                 <td class="px-7 py-6 align-middle">
-                                    <span class="inline-block rounded px-[18px] py-1 text-[11px] {{ $p->ativo ? 'bg-[#2E6B24] text-[#D9F99D]' : 'bg-[#3A2020] text-[#F5A8A8]' }}">
+                                    <span class="inline-block rounded px-4 py-1 text-xs {{ $p->ativo ? 'bg-[#2E6B24] text-[#D9F99D]' : 'bg-[#3A2020] text-[#F5A8A8]' }}">
                                         {{ $p->ativo ? 'Ativo' : 'Inativo' }}
                                     </span>
                                 </td>
@@ -100,9 +100,9 @@
                                 <td class="px-7 py-6 align-middle">
                                     <div class="flex items-center justify-center gap-2.5">
                                         <a href="{{ route('admin.produtos.edit', $p) }}"
-                                           class="rounded border border-[#666666] bg-transparent px-4 py-1 text-[11px] text-white transition hover:bg-white/10">Editar</a>
+                                           class="rounded border border-[#666666] bg-transparent px-4 py-1.5 text-xs text-white transition hover:bg-white/10">Editar</a>
                                         <button type="button"
-                                                class="rounded bg-[#F8B4B4] px-4 py-1 text-[11px] text-[#991B1B] transition hover:bg-[#F5A8A8]"
+                                                class="rounded bg-[#F8B4B4] px-4 py-1.5 text-xs text-[#991B1B] transition hover:bg-[#F5A8A8]"
                                                 @click="excluir = { id: {{ $p->id }}, nome: @js($p->nome) }">Excluir</button>
                                     </div>
                                 </td>
