@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -15,6 +17,8 @@ test('profile page is displayed', function () {
         ->assertSee('border-b-[1.5px] border-[#A61C1C]')
         ->assertSee('modal-produto')
         ->assertSee('Informações do Perfil')
+        ->assertSee('Foto do perfil')
+        ->assertSee('name="foto"', false)
         ->assertSee('Atualizar Senha')
         ->assertSee('Excluir Conta');
 });
@@ -38,6 +42,51 @@ test('profile information can be updated', function () {
     $this->assertSame('Test User', $user->name);
     $this->assertSame('test@example.com', $user->email);
     $this->assertNull($user->email_verified_at);
+});
+
+test('profile photo can be uploaded and replaced', function () {
+    Storage::fake('public');
+
+    $user = User::factory()->create(['foto' => 'perfis/antiga.png']);
+    Storage::disk('public')->put('perfis/antiga.png', 'antiga');
+
+    $response = $this
+        ->actingAs($user)
+        ->patch('/profile', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'foto' => UploadedFile::fake()->image('nova.png'),
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/profile');
+
+    $user->refresh();
+
+    expect($user->foto)->toStartWith('perfis/')
+        ->and($user->foto)->not->toBe('perfis/antiga.png');
+
+    Storage::disk('public')->assertExists($user->foto);
+    Storage::disk('public')->assertMissing('perfis/antiga.png');
+});
+
+test('profile photo must be an image', function () {
+    Storage::fake('public');
+
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch('/profile', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'foto' => UploadedFile::fake()->create('nota.txt', 10, 'text/plain'),
+        ]);
+
+    $response->assertSessionHasErrors('foto');
+
+    expect($user->fresh()->foto)->toBeNull();
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {

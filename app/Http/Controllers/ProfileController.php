@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -20,11 +21,26 @@ class ProfileController extends Controller
         ]);
     }
 
-    /** Salva nome e e-mail do perfil (PATCH /profile) */
+    /** Salva nome, e-mail e foto do perfil (PATCH /profile) */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         // fill() só altera os campos validados pelo ProfileUpdateRequest.
-        $request->user()->fill($request->validated());
+        $dados = $request->safe()->only(['name', 'email']);
+
+        // Enviar nova foto apaga a antiga; o checkbox remove a foto atual.
+        if ($request->hasFile('foto')) {
+            if ($request->user()->foto) {
+                Storage::disk('public')->delete($request->user()->foto);
+            }
+            $dados['foto'] = $request->file('foto')->store('perfis', 'public');
+        } elseif ($request->boolean('remover_foto')) {
+            if ($request->user()->foto) {
+                Storage::disk('public')->delete($request->user()->foto);
+            }
+            $dados['foto'] = null;
+        }
+
+        $request->user()->fill($dados);
 
         // Se o e-mail mudou, ele precisa ser verificado novamente.
         if ($request->user()->isDirty('email')) {

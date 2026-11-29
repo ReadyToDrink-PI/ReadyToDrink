@@ -13,9 +13,36 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-6">
         @csrf
         @method('patch')
+
+        {{-- Foto do perfil (com pré-visualização) --}}
+        <div id="foto" x-data="{ previa: @js($user->foto_url) }">
+            <label for="foto-input" class="rotulo">{{ __('Foto do perfil') }}</label>
+
+            <div class="flex flex-wrap items-center gap-4">
+                <template x-if="previa">
+                    <img :src="previa" alt="{{ __('Pré-visualização da foto') }}"
+                         class="h-16 w-16 rounded-full object-cover">
+                </template>
+
+                <input id="foto-input" type="file" name="foto" accept="image/png,image/jpeg,image/webp"
+                       @change="previa = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : previa"
+                       class="block min-w-0 flex-1 text-sm text-[#B3B3B3] file:mr-4 file:rounded-md file:border-0 file:bg-[#A61C1C] file:px-4 file:py-2 file:font-cinzel file:text-xs file:uppercase file:text-white hover:file:bg-[#8A1717]">
+            </div>
+            <p class="mt-1 text-xs text-[#8E8E8E]">{{ __('JPG, PNG ou WEBP, até 2 MB.') }}</p>
+            @error('foto') <p class="erro">{{ $message }}</p> @enderror
+
+            @if ($user->foto)
+                <label class="mt-2 flex items-center gap-2 text-xs text-[#E5E5E5]">
+                    <input type="checkbox" name="remover_foto" value="1"
+                           @change="if ($event.target.checked) { previa = null } else { previa = @js($user->foto_url) }"
+                           class="h-4 w-4 rounded border-white/30 bg-[#2A2A2A] text-[#A61C1C] focus:ring-[#A61C1C]">
+                    {{ __('Remover a foto atual') }}
+                </label>
+            @endif
+        </div>
 
         <div>
             <label for="name" class="rotulo">{{ __('Nome') }}</label>

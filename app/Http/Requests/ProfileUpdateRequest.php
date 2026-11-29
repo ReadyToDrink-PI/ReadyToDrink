@@ -26,6 +26,19 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // até 2 MB
+            'remover_foto' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'foto.image' => 'O arquivo precisa ser uma imagem.',
+            'foto.mimes' => 'Use uma imagem JPG, PNG ou WEBP.',
+            'foto.max' => 'A imagem pode ter no máximo 2 MB.',
+            'foto.uploaded' => 'Não foi possível enviar a imagem.',
         ];
     }
 }

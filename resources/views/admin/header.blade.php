@@ -30,9 +30,24 @@
                 <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#A61C1C] ring-2 ring-black"></span>
             </a>
 
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#A61C1C] font-cinzel text-sm font-bold">
-                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-            </span>
+            <button type="button" @click="menuAberto = true" :aria-expanded="menuAberto"
+                    aria-label="Foto do perfil" title="Mudar foto"
+                    class="relative shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[#A61C1C] focus:ring-offset-2 focus:ring-offset-black">
+                @if (Auth::user()->foto_url)
+                    <img src="{{ Auth::user()->foto_url }}" alt="Foto de {{ Auth::user()->name }}"
+                         class="h-9 w-9 rounded-full object-cover">
+                @else
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#A61C1C] font-cinzel text-sm font-bold">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </span>
+                @endif
+
+                <span class="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#A61C1C] ring-2 ring-black">
+                    <svg class="h-2.5 w-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h3l1.5-2h7L17 7h3v12H4V7Zm8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+                    </svg>
+                </span>
+            </button>
 
             <a href="{{ route('profile.edit') }}" aria-label="Configurações" class="text-[#8E8E8E] hover:text-white">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -52,6 +67,14 @@
 
             <div x-show="menuAberto" x-transition.opacity style="display:none"
                  class="absolute right-0 top-full z-50 mt-3 w-56 rounded-xl border border-white/10 bg-black p-2 shadow-2xl">
+                <a href="{{ route('profile.edit') }}#foto"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2 font-cinzel text-[11px] uppercase tracking-wider text-white transition hover:bg-white/10">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h3l1.5-2h7L17 7h3v12H4V7Zm8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+                    </svg>
+                    Mudar foto
+                </a>
+
                 <a href="{{ route('home') }}"
                    class="flex items-center gap-3 rounded-lg px-3 py-2 font-cinzel text-[11px] uppercase tracking-wider text-[#E5E5E5] transition hover:bg-white/10 hover:text-white">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">

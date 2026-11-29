@@ -8,6 +8,9 @@ test('admin header offers a link to the site and a logout action', function () {
     $response = $this->actingAs($admin)->get(route('admin.dashboard'));
 
     $response->assertOk()
+        ->assertSee('Foto do perfil', false)
+        ->assertSee('Mudar foto')
+        ->assertSee('href="'.route('profile.edit').'#foto"', false)
         ->assertSee('Abrir menu da conta', false)
         ->assertSee('Ir para o site')
         ->assertSee('Sair do admin')

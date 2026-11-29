@@ -18,7 +18,7 @@ class User extends Authenticatable
         'vendedor' => 'Vendedor',
     ];
 
-    protected $fillable = ['name', 'cpf', 'data_nascimento', 'tipo', 'email', 'password'];
+    protected $fillable = ['name', 'cpf', 'data_nascimento', 'tipo', 'email', 'password', 'foto'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -52,5 +52,11 @@ class User extends Authenticatable
     public function getCpfFormatadoAttribute(): string
     {
         return preg_replace('/(\d{3})(\d{3})(\d{3})(\d{2})/', '$1.$2.$3-$4', (string) $this->cpf);
+    }
+
+    /** URL pública da foto (ou null se não tiver). Precisa de: php artisan storage:link */
+    public function getFotoUrlAttribute(): ?string
+    {
+        return $this->foto ? asset('storage/'.$this->foto) : null;
     }
 }
