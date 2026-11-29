@@ -32,7 +32,8 @@
     $inativo = 'border-b-2 border-transparent hover:border-branco/50';
 @endphp
 
-<nav x-data="{ aberto: false }" class="border-b border-branco/20 bg-preto text-branco">
+<nav x-data="{ aberto: false }"
+     class="fixed inset-x-0 top-0 z-40 border-b border-branco/20 bg-preto text-branco shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
 
     {{-- Celular: logo + botões. Computador (lg): 3 colunas = logo | links | carrinho, tema e sair --}}
     <div class="flex items-center justify-between px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">

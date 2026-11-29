@@ -14,6 +14,9 @@
         {{-- O dashboard do admin tem seu próprio header completo --}}
         @unless (request()->routeIs('admin.dashboard'))
             @include('layouts.navigation')
+
+            {{-- Espaço reservado para a navbar fixa --}}
+            <div class="h-[73px]" aria-hidden="true"></div>
         @endunless
 
         {{-- Avisos de sucesso / erro (somem sozinhos) --}}
