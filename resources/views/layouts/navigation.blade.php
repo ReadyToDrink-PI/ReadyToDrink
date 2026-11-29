@@ -1,8 +1,11 @@
 @php
     $user = Auth::user();
 
+    // O header do admin só aparece no painel; o site público mantém a navbar normal.
+    $areaAdmin = request()->routeIs('admin.*') || request()->routeIs('profile.edit');
+
     // Links do menu: [texto, rota, padrão da rota para marcar como ativo]
-    if ($user?->isAdmin()) {
+    if ($areaAdmin && $user?->isAdmin()) {
         $links = [
             ['Início',   'admin.dashboard',      'admin.dashboard'],
             ['Pedidos',  'admin.pedidos.index',  'admin.pedidos.*'],
@@ -21,8 +24,8 @@
         $links[] = ['Meu perfil', 'profile.edit', 'profile.*'];
     }
 
-    // Carrinho: aparece para visitante (leva ao login) e cliente; admin não compra
-    $mostrarCarrinho = ! $user?->isAdmin();
+    // Carrinho: aparece para visitante (leva ao login) e cliente; admin não compra no painel
+    $mostrarCarrinho = ! ($areaAdmin && $user?->isAdmin());
     $qtdCarrinho = ($user && $mostrarCarrinho) ? \App\Models\CarrinhoItem::where('user_id', $user->id)->sum('quantidade') : 0;
 
     // Telas só escuras (home, carrinho, bebidas) escondem o botão de tema
@@ -32,7 +35,7 @@
     $inativo = 'border-b-2 border-transparent hover:border-branco/50';
 @endphp
 
-@if ($user?->isAdmin())
+@if ($areaAdmin && $user?->isAdmin())
     @include('admin.header', ['fixa' => true])
 @else
 
@@ -43,7 +46,7 @@
     <div class="flex items-center justify-between px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
 
         {{-- ESQUERDA: logo --}}
-        <a href="{{ route($user?->isAdmin() ? 'admin.dashboard' : 'home') }}" class="justify-self-start">
+        <a href="{{ route('home') }}" class="justify-self-start">
             <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-12 w-auto object-contain">
         </a>
 
