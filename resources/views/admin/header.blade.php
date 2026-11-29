@@ -19,7 +19,10 @@
             @endforeach
         </nav>
 
-        <div class="flex items-center gap-4">
+        <div class="relative flex items-center gap-4"
+             x-data="{ menuAberto: false }"
+             @click.outside="menuAberto = false"
+             @keydown.escape.window="menuAberto = false">
             <a href="{{ route('admin.pedidos.index') }}" aria-label="Notificações" class="relative">
                 <svg class="h-6 w-6 text-[#8E8E8E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 0 1-6 0" />
@@ -38,11 +41,38 @@
                 </svg>
             </a>
 
-            <a href="{{ route('profile.edit') }}" aria-label="Abrir perfil" class="text-[#8E8E8E] hover:text-white">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button type="button" @click="menuAberto = ! menuAberto" :aria-expanded="menuAberto"
+                    :class="menuAberto && 'text-white'" aria-label="Abrir menu da conta"
+                    class="text-[#8E8E8E] transition hover:text-white">
+                <svg class="h-4 w-4 transition" :class="menuAberto && 'rotate-180'"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
                 </svg>
-            </a>
+            </button>
+
+            <div x-show="menuAberto" x-transition.opacity style="display:none"
+                 class="absolute right-0 top-full z-50 mt-3 w-56 rounded-xl border border-white/10 bg-black p-2 shadow-2xl">
+                <a href="{{ route('home') }}"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2 font-cinzel text-[11px] uppercase tracking-wider text-[#E5E5E5] transition hover:bg-white/10 hover:text-white">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z" />
+                    </svg>
+                    Ir para o site
+                </a>
+
+                <div class="my-1 border-t border-white/10"></div>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left font-cinzel text-[11px] uppercase tracking-wider text-[#F5A8A8] transition hover:bg-white/10 hover:text-white">
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+                        </svg>
+                        Sair do admin
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </header>
