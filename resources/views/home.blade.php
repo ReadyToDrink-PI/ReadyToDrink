@@ -62,7 +62,7 @@
         <div class="flex transition-transform duration-700 ease-in-out"
              :style="'transform: translateX(-' + (atual * 100) + '%)'">
 
-            @foreach ($slides as $slide)
+            @foreach ($slides as $i => $slide)
                 @php
                     $larguraTexto = $slide['layout'] === 'abertura' ? 'sm:w-[60%]' : 'sm:w-[92%]';
                 @endphp
@@ -70,12 +70,15 @@
                 <article class="relative flex h-[clamp(360px,52vw,700px)] min-w-full items-center overflow-hidden bg-[radial-gradient(circle_at_70%_40%,#4a0008,#000_70%)]">
 
                     <img src="{{ asset('img/carrossel/' . $slide['img']) }}" alt="{{ $slide['alt'] }}"
-                         class="absolute inset-0 h-full w-full object-cover object-center">
+                         class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[7000ms] ease-out"
+                         :class="atual === {{ $i }} ? 'scale-105' : 'scale-100'">
 
-                    {{-- camada escura para ler o texto --}}
-                    <div class="absolute inset-0 bg-linear-to-r from-black/85 to-black/15"></div>
+                    {{-- camadas escuras para ler o texto e dar profundidade --}}
+                    <div class="absolute inset-0 bg-linear-to-r from-black/90 via-black/55 to-black/10"></div>
+                    <div class="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent"></div>
 
-                    <div class="relative z-10 w-[88%] p-5 sm:p-8 {{ $larguraTexto }}">
+                    <div class="relative z-10 w-[88%] p-5 sm:p-8 {{ $larguraTexto }} transition-all duration-700 ease-out"
+                         :class="atual === {{ $i }} ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'">
                         <div class="relative">
                             @if ($slide['layout'] === 'abertura')
                                 <div class="grid gap-2 sm:grid-cols-[17rem_auto] sm:items-end sm:gap-6">
@@ -137,18 +140,23 @@
 
         {{-- Setas --}}
         <button type="button" @click="anterior(); iniciar()" aria-label="Imagem anterior"
-                class="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-vermelho">&#10094;</button>
+                class="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur-sm transition hover:scale-105 hover:border-vermelho hover:bg-vermelho">&#10094;</button>
         <button type="button" @click="proximo(); iniciar()" aria-label="Próxima imagem"
-                class="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-vermelho">&#10095;</button>
+                class="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur-sm transition hover:scale-105 hover:border-vermelho hover:bg-vermelho">&#10095;</button>
 
         {{-- Bolinhas --}}
         <div class="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2">
             @foreach ($slides as $i => $slide)
                 <button type="button" @click="atual = {{ $i }}; iniciar()" aria-label="Ir para a imagem {{ $i + 1 }}"
-                        :class="atual === {{ $i }} ? 'bg-vermelho' : 'bg-white/50'"
-                        class="h-2 w-2 rounded-full transition"></button>
+                        :class="atual === {{ $i }} ? 'w-6 bg-vermelho' : 'w-2 bg-white/50'"
+                        class="h-2 rounded-full transition-all duration-300"></button>
             @endforeach
         </div>
+
+        {{-- Contador --}}
+        <span class="absolute bottom-3 right-4 z-20 hidden font-cinzel text-[11px] tracking-[0.2em] text-white/70 sm:block">
+            <span x-text="String(atual + 1).padStart(2, '0')">01</span> / {{ str_pad((string) count($slides), 2, '0', STR_PAD_LEFT) }}
+        </span>
     </section>
 
 

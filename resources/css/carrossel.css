@@ -32,7 +32,8 @@
 
     background: rgba(10, 10, 10, 0.94);
 
-    border: 3px solid #fff;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 
     color: #fff;
 }
@@ -54,6 +55,7 @@
     font-weight: 600;
 
     line-height: 1.35;
+    letter-spacing: 0.02em;
 
     text-transform: uppercase;
 
