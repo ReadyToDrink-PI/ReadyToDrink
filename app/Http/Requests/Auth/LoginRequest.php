@@ -34,6 +34,20 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Get the error messages for the defined validation rules.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'Informe seu e-mail.',
+            'email.email' => 'Informe um e-mail válido.',
+            'password.required' => 'Informe sua senha.',
+        ];
+    }
+
+    /**
      * Attempt to authenticate the request's credentials.
      *
      * @throws ValidationException
@@ -45,8 +59,12 @@ class LoginRequest extends FormRequest
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            // Mensagem igual nos dois campos: não revela qual dos dois está errado.
+            $mensagem = 'E-mail ou senha incorretos.';
+
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => $mensagem,
+                'password' => $mensagem,
             ]);
         }
 
