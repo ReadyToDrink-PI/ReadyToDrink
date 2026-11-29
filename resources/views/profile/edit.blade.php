@@ -1,5 +1,5 @@
 <x-app-layout forcar-escuro>
-    <div class="flex min-h-[calc(100vh-73px)] flex-col bg-[#121212] px-4 py-6 text-white sm:px-6">
+    <div class="flex min-h-[calc(100vh-85px)] flex-col bg-[#121212] px-4 py-6 text-white sm:px-6">
         {{-- CABEÇALHO DA PÁGINA --}}
         <div class="mx-auto mt-8 mb-6 w-full max-w-3xl shrink-0 text-left">
             <h1 class="font-cinzel text-[34px] font-bold uppercase leading-none">Meu perfil</h1>

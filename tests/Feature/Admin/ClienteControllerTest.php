@@ -25,8 +25,8 @@ test('admin sees clients in the dark table layout', function () {
 
 test('admin search filters clients by name', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
-    User::factory()->create(['tipo' => 'cliente', 'name' => 'Ana Silva']);
-    User::factory()->create(['tipo' => 'cliente', 'name' => 'Bruno Martins']);
+    User::factory()->create(['tipo' => 'cliente', 'name' => 'Ana Silva', 'email' => 'ana.silva@example.com']);
+    User::factory()->create(['tipo' => 'cliente', 'name' => 'Bruno Martins', 'email' => 'bruno.martins@example.com']);
 
     $response = $this->actingAs($admin)->get(route('admin.clientes.index', ['busca' => 'Ana']));
 

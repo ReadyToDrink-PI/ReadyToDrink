@@ -15,8 +15,9 @@
         @unless (request()->routeIs('admin.dashboard') || request()->routeIs('admin.produtos.index'))
             @include('layouts.navigation')
 
-            {{-- Espaço reservado para a navbar fixa --}}
-            <div class="h-[73px]" aria-hidden="true"></div>
+            {{-- Espaço reservado para a navbar fixa (admin é mais alta) --}}
+            @php($alturaNavbar = request()->routeIs('admin.*') || request()->routeIs('profile.edit') ? 'h-[85px]' : 'h-[73px]')
+            <div class="{{ $alturaNavbar }}" aria-hidden="true"></div>
         @endunless
 
         {{-- Avisos de sucesso / erro (somem sozinhos) --}}
