@@ -6,11 +6,11 @@
         @vite(['resources/js/ecommerce.js'])
     @endpush
 
-    {{-- Topo: imagem centralizada e menor, sem perder o fundo preto --}}
+    {{-- Topo: banner principal, ocupando a largura toda com altura controlada --}}
     <section class="w-full bg-black">
-        <div class="seloVerify mx-auto w-full max-w-[820px] px-[4%] py-6 sm:py-8">
+        <div class="seloVerify w-full">
             <img src="{{ asset('img/ecommerce-hero.png') }}" alt="Ready To Drink"
-                 class="mx-auto w-full rounded-md object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]">
+                 class="h-[clamp(280px,42vw,560px)] w-full object-cover object-center">
         </div>
     </section>
 
