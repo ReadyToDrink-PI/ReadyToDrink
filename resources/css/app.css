@@ -210,6 +210,6 @@ html {
 
     .modal-produto .acoes-form .btn-vermelho,
     .modal-produto .acoes-form .btn-contorno {
-        @apply min-w-[150px] rounded-lg px-6 py-2.5 text-sm;
+        @apply inline-flex min-w-[150px] items-center justify-center rounded-lg px-6 py-2.5 text-center text-sm;
     }
 }
