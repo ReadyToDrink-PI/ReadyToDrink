@@ -7,6 +7,7 @@
     <body class="bg-preto font-sans text-branco antialiased">
         @php
             $imagemLateral = asset('img/' . $attributes->get('imagem', 'whisky.png'));
+            $logoClasse = $attributes->get('logo-classe', 'h-[150px]');
         @endphp
 
         <div class="flex min-h-screen flex-col md:flex-row">
@@ -23,7 +24,8 @@
                     <x-botao-tema />
                 </div>
 
-                <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema mb-8 mt-8 h-[150px] w-auto object-contain">
+                <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink"
+                     class="logo-tema mb-6 mt-8 w-auto object-contain {{ $logoClasse }}">
 
                 <div class="w-full max-w-md">
                     {{ $slot }}
