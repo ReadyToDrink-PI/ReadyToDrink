@@ -37,7 +37,7 @@
         {{-- Tabela --}}
         <div class="overflow-hidden rounded-2xl border border-branco/30">
             <div class="overflow-x-auto">
-                <table class="w-full">
+                <table class="w-full [&_.col-celula]:px-5 [&_.col-celula]:py-4 [&_.col-titulo]:px-5 [&_.col-titulo]:py-4">
                     <thead class="border-b border-branco/30">
                         <tr>
                             <th class="col-titulo">Produto</th>
@@ -53,7 +53,7 @@
                         @forelse ($produtos as $p)
                             <tr class="border-t border-branco/10">
                                 <td class="col-celula">
-                                    <div class="flex items-center gap-3">
+                                    <div class="flex items-center gap-4">
                                         @if ($p->imagem_url)
                                             <img src="{{ $p->imagem_url }}" alt="{{ $p->nome }}" class="h-12 w-12 shrink-0 rounded-lg object-cover">
                                         @else
@@ -74,7 +74,7 @@
                                 <td class="col-celula whitespace-nowrap">{{ $p->preco_formatado }}</td>
 
                                 <td class="col-celula hidden lg:table-cell">
-                                    <div class="flex flex-wrap gap-1">
+                                    <div class="flex flex-wrap gap-2">
                                         @forelse ($p->tags as $tag)
                                             <span class="etiqueta">{{ $tag->nome }}</span>
                                         @empty
