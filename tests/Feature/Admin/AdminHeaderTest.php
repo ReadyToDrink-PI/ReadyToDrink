@@ -9,7 +9,7 @@ test('admin header offers a link to the site and a logout action', function () {
 
     $response->assertOk()
         ->assertSee('Foto do perfil', false)
-        ->assertSee('Alterar foto do perfil')
+        ->assertSee('Alterar imagem de perfil')
         ->assertSee('href="'.route('profile.edit').'#foto"', false)
         ->assertSee('Abrir menu da conta', false)
         ->assertSee('Ir para o site')
