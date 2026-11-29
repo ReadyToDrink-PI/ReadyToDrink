@@ -17,14 +17,14 @@ class ProdutoController extends Controller
     /** LISTAR: catálogo com busca (nome ou tag), filtro de categoria e paginação */
     public function index(Request $request): View
     {
-        $busca     = trim((string) $request->query('busca'));
+        $busca = trim((string) $request->query('busca'));
         $categoria = $request->query('categoria');
 
         $produtos = Produto::with(['categoria', 'tags'])
             ->when($busca !== '', function ($query) use ($busca) {
                 $query->where(function ($q) use ($busca) {
                     $q->where('nome', 'like', "%{$busca}%")
-                      ->orWhereHas('tags', fn ($t) => $t->where('nome', 'like', "%{$busca}%"));
+                        ->orWhereHas('tags', fn ($t) => $t->where('nome', 'like', "%{$busca}%"));
                 });
             })
             ->when($categoria, fn ($query) => $query->where('categoria_id', $categoria))
@@ -33,10 +33,12 @@ class ProdutoController extends Controller
             ->withQueryString();
 
         return view('admin.produtos.index', [
-            'produtos'   => $produtos,
+            'produtos' => $produtos,
             'categorias' => Categoria::orderBy('nome')->get(),
-            'busca'      => $busca,
-            'categoria'  => $categoria,
+            'busca' => $busca,
+            'categoria' => $categoria,
+            'totalProdutos' => Produto::count(),
+            'valorInvestido' => (float) Produto::sum('preco'),
         ]);
     }
 
@@ -44,9 +46,9 @@ class ProdutoController extends Controller
     public function create(): View
     {
         return view('admin.produtos.create', [
-            'produto'    => new Produto(['ativo' => true]),
+            'produto' => new Produto(['ativo' => true]),
             'categorias' => Categoria::orderBy('nome')->get(),
-            'tags'       => Tag::orderBy('nome')->get(),
+            'tags' => Tag::orderBy('nome')->get(),
         ]);
     }
 
@@ -64,9 +66,9 @@ class ProdutoController extends Controller
     public function edit(Produto $produto): View
     {
         return view('admin.produtos.edit', [
-            'produto'    => $produto->load('tags'),
+            'produto' => $produto->load('tags'),
             'categorias' => Categoria::orderBy('nome')->get(),
-            'tags'       => Tag::orderBy('nome')->get(),
+            'tags' => Tag::orderBy('nome')->get(),
         ]);
     }
 
@@ -101,7 +103,7 @@ class ProdutoController extends Controller
 
         // Checkbox desmarcado não é enviado pelo navegador, por isso boolean()
         $dados['destaque'] = $request->boolean('destaque');
-        $dados['ativo']    = $request->boolean('ativo');
+        $dados['ativo'] = $request->boolean('ativo');
 
         // Listas usadas nos filtros: "gin, limão" vira ["gin", "limão"]
         $dados['ingredientes'] = collect(explode(',', (string) $request->ingredientes))

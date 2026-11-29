@@ -25,6 +25,24 @@ test('admin creates a product without an image', function () {
         ->and((float) $produto->preco)->toBe(149.90);
 });
 
+test('stock page shows the product count and the invested total', function () {
+    $admin = User::factory()->create(['tipo' => 'admin']);
+
+    Produto::create(['nome' => 'Produto A', 'preco' => 100, 'ativo' => true]);
+    Produto::create(['nome' => 'Produto B', 'preco' => 50.50, 'ativo' => true]);
+
+    $response = $this->actingAs($admin)->get(route('admin.produtos.index'));
+
+    $response->assertOk()
+        ->assertSee('Quantidade de produtos')
+        ->assertSee('Valor investido')
+        ->assertSee('R$ 150,50');
+
+    expect($response->getContent())
+        ->toContain('id="total-produtos"')
+        ->toContain('>2</p>');
+});
+
 test('admin can open tag manager inside the product form', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
 
