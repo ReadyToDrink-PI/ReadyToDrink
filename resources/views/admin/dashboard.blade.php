@@ -102,9 +102,9 @@
             </aside>
 
             {{-- COLUNA DIREITA --}}
-            <div class="space-y-4 lg:h-full lg:overflow-y-auto">
+            <div class="flex flex-col gap-4 lg:h-full lg:min-h-0 lg:overflow-y-auto">
                 {{-- VISÃO GERAL DE DESEMPENHO --}}
-                <section class="rounded-xl bg-black p-5">
+                <section class="shrink-0 rounded-xl bg-black p-5">
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <h2 class="font-cinzel text-lg font-bold uppercase tracking-wider">Visão geral de desempenho</h2>
 
@@ -140,11 +140,11 @@
                 </section>
 
                 {{-- TOP PRODUTOS --}}
-                <section class="rounded-xl bg-black p-5">
-                    <h2 class="text-base font-bold">Top Produtos</h2>
+                <section class="flex min-h-0 flex-1 flex-col rounded-xl bg-black p-5">
+                    <h2 class="shrink-0 text-base font-bold">Top Produtos</h2>
 
-                    <div class="mt-4 overflow-x-auto">
-                        <table class="w-full min-w-[640px] border-collapse text-left">
+                    <div class="mt-4 min-h-0 flex-1 overflow-x-auto lg:overflow-y-auto">
+                        <table class="h-full w-full min-w-[640px] border-collapse text-left">
                             <thead>
                                 <tr class="border-b border-[#1F1F1F] text-xs uppercase tracking-wider text-[#8E8E8E]">
                                     <th class="w-10 py-3 font-medium">#</th>
@@ -175,7 +175,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="py-6 text-center text-sm text-[#8E8E8E]">Nenhuma venda no período.</td>
+                                        <td colspan="4" class="h-full py-6 text-center align-middle text-sm text-[#8E8E8E]">Nenhuma venda no período.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
