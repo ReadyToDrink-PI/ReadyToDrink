@@ -28,7 +28,7 @@ test('admin creates a product without an image', function () {
         ->and($produto->valor_total)->toBe(749.50);
 });
 
-test('stock page shows the product count and the invested total', function () {
+test('stock page shows each product value and its total in stock', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
 
     Produto::create(['nome' => 'Produto A', 'preco' => 100, 'quantidade' => 2, 'ativo' => true]);
@@ -37,16 +37,15 @@ test('stock page shows the product count and the invested total', function () {
     $response = $this->actingAs($admin)->get(route('admin.produtos.index'));
 
     $response->assertOk()
-        ->assertSee('Quantidade em estoque')
-        ->assertSee('Valor investido')
         ->assertSee('Valor</th>', false)
+        ->assertSee('Qtd.</th>', false)
         ->assertSee('Valor total em estoque')
-        ->assertSee('R$ 351,50')
-        ->assertSee('2 produtos cadastrados');
+        ->assertSee('R$ 200,00')
+        ->assertSee('R$ 151,50');
 
     expect($response->getContent())
-        ->toContain('id="total-unidades"')
-        ->toContain('>5</p>');
+        ->not->toContain('id="total-unidades"')
+        ->not->toContain('Valor investido');
 });
 
 test('admin can open tag manager inside the product form', function () {

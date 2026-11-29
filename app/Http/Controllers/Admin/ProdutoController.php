@@ -37,11 +37,6 @@ class ProdutoController extends Controller
             'categorias' => Categoria::orderBy('nome')->get(),
             'busca' => $busca,
             'categoria' => $categoria,
-            'totalProdutos' => Produto::count(),
-            'totalUnidades' => (int) Produto::sum('quantidade'),
-            'valorInvestido' => (float) Produto::query()
-                ->selectRaw('COALESCE(SUM(preco * quantidade), 0) as total')
-                ->value('total'),
         ]);
     }
 

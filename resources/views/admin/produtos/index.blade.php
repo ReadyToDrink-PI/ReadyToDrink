@@ -12,21 +12,6 @@
             <div class="mt-2 inline-block min-w-[260px] border-b-[1.5px] border-[#A61C1C]"></div>
         </div>
 
-        {{-- RESUMO DO ESTOQUE --}}
-        <div class="mx-auto mb-6 grid w-full max-w-[1600px] shrink-0 gap-4 sm:grid-cols-2">
-            <div class="rounded-xl border border-white/10 bg-[#181818] p-4">
-                <p class="font-cinzel text-xs uppercase tracking-wider text-[#B3B3B3]">Quantidade em estoque</p>
-                <p id="total-unidades" class="mt-2 inline-block border-b-2 border-[#A61C1C] font-cinzel text-2xl font-bold">{{ $totalUnidades }}</p>
-                <p class="mt-3 text-[10px] uppercase tracking-wider text-[#8E8E8E]">{{ $totalProdutos }} produtos cadastrados</p>
-            </div>
-
-            <div class="rounded-xl border border-white/10 bg-[#181818] p-4">
-                <p class="font-cinzel text-xs uppercase tracking-wider text-[#B3B3B3]">Valor investido</p>
-                <p id="valor-investido" class="mt-2 inline-block border-b-2 border-[#A61C1C] font-cinzel text-2xl font-bold">R$ {{ number_format($valorInvestido, 2, ',', '.') }}</p>
-                <p class="mt-3 text-[10px] uppercase tracking-wider text-[#8E8E8E]">Total dos produtos em estoque</p>
-            </div>
-        </div>
-
         {{-- CATÁLOGO DE PRODUTOS --}}
         <section class="mx-auto flex min-h-[220px] w-full max-w-[1600px] flex-1 flex-col overflow-hidden rounded-xl bg-black p-6">
             <div class="flex shrink-0 items-center justify-between gap-4 pb-5">
