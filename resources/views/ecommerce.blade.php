@@ -8,9 +8,13 @@
 
     {{-- Topo: banner principal, ocupando a largura toda com altura controlada --}}
     <section class="w-full bg-black">
-        <div class="seloVerify w-full">
+        <div class="seloVerify relative w-full overflow-hidden">
             <img src="{{ asset('img/ecommerce-hero.png') }}" alt="Ready To Drink"
                  class="h-[clamp(280px,42vw,560px)] w-full object-cover object-center">
+
+            {{-- Esconde o nome estampado na lateral esquerda sem cortar o banner --}}
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-black via-black/80 to-transparent sm:w-1/4"
+                 aria-hidden="true"></div>
         </div>
     </section>
 
