@@ -73,19 +73,15 @@
                          class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[7000ms] ease-out"
                          :class="atual === {{ $i }} ? 'scale-105' : 'scale-100'">
 
-                    {{-- camadas escuras para ler o texto e dar profundidade --}}
+                    {{-- camadas de cor, vinheta e profundidade --}}
                     <div class="absolute inset-0 bg-linear-to-r from-black/90 via-black/55 to-black/10"></div>
-                    <div class="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent"></div>
-
-                    @if ($i === 0)
-                        {{-- brilho e camada frontal que parecem sair da tela --}}
-                        <div class="pointer-events-none absolute -bottom-10 right-0 z-[4] hidden h-3/4 w-1/2 rounded-full bg-vermelho/25 blur-3xl sm:block"></div>
-                        <img src="{{ asset('img/drink-quebrado.png') }}" alt="" aria-hidden="true"
-                             class="rtd-pop pointer-events-none absolute hidden sm:block">
-                    @endif
+                    <div class="absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent"></div>
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.45))]"></div>
+                    <div class="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_70%_50%,rgba(180,16,25,0.28),transparent_65%)]"></div>
 
                     <div class="relative z-10 w-[88%] p-5 sm:p-8 {{ $larguraTexto }} transition-all duration-700 ease-out"
                          :class="atual === {{ $i }} ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'">
+                        <div class="mb-4 hidden h-px w-12 bg-vermelho sm:block"></div>
                         <div class="relative">
                             @if ($slide['layout'] === 'abertura')
                                 <div class="grid gap-2 sm:grid-cols-[17rem_auto] sm:items-end sm:gap-6">
@@ -164,6 +160,17 @@
         <span class="absolute bottom-3 right-4 z-20 hidden font-cinzel text-[11px] tracking-[0.2em] text-white/70 sm:block">
             <span x-text="String(atual + 1).padStart(2, '0')">01</span> / {{ str_pad((string) count($slides), 2, '0', STR_PAD_LEFT) }}
         </span>
+
+        {{-- Barra de progresso: acompanha os 6s de cada slide --}}
+        <div class="absolute inset-x-0 bottom-0 z-30 flex gap-px">
+            @foreach ($slides as $i => $slide)
+                <div class="h-0.5 flex-1 overflow-hidden bg-white/15">
+                    <div class="h-full origin-left bg-vermelho"
+                         :class="atual === {{ $i }} ? 'rtd-progress' : ''"
+                         :style="atual > {{ $i }} ? 'width:100%' : (atual < {{ $i }} ? 'width:0%' : '')"></div>
+                </div>
+            @endforeach
+        </div>
     </section>
 
 
