@@ -46,9 +46,9 @@
                             <th class="w-24 px-7 py-3.5 text-center font-medium">Produto</th>
                             <th class="px-7 py-3.5 font-medium">Nome</th>
                             <th class="px-7 py-3.5 font-medium">Categoria</th>
-                            <th class="px-7 py-3.5 font-medium">Valor</th>
+                            <th class="px-7 py-3.5 font-medium">Valor do produto</th>
                             <th class="px-7 py-3.5 text-center font-medium">Qtd.</th>
-                            <th class="px-7 py-3.5 font-medium">Valor total</th>
+                            <th class="px-7 py-3.5 font-medium">Valor total em estoque</th>
                             <th class="px-7 py-3.5 font-medium">Status</th>
                             <th class="px-7 py-3.5 text-center font-medium">Editar Status</th>
                         </tr>

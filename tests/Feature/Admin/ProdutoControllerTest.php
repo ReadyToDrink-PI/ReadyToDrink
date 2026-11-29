@@ -39,7 +39,8 @@ test('stock page shows the product count and the invested total', function () {
     $response->assertOk()
         ->assertSee('Quantidade em estoque')
         ->assertSee('Valor investido')
-        ->assertSee('Valor total')
+        ->assertSee('Valor do produto')
+        ->assertSee('Valor total em estoque')
         ->assertSee('R$ 351,50')
         ->assertSee('2 produtos cadastrados');
 
