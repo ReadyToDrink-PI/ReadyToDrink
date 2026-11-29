@@ -61,9 +61,9 @@
                                     <div class="flex justify-center">
                                         @if ($p->imagem_url)
                                             <img src="{{ $p->imagem_url }}" alt="{{ $p->nome }}"
-                                                 class="h-16 w-16 rounded-lg bg-white object-contain">
+                                                 class="h-20 w-20 rounded-lg bg-white object-contain">
                                         @else
-                                            <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-white text-xs text-[#737373]">—</div>
+                                            <div class="flex h-20 w-20 items-center justify-center rounded-lg bg-white text-sm text-[#737373]">—</div>
                                         @endif
                                     </div>
                                 </td>
@@ -92,7 +92,7 @@
                                 </td>
 
                                 <td class="px-7 py-6 align-middle">
-                                    <span class="inline-block rounded px-4 py-1 text-xs {{ $p->ativo ? 'bg-[#2E6B24] text-[#D9F99D]' : 'bg-[#3A2020] text-[#F5A8A8]' }}">
+                                    <span class="inline-block rounded-lg px-5 py-1.5 text-sm font-semibold {{ $p->ativo ? 'bg-[#2E6B24] text-[#D9F99D]' : 'bg-[#3A2020] text-[#F5A8A8]' }}">
                                         {{ $p->ativo ? 'Ativo' : 'Inativo' }}
                                     </span>
                                 </td>
