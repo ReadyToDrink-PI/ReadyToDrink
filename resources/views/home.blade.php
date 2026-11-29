@@ -65,12 +65,13 @@
             @foreach ($slides as $i => $slide)
                 @php
                     $larguraTexto = $slide['layout'] === 'abertura' ? 'sm:w-[60%]' : 'sm:w-[92%]';
+                    $enquadramento = $i === 0 ? 'object-[center_60%]' : 'object-center';
                 @endphp
 
                 <article class="relative flex h-[clamp(360px,52vw,700px)] min-w-full items-center overflow-hidden bg-[radial-gradient(circle_at_70%_40%,#4a0008,#000_70%)]">
 
                     <img src="{{ asset('img/carrossel/' . $slide['img']) }}" alt="{{ $slide['alt'] }}"
-                         class="absolute inset-0 h-full w-full object-cover object-center">
+                         class="absolute inset-0 h-full w-full object-cover {{ $enquadramento }}">
 
                     {{-- camadas de cor, vinheta e profundidade --}}
                     <div class="absolute inset-0 bg-linear-to-r from-black/90 via-black/55 to-black/10"></div>
