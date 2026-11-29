@@ -1,4 +1,14 @@
 <x-app-layout forcar-escuro>
+    @php
+        $voltar = request('voltar');
+        $destino = $voltar && str_starts_with($voltar, url('/')) && ! str_contains($voltar, route('admin.categorias.index'))
+            ? $voltar
+            : route('admin.produtos.index');
+        $rotuloVolta = str_contains($destino, '/edit')
+            ? 'Voltar à edição'
+            : (str_contains($destino, '/create') ? 'Voltar ao cadastro' : 'Voltar aos produtos');
+    @endphp
+
     <div class="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
         <div class="modal-produto mx-auto my-8 w-full max-w-3xl">
             <div class="flex items-start justify-between gap-4 border-b border-[#A61C1C]/40 px-6 py-4 sm:px-8">
@@ -12,10 +22,18 @@
                     </p>
                 </div>
 
-                <a href="{{ route('admin.produtos.index') }}" aria-label="Fechar"
-                   class="rounded-lg border border-white/20 px-2.5 py-1 text-lg leading-none text-[#B3B3B3] transition hover:bg-white/10 hover:text-white">
-                    &times;
-                </a>
+                <div class="flex shrink-0 items-center gap-2">
+                    <a href="{{ $destino }}"
+                       class="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 font-cinzel text-[11px] uppercase tracking-wider text-white transition hover:bg-white/10">
+                        <span aria-hidden="true">&larr;</span>
+                        {{ $rotuloVolta }}
+                    </a>
+
+                    <a href="{{ route('admin.produtos.index') }}" aria-label="Fechar"
+                       class="rounded-lg border border-white/20 px-2.5 py-1 text-lg leading-none text-[#B3B3B3] transition hover:bg-white/10 hover:text-white">
+                        &times;
+                    </a>
+                </div>
             </div>
 
             <div class="grid gap-4 px-6 py-5 sm:grid-cols-2 sm:px-8">
