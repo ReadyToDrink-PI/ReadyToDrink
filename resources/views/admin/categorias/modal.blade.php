@@ -24,13 +24,36 @@
                  });
                  if (resposta.status === 422) {
                      const dados = await resposta.json();
-                     this.erroCategoria = dados.errors?.nome?.[0] ?? 'Não foi possível adicionar.';
+                     this.erroCategoria = dados.errors?.nome?.[0]
+                         ?? dados.errors?.categoria?.nome?.[0]
+                         ?? 'Não foi possível adicionar.';
                      return;
                  }
-                 if (resposta.ok) {
-                     this.categorias.push({ id: Date.now(), nome: this.novaCategoria });
-                     this.novaCategoria = '';
+                 if (! resposta.ok) {
+                     this.erroCategoria = 'Não foi possível adicionar.';
+                     return;
                  }
+                 const categoria = await resposta.json();
+                 this.categorias.push({ id: categoria.id, nome: categoria.nome });
+                 this.adicionarCategoriaAoFormulario(categoria);
+                 this.novaCategoria = '';
+             },
+             adicionarCategoriaAoFormulario(categoria) {
+                 const select = document.getElementById('categoria_id');
+                 if (! select) {
+                     return;
+                 }
+                 const existente = Array.from(select.options)
+                     .find((item) => item.value === String(categoria.id));
+                 if (existente) {
+                     select.value = String(categoria.id);
+                     return;
+                 }
+                 const option = document.createElement('option');
+                 option.value = String(categoria.id);
+                 option.textContent = categoria.nome;
+                 select.appendChild(option);
+                 select.value = String(categoria.id);
              },
              async adicionarTag() {
                  this.erroTag = '';
@@ -45,13 +68,46 @@
                  });
                  if (resposta.status === 422) {
                      const dados = await resposta.json();
-                     this.erroTag = dados.errors?.nome?.[0] ?? 'Não foi possível adicionar.';
+                     this.erroTag = dados.errors?.nome?.[0]
+                         ?? dados.errors?.tag?.nome?.[0]
+                         ?? 'Não foi possível adicionar.';
                      return;
                  }
-                 if (resposta.ok) {
-                     this.tags.push({ id: Date.now(), nome: this.novaTag.toLowerCase() });
-                     this.novaTag = '';
+                 if (! resposta.ok) {
+                     this.erroTag = 'Não foi possível adicionar.';
+                     return;
                  }
+                 const tag = await resposta.json();
+                 this.tags.push({ id: tag.id, nome: tag.nome });
+                 this.adicionarTagAoFormulario(tag);
+                 this.novaTag = '';
+             },
+             adicionarTagAoFormulario(tag) {
+                 const lista = document.getElementById('tags-list');
+                 if (! lista) {
+                     return;
+                 }
+                 const vazio = document.getElementById('tags-vazio');
+                 if (vazio) {
+                     vazio.remove();
+                 }
+                 const existente = Array.from(lista.querySelectorAll('input'))
+                     .find((item) => item.name === 'tags[]' && item.value === String(tag.id));
+                 if (existente) {
+                     existente.checked = true;
+                     return;
+                 }
+                 const label = document.createElement('label');
+                 label.className = 'flex cursor-pointer items-center gap-2 rounded-full border border-branco/40 px-3 py-1 text-xs';
+                 const checkbox = document.createElement('input');
+                 checkbox.type = 'checkbox';
+                 checkbox.name = 'tags[]';
+                 checkbox.value = String(tag.id);
+                 checkbox.checked = true;
+                 checkbox.className = 'h-4 w-4 rounded border-branco bg-preto text-vermelho focus:ring-vermelho';
+                 label.appendChild(checkbox);
+                 label.appendChild(document.createTextNode(' ' + tag.nome));
+                 lista.appendChild(label);
              }
          }">
 

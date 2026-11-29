@@ -60,19 +60,19 @@
         <label class="rotulo">Tags</label>
 
         @if ($tags->isEmpty())
-            <p class="text-xs text-branco/60">Nenhuma tag cadastrada ainda.</p>
-        @else
-            <div class="flex flex-wrap gap-2">
-                @foreach ($tags as $tag)
-                    <label class="flex cursor-pointer items-center gap-2 rounded-full border border-branco/40 px-3 py-1 text-xs">
-                        <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
-                               @checked(in_array($tag->id, old() ? old('tags', []) : $produto->tags->pluck('id')->all()))
-                               class="h-4 w-4 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
-                        {{ $tag->nome }}
-                    </label>
-                @endforeach
-            </div>
+            <p id="tags-vazio" class="text-xs text-branco/60">Nenhuma tag cadastrada ainda.</p>
         @endif
+
+        <div id="tags-list" class="flex flex-wrap gap-2">
+            @foreach ($tags as $tag)
+                <label class="flex cursor-pointer items-center gap-2 rounded-full border border-branco/40 px-3 py-1 text-xs">
+                    <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
+                           @checked(in_array($tag->id, old() ? old('tags', []) : $produto->tags->pluck('id')->all()))
+                           class="h-4 w-4 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+                    {{ $tag->nome }}
+                </label>
+            @endforeach
+        </div>
 
         <button type="button" @click="tagsAbertas = true"
                 class="link-claro mt-2 inline-block cursor-pointer border-0 bg-transparent p-0 text-xs">Cadastrar novas tags</button>
