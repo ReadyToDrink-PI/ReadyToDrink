@@ -82,15 +82,15 @@
         {{-- CORPO EM DUAS COLUNAS --}}
         <div class="mx-auto mt-4 grid w-full max-w-[1600px] gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[220px_minmax(0,1fr)] lg:overflow-hidden">
             {{-- COLUNA ESQUERDA --}}
-            <aside class="rounded-xl bg-black p-4 lg:self-start">
+            <aside class="rounded-xl bg-black p-4 lg:flex lg:min-h-0 lg:flex-col">
                 <div class="text-center">
                     <h2 class="font-cinzel text-sm font-bold uppercase">Vendas de Atual</h2>
                     <p class="mt-0.5 text-[10px] text-[#8E8E8E]">Resumo de Vendas</p>
                 </div>
 
-                <div class="mt-3 flex flex-col gap-3">
+                <div class="mt-3 flex flex-1 flex-col gap-3">
                     @foreach ($resumo as $card)
-                        <div class="rounded-xl bg-[#181818] p-3 text-center">
+                        <div class="flex flex-1 flex-col justify-center rounded-xl bg-[#181818] p-3 text-center">
                             <div class="flex justify-center [&>svg]:h-5 [&>svg]:w-5" style="color: {{ $card['cor'] }}">
                                 {!! $card['icone'] !!}
                             </div>
