@@ -70,8 +70,7 @@
                 <article class="relative flex h-[clamp(360px,52vw,700px)] min-w-full items-center overflow-hidden bg-[radial-gradient(circle_at_70%_40%,#4a0008,#000_70%)]">
 
                     <img src="{{ asset('img/carrossel/' . $slide['img']) }}" alt="{{ $slide['alt'] }}"
-                         class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[7000ms] ease-out"
-                         :class="atual === {{ $i }} ? 'scale-105' : 'scale-100'">
+                         class="absolute inset-0 h-full w-full object-cover object-center">
 
                     {{-- camadas de cor, vinheta e profundidade --}}
                     <div class="absolute inset-0 bg-linear-to-r from-black/90 via-black/55 to-black/10"></div>
@@ -96,7 +95,7 @@
                                         <h2 class="font-cinzel text-4xl font-semibold uppercase leading-none sm:text-[4.25rem]">{{ $slide['destaque'] }}</h2>
 
                                         @if ($slide['pergunta'])
-                                            <span class="absolute -right-3 -top-8 font-cinzel-deco text-6xl leading-none sm:-translate-x-1 sm:text-[6rem]">?</span>
+                                            <span class="absolute -right-2 -top-1 font-cinzel-deco text-5xl leading-none sm:text-[4.5rem]">?</span>
                                         @endif
                                     </div>
                                 </div>
