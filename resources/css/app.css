@@ -169,11 +169,11 @@ html {
 
     /* Modal de cadastro de produto (tons de cinza do estoque) */
     .modal-produto {
-        @apply rounded-xl border border-white/10 bg-[#1C1C1C] shadow-[0_24px_80px_rgba(0,0,0,0.6)];
+        @apply rounded-xl border border-white/10 border-t-2 border-t-[#A61C1C] bg-[#141414] shadow-[0_24px_80px_rgba(0,0,0,0.6)];
     }
 
     .modal-produto .campo {
-        @apply rounded-lg border border-white/10 bg-[#262626] text-sm normal-case text-white placeholder:text-white/40;
+        @apply rounded-lg border border-white/10 bg-[#1A1A1A] text-sm normal-case text-white placeholder:text-white/40;
     }
 
     .modal-produto .rotulo {
@@ -189,6 +189,6 @@ html {
     }
 
     .modal-produto input[type='checkbox'] {
-        @apply border-white/30 bg-[#262626] text-[#A61C1C] focus:ring-[#A61C1C];
+        @apply border-white/30 bg-[#1A1A1A] text-[#A61C1C] focus:ring-[#A61C1C];
     }
 }

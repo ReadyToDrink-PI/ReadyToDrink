@@ -1,10 +1,13 @@
 <x-app-layout forcar-escuro>
     {{-- Fundo levemente transparente: o menu do admin continua visível atrás do modal --}}
-    <div class="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4 backdrop-blur-sm">
+    <div class="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
         <div class="modal-produto mx-auto my-8 w-full max-w-2xl">
-            <div class="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4 sm:px-8">
+            <div class="flex items-start justify-between gap-4 border-b border-[#A61C1C]/40 px-6 py-4 sm:px-8">
                 <div>
-                    <h1 class="font-cinzel text-lg font-bold uppercase tracking-wider text-white">Novo produto</h1>
+                    <h1 class="flex items-center gap-2 font-cinzel text-lg font-bold uppercase tracking-wider text-white">
+                        <span class="inline-block h-4 w-1 rounded-sm bg-[#A61C1C]" aria-hidden="true"></span>
+                        Novo produto
+                    </h1>
                     <p class="mt-1 font-cinzel text-[11px] uppercase tracking-wider text-[#8E8E8E]">Cadastre e edite o estoque</p>
                 </div>
 
