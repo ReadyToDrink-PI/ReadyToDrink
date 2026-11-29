@@ -20,10 +20,6 @@
         }
     }
 
-    if ($user) {
-        $links[] = ['Meu perfil', 'profile.edit', 'profile.*'];
-    }
-
     // Carrinho: aparece para visitante (leva ao login) e cliente; admin não compra no painel
     $mostrarCarrinho = ! ($areaAdmin && $user?->isAdmin());
     $qtdCarrinho = ($user && $mostrarCarrinho) ? \App\Models\CarrinhoItem::where('user_id', $user->id)->sum('quantidade') : 0;

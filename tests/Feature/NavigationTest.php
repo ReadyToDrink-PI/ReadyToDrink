@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Str;
 
 test('admin sees the public navbar on the catalog', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
@@ -11,6 +12,10 @@ test('admin sees the public navbar on the catalog', function () {
         ->assertSee('Bebidas</a>', false)
         ->assertDontSee('Menu do administrador')
         ->assertDontSee('Estoque</a>', false);
+
+    $nav = Str::between($response->getContent(), '<nav ', '</nav>');
+
+    expect($nav)->not->toContain('Meu perfil');
 });
 
 test('admin still sees the admin navbar on admin pages', function () {
