@@ -77,6 +77,13 @@
                     <div class="absolute inset-0 bg-linear-to-r from-black/90 via-black/55 to-black/10"></div>
                     <div class="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent"></div>
 
+                    @if ($i === 0)
+                        {{-- brilho e camada frontal que parecem sair da tela --}}
+                        <div class="pointer-events-none absolute -bottom-10 right-0 z-[4] hidden h-3/4 w-1/2 rounded-full bg-vermelho/25 blur-3xl sm:block"></div>
+                        <img src="{{ asset('img/drink-quebrado.png') }}" alt="" aria-hidden="true"
+                             class="rtd-pop pointer-events-none absolute hidden sm:block">
+                    @endif
+
                     <div class="relative z-10 w-[88%] p-5 sm:p-8 {{ $larguraTexto }} transition-all duration-700 ease-out"
                          :class="atual === {{ $i }} ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'">
                         <div class="relative">
