@@ -6,10 +6,11 @@
         @vite(['resources/js/ecommerce.js'])
     @endpush
 
-    {{-- Topo --}}
+    {{-- Topo: imagem centralizada e menor, sem perder o fundo preto --}}
     <section class="w-full bg-black">
-        <div class="seloVerify">
-            <img src="{{ asset('img/ecommerce-hero.png') }}" alt="Ready To Drink" class="w-full">
+        <div class="seloVerify mx-auto w-full max-w-[820px] px-[4%] py-6 sm:py-8">
+            <img src="{{ asset('img/ecommerce-hero.png') }}" alt="Ready To Drink"
+                 class="mx-auto w-full rounded-md object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.55)]">
         </div>
     </section>
 
