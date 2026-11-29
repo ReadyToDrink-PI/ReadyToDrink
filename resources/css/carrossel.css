@@ -10,12 +10,12 @@
     grid-template-columns: 1.15fr 0.85fr;
 
     /* Duas linhas para as caixas da direita */
-    grid-template-rows: repeat(2, minmax(180px, auto));
+    grid-template-rows: repeat(2, minmax(130px, auto));
 
-    gap: 28px;
+    gap: 20px;
 
     width: 94%;
-    max-width: 1300px;
+    max-width: 1100px;
 
     margin: 0 auto;
 }
@@ -25,7 +25,7 @@
     width: 100%;
     height: 100%;
 
-    padding: 30px 26px;
+    padding: 22px 20px;
 
     display: flex;
     align-items: center;
@@ -44,16 +44,16 @@
 
     justify-content: center;
 
-    padding: 35px;
+    padding: 26px;
 }
 
 .hero-caixa--titulo h1 {
     font-family: 'Cinzel', serif;
 
-    font-size: clamp(32px, 4vw, 60px);
+    font-size: clamp(28px, 3.2vw, 46px);
     font-weight: 600;
 
-    line-height: 1.5;
+    line-height: 1.35;
 
     text-transform: uppercase;
 
@@ -64,10 +64,10 @@
 .hero-caixa--texto h4 {
     font-family: 'Cinzel', serif;
 
-    font-size: clamp(13px, 1.5vw, 21px);
+    font-size: clamp(12px, 1.25vw, 17px);
     font-weight: 400;
 
-    line-height: 1.7;
+    line-height: 1.55;
     letter-spacing: 0.02em;
 
     text-transform: uppercase;
@@ -95,29 +95,29 @@
     }
 
     .hero-caixa {
-        padding: 22px;
+        padding: 18px;
     }
 
     .hero-caixa--titulo h1 {
-        font-size: clamp(28px, 6vw, 42px);
+        font-size: clamp(24px, 5vw, 34px);
     }
 
     .hero-caixa--texto h4 {
-        font-size: 14px;
+        font-size: 13px;
     }
 }
 
 @media (max-width: 480px) {
 
     .hero-caixa {
-        padding: 18px;
+        padding: 14px;
     }
 
     .hero-caixa--titulo h1 {
-        font-size: 27px;
+        font-size: 23px;
     }
 
     .hero-caixa--texto h4 {
-        font-size: 12px;
+        font-size: 11px;
     }
 }

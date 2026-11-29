@@ -14,8 +14,8 @@
     width: 94%;
     max-width: 1300px;
 
-    margin: 30px auto;
-    padding: 25px;
+    margin: 26px auto;
+    padding: 22px;
 
     /* Texto sempre branco, mesmo quando o tema claro está ativo */
     color: #fff;
@@ -35,14 +35,14 @@
 #respiro h2 {
     flex: 1;
 
-    font-size: 22px;
+    font-size: 24px;
 }
 
 #respiro p {
     flex: 1;
 
-    font-size: 12px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.65;
 }
 
 @media (max-width: 768px) {

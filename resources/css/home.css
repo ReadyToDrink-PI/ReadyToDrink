@@ -2,10 +2,9 @@
  * CSS específico da HOME.
  * Carregado somente em resources/views/home.blade.php.
  *
- * IMPORTANTE: este arquivo estiliza APENAS #sobre e .distribuidoras.
- * O #respiro tem CSS próprio em resources/css/respiro.css.
- * Nada aqui deve afetar o restante da página (hero, contatos, patrocinadores,
- * footer etc.), que continua sendo controlado pelo Tailwind em app.css.
+ * Estiliza #sobre, .distribuidoras, o resumo do FAQ e o letreiro de patrocinadores.
+ * O #respiro tem CSS próprio em resources/css/respiro.css e o hero em carrossel.css.
+ * O restante da página continua controlado pelo Tailwind em app.css.
  */
 
 :root {
@@ -307,6 +306,10 @@
     .faq p {
         width: 100%;
     }
+
+    .distrIcons {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 480px) {
@@ -343,38 +346,33 @@
 
 
 /* ==========================================
-   RESPONSIVIDADE (somente destes blocos)
+   PATROCINADORES (letreiro infinito)
    ========================================== */
 
-@media (max-width: 768px) {
-    .objetivo {
-        flex-direction: column;
+@keyframes rtdMoverPatrocinadores {
+    from {
+        transform: translate3d(0, 0, 0);
     }
 
-    .objetivo img {
-        width: 100%;
-    }
-
-    .distrIcons {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    to {
+        transform: translate3d(-50%, 0, 0);
     }
 }
 
-@media (max-width: 480px) {
-    #sobre {
-        padding: 50px 6%;
-    }
+#patrocinadores .rtd-trilho {
+    display: flex;
+    width: max-content;
 
-    .faq {
-        flex-direction: column;
-    }
+    animation: rtdMoverPatrocinadores 20s linear infinite;
+    will-change: transform;
+}
 
-    .faq button,
-    .faq .faq-button {
-        width: 100%;
-    }
+#patrocinadores:hover .rtd-trilho {
+    animation-play-state: paused;
+}
 
-    .faq p {
-        width: 100%;
+@media (prefers-reduced-motion: reduce) {
+    #patrocinadores .rtd-trilho {
+        animation: none;
     }
 }
