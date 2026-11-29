@@ -65,7 +65,7 @@
             @foreach ($slides as $i => $slide)
                 @php
                     $larguraTexto = $slide['layout'] === 'abertura' ? 'sm:w-[60%]' : 'sm:w-[92%]';
-                    $enquadramento = $i === 0 ? 'object-[center_60%]' : 'object-center';
+                    $enquadramento = $i === 0 ? 'object-[center_35%]' : 'object-center';
                 @endphp
 
                 <article class="relative flex h-[clamp(360px,52vw,700px)] min-w-full items-center overflow-hidden bg-[radial-gradient(circle_at_70%_40%,#4a0008,#000_70%)]">
