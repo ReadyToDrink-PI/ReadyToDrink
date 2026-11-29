@@ -24,3 +24,13 @@ test('admin creates a product without an image', function () {
         ->and($produto->imagem)->toBeNull()
         ->and((float) $produto->preco)->toBe(149.90);
 });
+
+test('admin can open tag manager inside the product form', function () {
+    $admin = User::factory()->create(['tipo' => 'admin']);
+
+    $this->actingAs($admin)->get(route('admin.produtos.create'))
+        ->assertOk()
+        ->assertSee('Cadastrar novas tags')
+        ->assertSee('Voltar ao produto')
+        ->assertSee('tagsAbertas');
+});

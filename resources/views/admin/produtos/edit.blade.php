@@ -1,4 +1,5 @@
 <x-app-layout forcar-escuro>
+<div x-data="{ tagsAbertas: false }">
     {{-- Mesmo modal do cadastro, com os dados do produto já preenchidos --}}
     <div class="fixed inset-0 z-50 overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
         <div class="modal-produto mx-auto my-8 w-full max-w-[720px]">
@@ -30,4 +31,7 @@
             </div>
         </div>
     </div>
+
+    @include('admin.categorias.modal', ['categorias' => $categorias, 'tags' => $tags])
+</div>
 </x-app-layout>

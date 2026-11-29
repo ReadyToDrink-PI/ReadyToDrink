@@ -2,13 +2,6 @@
     Formulário usado em "Novo produto" e "Editar produto".
     Recebe: $produto, $categorias, $acao (URL) e $metodo (POST ou PUT).
 --}}
-@php
-    $voltarProduto = $metodo === 'POST'
-        ? route('admin.produtos.create')
-        : route('admin.produtos.edit', $produto);
-    $urlCategorias = route('admin.categorias.index', ['voltar' => $voltarProduto]);
-@endphp
-
 <form method="POST" action="{{ $acao }}" enctype="multipart/form-data" class="space-y-4">
     @csrf
     @if ($metodo !== 'POST')
@@ -48,7 +41,8 @@
                 @endforeach
             </select>
             @error('categoria_id') <p class="erro">{{ $message }}</p> @enderror
-            <a href="{{ $urlCategorias }}" class="link-claro mt-1 inline-block text-xs">Cadastrar nova categoria</a>
+            <button type="button" @click="tagsAbertas = true"
+                    class="link-claro mt-1 inline-block cursor-pointer border-0 bg-transparent p-0 text-xs">Cadastrar nova categoria</button>
         </div>
     </div>
 
@@ -71,7 +65,8 @@
             </div>
         @endif
 
-        <a href="{{ $urlCategorias }}" class="link-claro mt-2 inline-block text-xs">Cadastrar novas tags</a>
+        <button type="button" @click="tagsAbertas = true"
+                class="link-claro mt-2 inline-block cursor-pointer border-0 bg-transparent p-0 text-xs">Cadastrar novas tags</button>
         @error('tags.*') <p class="erro">{{ $message }}</p> @enderror
     </div>
 
