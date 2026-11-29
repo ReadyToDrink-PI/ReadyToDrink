@@ -91,7 +91,7 @@
                                         @foreach ($slide['texto'] as $linha)<span class="block">{{ $linha }}</span>@endforeach
                                     </h4>
 
-                                    <div class="relative">
+                                    <div class="relative w-fit">
                                         <h2 class="font-cinzel text-4xl font-semibold uppercase leading-none sm:text-[4.25rem]">{{ $slide['destaque'] }}</h2>
 
                                         @if ($slide['pergunta'])
