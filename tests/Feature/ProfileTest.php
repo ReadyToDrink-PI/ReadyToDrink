@@ -9,7 +9,14 @@ test('profile page is displayed', function () {
         ->actingAs($user)
         ->get('/profile');
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSee('Meu perfil')
+        ->assertSee('Atualize seus dados e sua senha')
+        ->assertSee('border-b-[1.5px] border-[#A61C1C]')
+        ->assertSee('modal-produto')
+        ->assertSee('Informações do Perfil')
+        ->assertSee('Atualizar Senha')
+        ->assertSee('Excluir Conta');
 });
 
 test('profile information can be updated', function () {

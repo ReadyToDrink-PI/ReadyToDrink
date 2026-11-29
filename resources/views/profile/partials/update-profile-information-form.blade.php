@@ -4,7 +4,7 @@
             {{ __('Informações do Perfil') }}
         </h2>
 
-        <p class="mt-1 text-sm text-branco/70">
+        <p class="mt-1 text-sm text-[#8E8E8E]">
             {{ __('Atualize as informações da sua conta e o endereço de e-mail.') }}
         </p>
     </header>
@@ -33,17 +33,17 @@
             <x-input-error class="erro" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div class="mt-3 rounded-xl border border-branco/30 bg-branco/5 p-3">
+                <div class="mt-3 rounded-lg border border-white/10 bg-[#2A2A2A] p-3">
                     <p class="text-sm text-branco/80">
                         {{ __('Seu endereço de e-mail não foi verificado.') }}
 
-                        <button form="send-verification" class="ml-1 text-sm font-semibold text-vermelho underline hover:text-branco">
+                        <button form="send-verification" class="ml-1 text-sm font-semibold text-[#F5A8A8] underline hover:text-white">
                             {{ __('Clique aqui para reenviar o e-mail de verificação.') }}
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 text-sm font-medium text-green-500">
+                        <p class="mt-2 text-sm font-medium text-[#84CC16]">
                             {{ __('Um novo link de verificação foi enviado para o seu e-mail.') }}
                         </p>
                     @endif
@@ -60,7 +60,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm font-medium text-green-500"
+                    class="text-sm font-medium text-[#84CC16]"
                 >{{ __('Salvo.') }}</p>
             @endif
         </div>

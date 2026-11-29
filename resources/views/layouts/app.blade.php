@@ -31,7 +31,7 @@
         <main>{{ $slot }}</main>
 
         {{-- Rodapé: aparece em todas as telas, menos no painel do admin --}}
-        @unless (request()->routeIs('admin.*'))
+        @unless (request()->routeIs('admin.*') || request()->routeIs('profile.edit'))
             <x-rodape />
         @endunless
     </body>

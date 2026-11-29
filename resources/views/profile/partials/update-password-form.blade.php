@@ -4,7 +4,7 @@
             {{ __('Atualizar Senha') }}
         </h2>
 
-        <p class="mt-1 text-sm text-branco/70">
+        <p class="mt-1 text-sm text-[#8E8E8E]">
             {{ __('Certifique-se de que sua conta esteja usando uma senha longa e aleatória para permanecer segura.') }}
         </p>
     </header>
@@ -43,7 +43,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm font-medium text-green-500"
+                    class="text-sm font-medium text-[#84CC16]"
                 >{{ __('Salvo.') }}</p>
             @endif
         </div>
