@@ -11,8 +11,8 @@
     </head>
 
     <body class="min-h-screen bg-preto font-sans text-branco antialiased">
-        {{-- O dashboard do admin tem seu próprio header completo --}}
-        @unless (request()->routeIs('admin.dashboard'))
+        {{-- O dashboard e o estoque do admin têm seu próprio header completo --}}
+        @unless (request()->routeIs('admin.dashboard') || request()->routeIs('admin.produtos.index'))
             @include('layouts.navigation')
 
             {{-- Espaço reservado para a navbar fixa --}}
