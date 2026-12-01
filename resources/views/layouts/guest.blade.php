@@ -5,6 +5,8 @@
     </head>
 
     <body class="bg-preto font-sans text-branco antialiased">
+        @include('partials.transicao-pagina')
+
         @php
             $imagemLateral = asset('img/' . $attributes->get('imagem', 'whisky.png'));
             $logoClasse = $attributes->get('logo-classe', 'h-[150px]');

@@ -11,6 +11,8 @@
     </head>
 
     <body class="min-h-screen bg-preto font-sans text-branco antialiased">
+        @include('partials.transicao-pagina')
+
         {{-- Estas telas incluem o header do admin dentro do próprio conteúdo --}}
         @php($headerProprio = request()->routeIs('admin.dashboard') || request()->routeIs('admin.produtos.index') || request()->routeIs('admin.pedidos.index') || request()->routeIs('admin.clientes.index'))
         @unless ($headerProprio)

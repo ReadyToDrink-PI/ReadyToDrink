@@ -131,7 +131,17 @@ it('exibe os selos de acordo com as tags do produto', function () {
 
     $this->get(route('ecommerce'))
         ->assertOk()
-        ->assertSee('selos-drinks/Verificado.svg')
-        ->assertSee('selos-drinks/Distribuidora.svg')
-        ->assertSee('selos-drinks/Nao-alcoolica.svg');
+        ->assertSee('selos-drinks/verificado_banner.svg')
+        ->assertSee('selos-drinks/Distribuidora_banner.svg')
+        ->assertSee('selos-drinks/naoalcoolicas_banner.svg');
+});
+
+it('volta para a seção de drinks ao navegar entre as páginas', function () {
+    foreach (range(1, 10) as $numero) {
+        criarProdutoEcommerce(['nome' => "Bebida {$numero}"]);
+    }
+
+    $this->get(route('ecommerce'))
+        ->assertOk()
+        ->assertSee('page=2#drinks', false);
 });

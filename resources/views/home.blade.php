@@ -177,12 +177,23 @@
     {{-- ================= OPÇÕES = categorias cadastradas no admin ================= --}}
     <div id="opcoes" class="mx-auto my-6 flex w-[94%] max-w-[1300px] scroll-mt-20 flex-wrap justify-center gap-2">
         @foreach ($categorias as $categoria)
+            @php $destaqueDegrade = \Illuminate\Support\Str::slug($categoria->nome) === 'bebidas-destiladas'; @endphp
+
             <a href="{{ route('ecommerce', ['categories' => [$categoria->id]]) }}"
-               class="flex min-w-24 flex-1 items-center justify-center rounded border border-branco/40 bg-branco/10 px-2 py-3 font-cinzel text-[12px] transition hover:border-vermelho hover:bg-vermelho hover:text-white">{{ $categoria->nome }}</a>
+               class="flex min-w-24 flex-1 items-center justify-center rounded border border-branco/40 bg-branco/10 px-2 py-3 font-cinzel text-[12px] transition hover:border-vermelho hover:bg-vermelho hover:text-white {{ $destaqueDegrade ? 'btn-degrade' : '' }}">{{ $categoria->nome }}</a>
         @endforeach
 
         <a href="{{ route('ecommerce') }}"
-           class="flex min-w-24 flex-1 items-center justify-center rounded border border-branco/40 bg-branco/10 px-2 py-3 font-cinzel text-[11px] transition hover:border-vermelho hover:bg-vermelho hover:text-white">Ver tudo</a>
+           class="btn-degrade flex min-w-24 flex-1 items-center justify-center rounded border border-branco/40 bg-branco/10 px-2 py-3 font-cinzel text-[11px] transition hover:border-vermelho hover:bg-vermelho hover:text-white">Ver tudo</a>
+    </div>
+
+
+    {{-- ================= NOVIDADES (banners) ================= --}}
+    <div class="mx-auto mb-5 grid w-[94%] max-w-[1300px] grid-cols-1 gap-3 sm:grid-cols-2">
+        <img src="{{ asset('img/banner1.svg') }}" alt="Novidade em breve" draggable="false"
+             class="banner-novidade block aspect-[624/182] w-full border border-branco/30 object-contain">
+        <img src="{{ asset('img/banner2.svg') }}" alt="Ready to Drink em breve" draggable="false"
+             class="banner-novidade block aspect-[624/182] w-full border border-branco/30 object-contain">
     </div>
 
 

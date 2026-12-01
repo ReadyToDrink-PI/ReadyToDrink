@@ -20,3 +20,27 @@
 @endif
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+{{-- Se veio de um clique com transição, deixa o preto visível antes do primeiro paint --}}
+<script>
+    (function () {
+        var reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pendente = false;
+
+        try {
+            pendente = sessionStorage.getItem('transicaoPagina') === '1';
+            sessionStorage.removeItem('transicaoPagina');
+        } catch {
+            pendente = false;
+        }
+
+        if (pendente && ! reduzirMovimento) {
+            document.documentElement.classList.add('transicao-pendente');
+        }
+
+        // Rede de segurança: nunca deixa a tela presa no preto se o JS principal falhar
+        window.setTimeout(function () {
+            document.documentElement.classList.remove('transicao-pendente');
+        }, 5000);
+    })();
+</script>

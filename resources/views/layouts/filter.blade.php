@@ -39,7 +39,7 @@
         <div class="flex flex-col gap-2.5">
 
             @forelse ($categorias as $categoria)
-                <label class="flex min-h-9 w-full cursor-pointer items-center justify-between rounded-xl bg-[#858585] px-4 py-2 text-xs text-black transition has-[:checked]:bg-[#D9D9D9]">
+                <label class="filtro-opcao flex min-h-9 w-full cursor-pointer items-center justify-between rounded-xl bg-[#858585] px-4 py-2 text-xs text-black has-[:checked]:bg-[#D9D9D9]">
                     <input type="checkbox"
                            name="categories[]"
                            value="{{ $categoria->id }}"
@@ -146,7 +146,7 @@
                 ['nacional', 'Nacional', '🇧🇷'],
                 ['internacional', 'Internacional', '🌎'],
             ] as [$valor, $rotulo, $emoji])
-                <label class="flex min-h-9 flex-1 cursor-pointer items-center justify-center gap-1 border border-[#D9D9D9] px-2 font-cinzel text-[10px] uppercase transition has-[:checked]:border-vermelho has-[:checked]:bg-vermelho has-[:checked]:text-white">
+                <label class="filtro-opcao flex min-h-9 flex-1 cursor-pointer items-center justify-center gap-1 border border-[#D9D9D9] px-2 font-cinzel text-[10px] uppercase has-[:checked]:border-vermelho has-[:checked]:bg-vermelho has-[:checked]:text-white">
                     <input type="radio"
                            name="origin"
                            value="{{ $valor }}"
@@ -191,7 +191,7 @@
             <div class="flex flex-wrap gap-2" data-ingredient-fixed>
 
                 @foreach ($ingredientesFixos as $valor => $rotulo)
-                    <label class="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#858585] px-3 py-2 text-[11px] font-bold text-black transition has-[:checked]:bg-[#F2F2F2]">
+                    <label class="filtro-opcao flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#858585] px-3 py-2 text-[11px] font-bold text-black has-[:checked]:bg-[#F2F2F2]">
                         <input type="checkbox"
                                name="ingredients[]"
                                value="{{ $valor }}"
@@ -235,7 +235,7 @@
         <div class="flex flex-col gap-2.5">
 
             @foreach (['zero lactose' => 'Zero lactose', 'light' => 'Light', 'diet' => 'Diet'] as $valor => $rotulo)
-                <label class="flex min-h-9 w-full cursor-pointer items-center justify-between rounded-xl bg-[#D9D9D9] px-4 py-2 text-xs text-black transition has-[:checked]:bg-[#F2F2F2]">
+                <label class="filtro-opcao flex min-h-9 w-full cursor-pointer items-center justify-between rounded-xl bg-[#D9D9D9] px-4 py-2 text-xs text-black has-[:checked]:bg-[#F2F2F2]">
                     <input type="checkbox"
                            name="restrictions[]"
                            value="{{ $valor }}"

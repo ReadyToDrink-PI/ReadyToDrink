@@ -47,6 +47,54 @@ class Produto extends Model
         return $this->belongsToMany(Tag::class);
     }
 
+    /**
+     * Selos exibidos no canto do card, definidos pelas tags e pela categoria.
+     *
+     * @return array<int, array{imagem: string, titulo: string}>
+     */
+    public function getSelosAttribute(): array
+    {
+        $this->loadMissing(['categoria', 'tags']);
+
+        $tags = $this->tags
+            ->pluck('nome')
+            ->map(fn (string $nome): string => Str::ascii(mb_strtolower($nome)));
+
+        $categoria = Str::ascii(mb_strtolower((string) $this->categoria?->nome));
+
+        $temTag = fn (array $termos): bool => $tags->contains(
+            fn (string $tag): bool => Str::contains($tag, $termos)
+        );
+
+        $selos = [];
+
+        if ($temTag(['oficial', 'oficiais', 'verificad']) || Str::contains($categoria, ['oficial', 'verificad'])) {
+            $selos[] = [
+                'imagem' => 'img/selos/selos-drinks/verificado_banner.svg',
+                'titulo' => 'Bebida Oficial',
+            ];
+        }
+
+        if ($temTag(['distribuidor']) || Str::contains($categoria, ['distribuidor'])) {
+            $selos[] = [
+                'imagem' => 'img/selos/selos-drinks/Distribuidora_banner.svg',
+                'titulo' => 'Distribuidora',
+            ];
+        }
+
+        if (
+            $temTag(['nao alcoolic', 'sem alcool', 'zero alcool'])
+            || Str::contains($categoria, ['nao alcoolic', 'sem alcool', 'zero alcool'])
+        ) {
+            $selos[] = [
+                'imagem' => 'img/selos/selos-drinks/naoalcoolicas_banner.svg',
+                'titulo' => 'Não Alcoólica',
+            ];
+        }
+
+        return $selos;
+    }
+
     public function avaliacoes(): HasMany
     {
         return $this->hasMany(Avaliacao::class);

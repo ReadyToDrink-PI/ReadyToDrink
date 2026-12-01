@@ -10,12 +10,12 @@ class EcommerceController extends Controller
 {
     /** Ingredientes que aparecem como caixinhas fixas no filtro: valor => texto na tela */
     private const INGREDIENTES_FIXOS = [
-        'frutas cítricas'  => 'Frutas Cítricas',
+        'frutas cítricas' => 'Frutas Cítricas',
         'frutas vermelhas' => 'Frutas Vermelhas',
-        'energético'       => 'Energético',
-        'gin'              => 'Gin',
-        'vodka'            => 'Vodka',
-        'rum'              => 'Rum',
+        'energético' => 'Energético',
+        'gin' => 'Gin',
+        'vodka' => 'Vodka',
+        'rum' => 'Rum',
     ];
 
     private const RESTRICOES = ['zero lactose', 'light', 'diet'];
@@ -24,13 +24,13 @@ class EcommerceController extends Controller
     public function index(Request $request)
     {
         // ---------- O que a pessoa escolheu ----------
-        $busca           = trim((string) $request->query('busca'));
+        $busca = trim((string) $request->query('busca'));
         $estabelecimento = trim((string) $request->query('establishment'));
-        $origem          = in_array($request->query('origin'), ['nacional', 'internacional'], true) ? $request->query('origin') : null;
+        $origem = in_array($request->query('origin'), ['nacional', 'internacional'], true) ? $request->query('origin') : null;
 
-        $categoriasSelecionadas   = array_map('intval', array_filter((array) $request->query('categories')));
+        $categoriasSelecionadas = array_map('intval', array_filter((array) $request->query('categories')));
         $ingredientesSelecionados = $this->lista($request->query('ingredients'));
-        $restricoesSelecionadas   = array_values(array_intersect($this->lista($request->query('restrictions')), self::RESTRICOES));
+        $restricoesSelecionadas = array_values(array_intersect($this->lista($request->query('restrictions')), self::RESTRICOES));
 
         // ---------- Faixa de preço (menor e maior preço publicados) ----------
         $precoMinBanco = (float) Produto::where('ativo', true)->min('preco');
@@ -44,7 +44,7 @@ class EcommerceController extends Controller
         }
 
         // Posição (em %) das bolinhas do slider
-        $faixa         = max($precoMaxBanco - $precoMinBanco, 0.01);
+        $faixa = max($precoMaxBanco - $precoMinBanco, 0.01);
         $percentualMin = round(($precoMin - $precoMinBanco) / $faixa * 100, 2);
         $percentualMax = round(($precoMax - $precoMinBanco) / $faixa * 100, 2);
 
@@ -54,7 +54,7 @@ class EcommerceController extends Controller
             ->when($busca !== '', function ($q) use ($busca) {
                 $q->where(function ($q) use ($busca) {
                     $q->where('nome', 'like', "%{$busca}%")
-                      ->orWhereHas('tags', fn ($t) => $t->where('nome', 'like', "%{$busca}%"));
+                        ->orWhereHas('tags', fn ($t) => $t->where('nome', 'like', "%{$busca}%"));
                 });
             })
             ->when($categoriasSelecionadas, fn ($q) => $q->whereIn('categoria_id', $categoriasSelecionadas))
@@ -79,29 +79,29 @@ class EcommerceController extends Controller
             ->map(fn ($i) => mb_strtolower($i))->unique()->sort()->values();
 
         return view('ecommerce', [
-            'produtos'      => $produtos,
-            'busca'         => $busca,
+            'produtos' => $produtos,
+            'busca' => $busca,
             'catalogoVazio' => ! Produto::where('ativo', true)->exists(),
-            'temFiltros'    => $busca !== '' || $estabelecimento !== '' || $origem !== null
+            'temFiltros' => $busca !== '' || $estabelecimento !== '' || $origem !== null
                                || $categoriasSelecionadas || $ingredientesSelecionados || $restricoesSelecionadas
                                || $precoMin > $precoMinBanco || $precoMax < $precoMaxBanco,
 
             // usadas pelo layouts.filter
-            'categorias'                => Categoria::orderBy('nome')->get(),
-            'categoriasSelecionadas'    => $categoriasSelecionadas,
-            'precoMinBanco'             => $precoMinBanco,
-            'precoMaxBanco'             => $precoMaxBanco,
-            'precoMinSelecionado'       => $precoMin,
-            'precoMaxSelecionado'       => $precoMax,
-            'percentualMin'             => max(0, min(100, $percentualMin)),
-            'percentualMax'             => max(0, min(100, $percentualMax)),
-            'estabelecimento'           => $estabelecimento,
-            'origemSelecionada'         => $origem,
-            'sugestoesIngredientes'     => $sugestoes,
-            'ingredientesFixos'         => self::INGREDIENTES_FIXOS,
-            'ingredientesSelecionados'  => $ingredientesSelecionados,
-            'ingredientesDinamicos'     => array_values(array_diff($ingredientesSelecionados, array_keys(self::INGREDIENTES_FIXOS))),
-            'restricoesSelecionadas'    => $restricoesSelecionadas,
+            'categorias' => Categoria::orderBy('nome')->get(),
+            'categoriasSelecionadas' => $categoriasSelecionadas,
+            'precoMinBanco' => $precoMinBanco,
+            'precoMaxBanco' => $precoMaxBanco,
+            'precoMinSelecionado' => $precoMin,
+            'precoMaxSelecionado' => $precoMax,
+            'percentualMin' => max(0, min(100, $percentualMin)),
+            'percentualMax' => max(0, min(100, $percentualMax)),
+            'estabelecimento' => $estabelecimento,
+            'origemSelecionada' => $origem,
+            'sugestoesIngredientes' => $sugestoes,
+            'ingredientesFixos' => self::INGREDIENTES_FIXOS,
+            'ingredientesSelecionados' => $ingredientesSelecionados,
+            'ingredientesDinamicos' => array_values(array_diff($ingredientesSelecionados, array_keys(self::INGREDIENTES_FIXOS))),
+            'restricoesSelecionadas' => $restricoesSelecionadas,
         ]);
     }
 
@@ -113,7 +113,7 @@ class EcommerceController extends Controller
 
         $produto->load(['categoria', 'tags']);
 
-        $relacionados = Produto::with('tags')
+        $relacionados = Produto::with(['categoria', 'tags'])
             ->where('ativo', true)
             ->where('categoria_id', $produto->categoria_id)
             ->whereKeyNot($produto->id)

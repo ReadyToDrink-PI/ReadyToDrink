@@ -11,7 +11,7 @@ class HomeController extends Controller
     public function index()
     {
         // Todos os produtos publicados (do mais novo para o mais antigo), separados por categoria
-        $porCategoria = Produto::with('tags')
+        $porCategoria = Produto::with(['categoria', 'tags'])
             ->where('ativo', true)
             ->latest()
             ->get()
@@ -28,7 +28,7 @@ class HomeController extends Controller
 
         return view('home', [
             'categorias' => $categorias,   // botões "Opções"
-            'secoes'     => $secoes,
+            'secoes' => $secoes,
         ]);
     }
 }
