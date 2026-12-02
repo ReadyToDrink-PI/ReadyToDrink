@@ -1,4 +1,6 @@
-@php($fixa = $fixa ?? false)
+@php
+    $fixa = $fixa ?? false;
+@endphp
 
 <header class="shrink-0 {{ $fixa ? 'fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#121212] px-4 py-1 sm:px-6' : 'w-full' }}">
     <div class="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-5 rounded-xl bg-black px-6 py-2.5 sm:px-8">
@@ -6,14 +8,21 @@
             <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink" class="logo-tema h-14 w-auto object-contain">
         </a>
 
-        <nav class="order-3 flex w-full items-center justify-center gap-10 border-t border-white/10 pt-4 font-cinzel text-base uppercase tracking-widest sm:order-none sm:w-auto sm:border-0 sm:pt-0 lg:gap-12"
-             aria-label="Menu do administrador">
-            @foreach ([
+        @php
+            $linksAdmin = [
                 ['Início',    'admin.dashboard'],
                 ['Pedidos',   'admin.pedidos.index'],
                 ['Estoque',   'admin.produtos.index'],
-                ['Clientes',  'admin.clientes.index'],
-            ] as [$texto, $rota])
+            ];
+
+            if (auth()->user()?->isAdmin()) {
+                $linksAdmin[] = ['Clientes', 'admin.clientes.index'];
+            }
+        @endphp
+
+        <nav class="order-3 flex w-full items-center justify-center gap-10 border-t border-white/10 pt-4 font-cinzel text-base uppercase tracking-widest sm:order-none sm:w-auto sm:border-0 sm:pt-0 lg:gap-12"
+             aria-label="Menu do administrador">
+            @foreach ($linksAdmin as [$texto, $rota])
                 <a href="{{ route($rota) }}"
                    class="border-b-2 pb-1 {{ request()->routeIs($rota) ? 'border-[#A61C1C]' : 'border-[#333333] hover:border-white/50' }}">{{ $texto }}</a>
             @endforeach

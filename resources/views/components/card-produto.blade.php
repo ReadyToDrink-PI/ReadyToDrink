@@ -30,14 +30,16 @@
 
     {{-- Botão (fora do link) --}}
     @auth
-        @if (auth()->user()->isAdmin())
+        @if (auth()->user()->can('update', $produto))
             <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-card mt-auto">Editar</a>
-        @else
+        @elseif (auth()->user()->podeComprar())
             <form method="POST" action="{{ route('cart.add') }}" class="mt-auto flex">
                 @csrf
                 <input type="hidden" name="produto_id" value="{{ $produto->id }}">
                 <button type="submit" name="ir" value="carrinho" class="btn-card">Comprar</button>
             </form>
+        @else
+            <span class="btn-card mt-auto cursor-not-allowed opacity-60">Indisponível</span>
         @endif
     @else
         <a href="{{ route('login') }}" class="btn-card mt-auto">Comprar</a>

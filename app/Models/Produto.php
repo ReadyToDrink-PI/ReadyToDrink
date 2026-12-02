@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 class Produto extends Model
 {
     protected $fillable = [
+        'user_id',
         'nome',
         'descricao',
         'preco',
@@ -23,6 +24,7 @@ class Produto extends Model
         'imagem',
         'destaque',
         'ativo',
+        'oficial',
     ];
 
     protected function casts(): array
@@ -34,7 +36,14 @@ class Produto extends Model
             'restricoes' => 'array',
             'destaque' => 'boolean',
             'ativo' => 'boolean',
+            'oficial' => 'boolean',
         ];
+    }
+
+    /** Usuário que cadastrou o produto (ADM, distribuidora ou vendedor). */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function categoria(): BelongsTo
@@ -68,7 +77,11 @@ class Produto extends Model
 
         $selos = [];
 
-        if ($temTag(['oficial', 'oficiais', 'verificad']) || Str::contains($categoria, ['oficial', 'verificad'])) {
+        if (
+            $this->oficial
+            || $temTag(['oficial', 'oficiais', 'verificad'])
+            || Str::contains($categoria, ['oficial', 'verificad'])
+        ) {
             $selos[] = [
                 'imagem' => 'img/selos/selos-drinks/verificado_banner.svg',
                 'titulo' => 'Bebida Oficial',

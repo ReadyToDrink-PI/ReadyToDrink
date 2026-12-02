@@ -17,4 +17,9 @@ class PedidoItem extends Model
     {
         return $this->belongsTo(Pedido::class);
     }
+
+    public function produto(): BelongsTo
+    {
+        return $this->belongsTo(Produto::class);
+    }
 }

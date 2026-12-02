@@ -5,13 +5,16 @@
     $areaAdmin = request()->routeIs('admin.*') || request()->routeIs('profile.edit');
 
     // Links do menu: [texto, rota, padrão da rota para marcar como ativo]
-    if ($areaAdmin && $user?->isAdmin()) {
+    if ($areaAdmin && $user?->podeAcessarPainel()) {
         $links = [
             ['Início',   'admin.dashboard',      'admin.dashboard'],
             ['Pedidos',  'admin.pedidos.index',  'admin.pedidos.*'],
             ['Produtos', 'admin.produtos.index', 'admin.produtos.*'],
-            ['Clientes', 'admin.clientes.index', 'admin.clientes.*'],
         ];
+
+        if ($user->isAdmin()) {
+            $links[] = ['Clientes', 'admin.clientes.index', 'admin.clientes.*'];
+        }
     } else {
         $links = [['Início', 'home', 'home'], ['Bebidas', 'ecommerce', 'ecommerce'], ['FAQ', 'faq', 'faq']];
 
@@ -20,8 +23,8 @@
         }
     }
 
-    // Carrinho: aparece para visitante (leva ao login) e cliente; admin não compra no painel
-    $mostrarCarrinho = ! ($areaAdmin && $user?->isAdmin());
+    // Carrinho: aparece para visitante (leva ao login) e para quem compra fora do painel
+    $mostrarCarrinho = ! ($areaAdmin && $user?->podeAcessarPainel());
     $qtdCarrinho = ($user && $mostrarCarrinho) ? \App\Models\CarrinhoItem::where('user_id', $user->id)->sum('quantidade') : 0;
 
     // Telas só escuras (home, carrinho, bebidas) escondem o botão de tema
@@ -31,7 +34,7 @@
     $inativo = 'border-b-2 border-transparent hover:border-branco/50';
 @endphp
 
-@if ($areaAdmin && $user?->isAdmin())
+@if ($areaAdmin && $user?->podeAcessarPainel())
     @include('admin.header', ['fixa' => true])
 @else
 

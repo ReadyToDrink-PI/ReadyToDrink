@@ -14,6 +14,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProdutoDetalheController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\EnsureUserCanAccessPanel;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -26,7 +27,7 @@ Route::post('/contato', [ContatoController::class, 'enviar'])->middleware('throt
 
 // ---------- Depois do login: cada tipo vai para o seu lugar ----------
 Route::get('/dashboard', function () {
-    return redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'home');
+    return redirect()->route(auth()->user()->podeAcessarPainel() ? 'admin.dashboard' : 'home');
 })->middleware('auth')->name('dashboard');
 
 // ---------- LOGADO (cliente ou admin) ----------
@@ -59,19 +60,29 @@ Route::middleware('auth')->group(function () {
     Route::delete('/carrinho/{item}', [CarrinhoController::class, 'remove'])->name('cart.remove');
 });
 
-// ---------- ADMIN ----------
-Route::middleware(['auth', EnsureUserIsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
+// ---------- PAINEL: distribuidora, vendedor e ADM ----------
+Route::middleware(['auth', EnsureUserCanAccessPanel::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    Route::get('clientes', [ClienteController::class, 'index'])->name('clientes.index');
-
+    // Produtos: cada um gerencia os próprios; o ADM gerencia todos (ver ProdutoPolicy).
     Route::resource('produtos', ProdutoController::class)->except('show');
 
-    Route::resource('categorias', CategoriaController::class)->only(['index', 'store', 'destroy']);
-    Route::resource('tags', TagController::class)->only(['store', 'destroy']);
+    // Categorias e tags podem ser criadas no formulário de produto por quem tem painel.
+    Route::post('categorias', [CategoriaController::class, 'store'])->name('categorias.store');
+    Route::post('tags', [TagController::class, 'store'])->name('tags.store');
 
+    // Pedidos: a listagem é filtrada pelos produtos do usuário; só o ADM altera status.
     Route::get('pedidos', [AdminPedidoController::class, 'index'])->name('pedidos.index');
-    Route::patch('pedidos/{pedido}', [AdminPedidoController::class, 'update'])->name('pedidos.update');
+
+    Route::middleware(EnsureUserIsAdmin::class)->group(function () {
+        Route::get('clientes', [ClienteController::class, 'index'])->name('clientes.index');
+
+        Route::get('categorias', [CategoriaController::class, 'index'])->name('categorias.index');
+        Route::delete('categorias/{categoria}', [CategoriaController::class, 'destroy'])->name('categorias.destroy');
+        Route::delete('tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+
+        Route::patch('pedidos/{pedido}', [AdminPedidoController::class, 'update'])->name('pedidos.update');
+    });
 });
 
 // Rotas do Breeze: /register, /login, /forgot-password...

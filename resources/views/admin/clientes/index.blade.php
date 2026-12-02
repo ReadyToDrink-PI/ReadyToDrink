@@ -5,9 +5,9 @@
 
         {{-- CABEÇALHO DA PÁGINA --}}
         <div class="mx-auto mt-8 mb-6 w-full max-w-[1600px] shrink-0 text-left">
-            <h1 class="font-cinzel text-[34px] font-bold uppercase leading-none">Clientes</h1>
+            <h1 class="font-cinzel text-[34px] font-bold uppercase leading-none">Usuários</h1>
             <p class="mt-2 font-cinzel text-[11px] uppercase tracking-wider text-[#8E8E8E]">
-                Consulte os clientes cadastrados.
+                Consulte todos os usuários cadastrados.
             </p>
             <div class="mt-2 inline-block min-w-[260px] border-b-[1.5px] border-[#A61C1C]"></div>
         </div>
@@ -15,7 +15,7 @@
         {{-- LISTA DE CLIENTES --}}
         <section class="mx-auto flex min-h-[260px] w-full max-w-[1600px] flex-1 flex-col overflow-hidden rounded-xl bg-black p-6">
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-4 pb-5">
-                <h2 class="font-cinzel text-lg font-bold uppercase">Todos os clientes</h2>
+                <h2 class="font-cinzel text-lg font-bold uppercase">Todos os usuários</h2>
 
                 <form method="GET" action="{{ route('admin.clientes.index') }}" class="flex flex-wrap items-center gap-2">
                     <div class="relative">
@@ -24,7 +24,7 @@
                             <circle cx="11" cy="11" r="7" />
                             <path stroke-linecap="round" d="m20 20-3.5-3.5" />
                         </svg>
-                        <input type="search" name="busca" value="{{ $busca }}" aria-label="Buscar clientes"
+                        <input type="search" name="busca" value="{{ $busca }}" aria-label="Buscar usuários"
                                placeholder="Nome ou e-mail"
                                class="w-64 appearance-none rounded-lg border border-[#666666] bg-black py-2 pl-9 pr-4 font-cinzel text-[11px] tracking-wider text-white placeholder:text-[#737373] transition hover:border-white/40 focus:border-[#A61C1C] focus:outline-none">
                     </div>
@@ -74,7 +74,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="px-7 py-10 text-center text-sm text-[#8E8E8E]">Nenhum cliente encontrado.</td>
+                                <td colspan="3" class="px-7 py-10 text-center text-sm text-[#8E8E8E]">Nenhum usuário encontrado.</td>
                             </tr>
                         @endforelse
                     </tbody>

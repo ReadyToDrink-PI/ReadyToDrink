@@ -50,12 +50,15 @@ test('profile photo can be uploaded and replaced', function () {
     $user = User::factory()->create(['foto' => 'perfis/antiga.png']);
     Storage::disk('public')->put('perfis/antiga.png', 'antiga');
 
+    // PNG 1x1 real: evita depender da extensão GD do PHP para montar o arquivo falso.
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
     $response = $this
         ->actingAs($user)
         ->patch('/profile', [
             'name' => $user->name,
             'email' => $user->email,
-            'foto' => UploadedFile::fake()->image('nova.png'),
+            'foto' => UploadedFile::fake()->createWithContent('nova.png', $png),
         ]);
 
     $response
@@ -104,6 +107,24 @@ test('email verification status is unchanged when the email address is unchanged
         ->assertRedirect('/profile');
 
     $this->assertNotNull($user->refresh()->email_verified_at);
+});
+
+test('user cannot change their own role to admin through the profile', function () {
+    $user = User::factory()->create(['tipo' => 'cliente']);
+
+    $response = $this
+        ->actingAs($user)
+        ->patch('/profile', [
+            'name' => 'Tentativa de Admin',
+            'email' => 'tentativa-admin@example.com',
+            'tipo' => 'admin',
+        ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect('/profile');
+
+    expect($user->fresh()->tipo)->toBe('cliente');
 });
 
 test('user can delete their account', function () {

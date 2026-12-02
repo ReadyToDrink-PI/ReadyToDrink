@@ -90,26 +90,30 @@
                                             {{ \App\Models\Pedido::STATUS[$p->status] ?? $p->status }}
                                         </span>
 
-                                        <button type="button" @click="editando = ! editando" aria-label="Atualizar status"
-                                                class="text-[#D4D4D4] transition hover:text-white">
-                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
-                                            </svg>
-                                        </button>
+                                        @if (auth()->user()->isAdmin())
+                                            <button type="button" @click="editando = ! editando" aria-label="Atualizar status"
+                                                    class="text-[#D4D4D4] transition hover:text-white">
+                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
+                                                </svg>
+                                            </button>
+                                        @endif
                                     </div>
 
-                                    <form x-show="editando" style="display:none" method="POST" action="{{ route('admin.pedidos.update', $p) }}"
-                                          class="mt-2 flex items-center gap-2">
-                                        @csrf
-                                        @method('PATCH')
-                                        <select name="status" class="campo w-40 py-1 text-xs" onchange="this.form.submit()">
-                                            @foreach (\App\Models\Pedido::STATUS as $chave => $nome)
-                                                <option value="{{ $chave }}" @selected($p->status === $chave)>{{ $nome }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit"
-                                                class="rounded border border-[#666666] px-2.5 py-1 font-cinzel text-[10px] uppercase text-white transition hover:bg-white/10">Atualizar</button>
-                                    </form>
+                                    @if (auth()->user()->isAdmin())
+                                        <form x-show="editando" style="display:none" method="POST" action="{{ route('admin.pedidos.update', $p) }}"
+                                              class="mt-2 flex items-center gap-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="status" class="campo w-40 py-1 text-xs" onchange="this.form.submit()">
+                                                @foreach (\App\Models\Pedido::STATUS as $chave => $nome)
+                                                    <option value="{{ $chave }}" @selected($p->status === $chave)>{{ $nome }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit"
+                                                    class="rounded border border-[#666666] px-2.5 py-1 font-cinzel text-[10px] uppercase text-white transition hover:bg-white/10">Atualizar</button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

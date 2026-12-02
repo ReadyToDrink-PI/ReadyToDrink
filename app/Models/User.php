@@ -31,21 +31,54 @@ class User extends Authenticatable
         ];
     }
 
-    /** Pode acessar o painel e cadastrar produtos? */
+    /** Administrador do sistema: acesso total. */
     public function isAdmin(): bool
+    {
+        return $this->tipo === 'admin';
+    }
+
+    public function isCliente(): bool
+    {
+        return $this->tipo === 'cliente';
+    }
+
+    public function isDistribuidora(): bool
+    {
+        return $this->tipo === 'distribuidora';
+    }
+
+    public function isVendedor(): bool
+    {
+        return $this->tipo === 'vendedor';
+    }
+
+    /** Pode acessar o painel administrativo/operacional. */
+    public function podeAcessarPainel(): bool
     {
         return in_array($this->tipo, ['admin', 'distribuidora', 'vendedor'], true);
     }
 
-    /** Pode comprar e avaliar? Quem gerencia a loja também compra; só o admin não. */
+    /** Pode criar e gerenciar produtos (próprios, exceto ADM que gerencia conforme regras do painel). */
+    public function podeGerenciarProdutos(): bool
+    {
+        return $this->podeAcessarPainel();
+    }
+
+    /** Pode comprar, adicionar ao carrinho e avaliar como cliente. */
     public function podeComprar(): bool
     {
-        return $this->tipo !== 'admin';
+        return in_array($this->tipo, ['cliente', 'vendedor', 'admin'], true);
     }
 
     public function pedidos(): HasMany
     {
         return $this->hasMany(Pedido::class);
+    }
+
+    /** Produtos cadastrados por este usuário. */
+    public function produtos(): HasMany
+    {
+        return $this->hasMany(Produto::class);
     }
 
     /** CPF com máscara: 12345678901 -> 123.456.789-01 */

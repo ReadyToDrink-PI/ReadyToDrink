@@ -19,6 +19,12 @@ class CarrinhoController extends Controller
 
     private const CUPONS = ['DRINKS10' => 10]; // código => % de desconto
 
+    /** Só cliente, vendedor e ADM compram; distribuidora gerencia produtos. */
+    private function garantirQuePodeComprar(Request $request): void
+    {
+        abort_if(! $request->user()->podeComprar(), 403);
+    }
+
     /** Itens do carrinho do usuário (só de produtos ainda publicados) */
     private function itens(Request $request)
     {
@@ -47,6 +53,8 @@ class CarrinhoController extends Controller
     /** Tela do carrinho */
     public function index(Request $request)
     {
+        $this->garantirQuePodeComprar($request);
+
         $itens = $this->itens($request);
         $cupom = session('cupom');
 
@@ -56,7 +64,7 @@ class CarrinhoController extends Controller
     /** Adicionar produto ("Comprar" do card e botões da página do produto) */
     public function add(Request $request)
     {
-        abort_if(! $request->user()->podeComprar(), 403); // só o admin não compra
+        $this->garantirQuePodeComprar($request);
 
         $dados = $request->validate([
             'produto_id' => ['required', 'exists:produtos,id'],
@@ -80,6 +88,7 @@ class CarrinhoController extends Controller
     /** Mudar a quantidade (botões + e -). Quantidade 0 remove o item. */
     public function update(Request $request, CarrinhoItem $item)
     {
+        $this->garantirQuePodeComprar($request);
         abort_if($item->user_id !== $request->user()->id, 403);
 
         $dados = $request->validate(['quantidade' => ['required', 'integer', 'between:0,20']]);
@@ -98,6 +107,7 @@ class CarrinhoController extends Controller
     /** Botão "Remover" */
     public function remove(Request $request, CarrinhoItem $item)
     {
+        $this->garantirQuePodeComprar($request);
         abort_if($item->user_id !== $request->user()->id, 403);
 
         $item->delete();
@@ -108,6 +118,8 @@ class CarrinhoController extends Controller
     /** Aplicar ou tirar cupom (campo vazio = tirar) */
     public function cupom(Request $request)
     {
+        $this->garantirQuePodeComprar($request);
+
         $codigo = strtoupper(trim((string) $request->cupom));
 
         if ($codigo === '') {
@@ -128,6 +140,8 @@ class CarrinhoController extends Controller
     /** Botão "Comprar" do carrinho: guarda o endereço e segue para a tela de pagamento */
     public function checkout(Request $request)
     {
+        $this->garantirQuePodeComprar($request);
+
         $request->validate([
             'endereco' => ['required', 'string', 'min:10', 'max:500'],
         ], [
@@ -147,6 +161,8 @@ class CarrinhoController extends Controller
     /** Tela de pagamento (GET /pagamento) */
     public function pagamento(Request $request)
     {
+        $this->garantirQuePodeComprar($request);
+
         $itens = $this->itens($request);
         $entrega = session('entrega');
 
@@ -176,6 +192,8 @@ class CarrinhoController extends Controller
     /** Botão "Confirmar pedido" da tela de pagamento: cria o pedido como PENDENTE para o admin analisar */
     public function confirmar(Request $request)
     {
+        $this->garantirQuePodeComprar($request);
+
         $dados = $request->validate([
             'metodo' => ['required', Rule::in(array_keys(Pedido::PAGAMENTOS))],
         ], [

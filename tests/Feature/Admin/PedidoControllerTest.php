@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Categoria;
 use App\Models\Pedido;
+use App\Models\Produto;
 use App\Models\User;
 
 test('admin sees orders with the customer and the status form', function () {
@@ -112,4 +114,60 @@ test('client cannot access the admin orders page', function () {
     $response = $this->actingAs($cliente)->get(route('admin.pedidos.index'));
 
     $response->assertForbidden();
+});
+
+test('distribuidora sees only orders with her own products and cannot update status', function () {
+    $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
+    $outra = User::factory()->create(['tipo' => 'distribuidora']);
+    $categoria = Categoria::create(['nome' => 'Bebidas']);
+
+    $meuProduto = Produto::create([
+        'user_id' => $distribuidora->id,
+        'nome' => 'Produto Meu',
+        'preco' => 10,
+        'categoria_id' => $categoria->id,
+        'ativo' => true,
+    ]);
+
+    $produtoAlheio = Produto::create([
+        'user_id' => $outra->id,
+        'nome' => 'Produto Alheio',
+        'preco' => 20,
+        'categoria_id' => $categoria->id,
+        'ativo' => true,
+    ]);
+
+    $cliente = User::factory()->create(['tipo' => 'cliente', 'name' => 'Cliente do Meu Pedido']);
+    $outroCliente = User::factory()->create(['tipo' => 'cliente', 'name' => 'Cliente do Pedido Alheio']);
+
+    $pedidoMeu = Pedido::create(['user_id' => $cliente->id, 'status' => 'recebido', 'total' => 10]);
+    $pedidoMeu->itens()->create([
+        'produto_id' => $meuProduto->id,
+        'nome' => $meuProduto->nome,
+        'quantidade' => 1,
+        'preco' => $meuProduto->preco,
+    ]);
+
+    $pedidoAlheio = Pedido::create(['user_id' => $outroCliente->id, 'status' => 'recebido', 'total' => 20]);
+    $pedidoAlheio->itens()->create([
+        'produto_id' => $produtoAlheio->id,
+        'nome' => $produtoAlheio->nome,
+        'quantidade' => 1,
+        'preco' => $produtoAlheio->preco,
+    ]);
+
+    $response = $this->actingAs($distribuidora)->get(route('admin.pedidos.index'));
+
+    $response->assertOk()
+        ->assertSee('Cliente do Meu Pedido')
+        ->assertSee('Produto Meu')
+        ->assertDontSee('Cliente do Pedido Alheio')
+        ->assertDontSee('Produto Alheio')
+        ->assertDontSee('aria-label="Atualizar status"', false);
+
+    $this->actingAs($distribuidora)
+        ->patch(route('admin.pedidos.update', $pedidoMeu), ['status' => 'preparando'])
+        ->assertForbidden();
+
+    expect($pedidoMeu->fresh()->status)->toBe('recebido');
 });

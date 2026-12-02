@@ -76,7 +76,7 @@ it('exige um endereço antes de seguir para o pagamento', function () {
         ->assertSessionHasErrors('endereco');
 });
 
-it('permite que cliente, vendedor e distribuidora adicionem ao carrinho', function (string $tipo) {
+it('permite que cliente e vendedor adicionem ao carrinho', function (string $tipo) {
     $usuario = User::factory()->create(['tipo' => $tipo]);
     $produto = prepararCarrinho($usuario);
 
@@ -85,13 +85,26 @@ it('permite que cliente, vendedor e distribuidora adicionem ao carrinho', functi
         ->assertRedirect();
 
     expect(CarrinhoItem::where('user_id', $usuario->id)->where('produto_id', $produto->id)->value('quantidade'))->toBe(3);
-})->with(['cliente', 'vendedor', 'distribuidora']);
+})->with(['cliente', 'vendedor']);
 
-it('bloqueia o admin ao adicionar produtos ao carrinho', function () {
+it('permite que o ADM compre como um vendedor', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
     $produto = prepararCarrinho($admin);
 
     $this->actingAs($admin)
         ->post(route('cart.add'), ['produto_id' => $produto->id])
+        ->assertRedirect();
+
+    expect(CarrinhoItem::where('user_id', $admin->id)->where('produto_id', $produto->id)->value('quantidade'))->toBe(3);
+});
+
+it('bloqueia a distribuidora ao adicionar produtos ao carrinho', function () {
+    $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
+    $produto = prepararCarrinho($distribuidora);
+
+    $this->actingAs($distribuidora)
+        ->post(route('cart.add'), ['produto_id' => $produto->id, 'quantidade' => 1])
         ->assertForbidden();
+
+    expect(CarrinhoItem::where('user_id', $distribuidora->id)->where('produto_id', $produto->id)->value('quantidade'))->toBe(2);
 });

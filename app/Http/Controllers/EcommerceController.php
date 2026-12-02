@@ -108,8 +108,12 @@ class EcommerceController extends Controller
     /** Página de um produto (GET /bebidas/{produto}): detalhes, ingredientes e produtos parecidos */
     public function show(Produto $produto)
     {
-        // Produto despublicado só o admin enxerga
-        abort_if(! $produto->ativo && ! auth()->user()?->isAdmin(), 404);
+        // Produto despublicado só o ADM ou o dono enxerga.
+        $podeVerNaoPublicado = $produto->ativo
+            || auth()->user()?->isAdmin()
+            || (auth()->check() && $produto->user_id === auth()->id());
+
+        abort_unless($podeVerNaoPublicado, 404);
 
         $produto->load(['categoria', 'tags']);
 

@@ -105,9 +105,9 @@
                 {{-- Quantidade + compra --}}
                 <div class="mt-auto pt-5">
                     @auth
-                        @if (auth()->user()->isAdmin())
+                        @can('update', $produto)
                             <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-contorno mb-3 block text-center">Editar produto</a>
-                        @endif
+                        @endcan
 
                         @if ($produto->ativo && auth()->user()->podeComprar())
                             <form method="POST" action="{{ route('cart.add') }}" x-data="{ qtd: 1 }">
@@ -282,7 +282,7 @@
                     <div class="border-t border-branco/20 p-4">
                         @auth
                             @if (! auth()->user()->podeComprar())
-                                <p class="text-center text-xs text-branco/60">Quem gerencia a loja não avalia produtos.</p>
+                                <p class="text-center text-xs text-branco/60">Sua conta não tem permissão para comprar ou avaliar produtos.</p>
                             @else
                                 <form method="POST" action="{{ route('produto.avaliar', $produto) }}" class="space-y-3"
                                       x-data="{ nota: {{ (int) old('nota', $minha->nota ?? 0) }}, sobre: 0 }">

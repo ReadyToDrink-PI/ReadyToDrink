@@ -2,28 +2,28 @@
 
 use App\Models\User;
 
-test('admin sees clients in the dark table layout', function () {
+test('admin sees all registered users in the dark table layout', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
     $cliente = User::factory()->create([
         'tipo' => 'cliente',
         'name' => 'Bruno Martins',
         'email' => 'bruno@example.com',
     ]);
-    User::factory()->create(['tipo' => 'admin', 'name' => 'Admin Oculto']);
+    User::factory()->create(['tipo' => 'vendedor', 'name' => 'Admin Oculto']);
 
     $response = $this->actingAs($admin)->get(route('admin.clientes.index'));
 
     $response->assertOk()
-        ->assertSee('Todos os clientes')
+        ->assertSee('Todos os usuários')
         ->assertSee('Bruno Martins')
         ->assertSee('bruno@example.com')
         ->assertSee($cliente->created_at->format('d/m/Y'))
         ->assertSee('rounded-full bg-[#A61C1C] font-cinzel text-xs font-bold', false)
-        ->assertSee('aria-label="Buscar clientes"', false)
-        ->assertDontSee('Admin Oculto');
+        ->assertSee('aria-label="Buscar usuários"', false)
+        ->assertSee('Admin Oculto');
 });
 
-test('admin search filters clients by name', function () {
+test('admin search filters users by name', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
     User::factory()->create(['tipo' => 'cliente', 'name' => 'Ana Silva', 'email' => 'ana.silva@example.com']);
     User::factory()->create(['tipo' => 'cliente', 'name' => 'Bruno Martins', 'email' => 'bruno.martins@example.com']);

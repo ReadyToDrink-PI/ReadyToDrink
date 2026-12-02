@@ -10,8 +10,12 @@ class ProdutoDetalheController extends Controller
     /** Página do produto (GET /produto/{produto}?nota=4): detalhes, avaliações e bebidas semelhantes */
     public function __invoke(Request $request, Produto $produto)
     {
-        // Produto não publicado só aparece para o admin (para conferir antes de publicar)
-        abort_unless($produto->ativo || auth()->user()?->isAdmin(), 404);
+        // Produto não publicado só aparece para o ADM ou para quem o cadastrou.
+        $podeVerNaoPublicado = $produto->ativo
+            || auth()->user()?->isAdmin()
+            || (auth()->check() && $produto->user_id === auth()->id());
+
+        abort_unless($podeVerNaoPublicado, 404);
 
         $produto->load(['categoria', 'tags']);
 

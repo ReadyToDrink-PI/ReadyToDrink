@@ -91,6 +91,8 @@ test('registration saves the selected public role', function (string $tipo) {
 })->with(['cliente', 'distribuidora', 'vendedor']);
 
 test('registration rejects the admin role', function () {
+    // O ADM só pode ser criado por seeder/administração, nunca pelo cadastro público.
+
     $this->post('/register', [
         'name' => 'Admin Falso',
         'cpf' => '529.982.247-25',

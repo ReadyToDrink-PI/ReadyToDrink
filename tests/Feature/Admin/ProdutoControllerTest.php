@@ -25,7 +25,71 @@ test('admin creates a product without an image', function () {
         ->and($produto->imagem)->toBeNull()
         ->and((float) $produto->preco)->toBe(149.90)
         ->and($produto->quantidade)->toBe(5)
-        ->and($produto->valor_total)->toBe(749.50);
+        ->and($produto->valor_total)->toBe(749.50)
+        ->and($produto->user_id)->toBe($admin->id)
+        ->and($produto->oficial)->toBeTrue()
+        ->and(collect($produto->selos)->pluck('titulo'))->toContain('Bebida Oficial');
+});
+
+test('distribuidora can edit her own product', function () {
+    $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
+    $categoria = Categoria::create(['nome' => 'Cervejas']);
+
+    $produto = Produto::create([
+        'user_id' => $distribuidora->id,
+        'nome' => 'Cerveja da Casa',
+        'preco' => 10,
+        'quantidade' => 3,
+        'categoria_id' => $categoria->id,
+        'ativo' => true,
+    ]);
+
+    $this->actingAs($distribuidora)
+        ->get(route('admin.produtos.edit', $produto))
+        ->assertOk();
+
+    $this->actingAs($distribuidora)
+        ->patch(route('admin.produtos.update', $produto), [
+            'nome' => 'Cerveja Atualizada',
+            'preco' => '12,50',
+            'quantidade' => '4',
+            'categoria_id' => $categoria->id,
+            'ativo' => '1',
+        ])
+        ->assertRedirect(route('admin.produtos.index'));
+
+    expect($produto->fresh()->nome)->toBe('Cerveja Atualizada');
+});
+
+test('distribuidora cannot edit a product from another seller', function () {
+    $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
+    $outra = User::factory()->create(['tipo' => 'distribuidora']);
+    $categoria = Categoria::create(['nome' => 'Destilados']);
+
+    $produto = Produto::create([
+        'user_id' => $outra->id,
+        'nome' => 'Produto de Outra Pessoa',
+        'preco' => 20,
+        'quantidade' => 1,
+        'categoria_id' => $categoria->id,
+        'ativo' => true,
+    ]);
+
+    $this->actingAs($distribuidora)
+        ->get(route('admin.produtos.edit', $produto))
+        ->assertForbidden();
+
+    $this->actingAs($distribuidora)
+        ->patch(route('admin.produtos.update', $produto), [
+            'nome' => 'Tentativa de Alteração',
+            'preco' => '99,90',
+            'quantidade' => '1',
+            'categoria_id' => $categoria->id,
+            'ativo' => '1',
+        ])
+        ->assertForbidden();
+
+    expect($produto->fresh()->nome)->toBe('Produto de Outra Pessoa');
 });
 
 test('stock page shows each product value and its total in stock', function () {

@@ -9,6 +9,7 @@ use App\Models\Produto;
 use App\Models\Tag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -17,10 +18,13 @@ class ProdutoController extends Controller
     /** LISTAR: catálogo com busca (nome ou tag), filtro de categoria e paginação */
     public function index(Request $request): View
     {
+        Gate::authorize('viewAny', Produto::class);
+
         $busca = trim((string) $request->query('busca'));
         $categoria = $request->query('categoria');
 
         $produtos = Produto::with(['categoria', 'tags'])
+            ->when(! $request->user()->isAdmin(), fn ($query) => $query->where('user_id', $request->user()->id))
             ->when($busca !== '', function ($query) use ($busca) {
                 $query->where(function ($q) use ($busca) {
                     $q->where('nome', 'like', "%{$busca}%")
@@ -43,6 +47,8 @@ class ProdutoController extends Controller
     /** CRIAR (formulário) */
     public function create(): View
     {
+        Gate::authorize('create', Produto::class);
+
         return view('admin.produtos.create', [
             'produto' => new Produto(['ativo' => true]),
             'categorias' => Categoria::orderBy('nome')->get(),
@@ -53,7 +59,13 @@ class ProdutoController extends Controller
     /** CRIAR (salvar) */
     public function store(ProdutoRequest $request): RedirectResponse
     {
-        $produto = Produto::create($this->dadosDoFormulario($request));
+        Gate::authorize('create', Produto::class);
+
+        $dados = $this->dadosDoFormulario($request);
+        $dados['user_id'] = $request->user()->id;
+        $dados['oficial'] = $request->user()->isAdmin();
+
+        $produto = Produto::create($dados);
 
         $produto->tags()->sync($request->input('tags', [])); // grava na tabela pivot produto_tag
 
@@ -63,6 +75,8 @@ class ProdutoController extends Controller
     /** EDITAR (formulário) */
     public function edit(Produto $produto): View
     {
+        Gate::authorize('update', $produto);
+
         return view('admin.produtos.edit', [
             'produto' => $produto->load('tags'),
             'categorias' => Categoria::orderBy('nome')->get(),
@@ -73,6 +87,8 @@ class ProdutoController extends Controller
     /** EDITAR (salvar) */
     public function update(ProdutoRequest $request, Produto $produto): RedirectResponse
     {
+        Gate::authorize('update', $produto);
+
         $produto->update($this->dadosDoFormulario($request, $produto));
 
         $produto->tags()->sync($request->input('tags', [])); // grava na tabela pivot produto_tag
@@ -83,6 +99,8 @@ class ProdutoController extends Controller
     /** EXCLUIR: apaga o produto e a imagem dele */
     public function destroy(Produto $produto): RedirectResponse
     {
+        Gate::authorize('delete', $produto);
+
         if ($produto->imagem) {
             Storage::disk('public')->delete($produto->imagem);
         }
