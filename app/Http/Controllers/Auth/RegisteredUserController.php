@@ -25,7 +25,10 @@ class RegisteredUserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->merge(['cpf' => preg_replace('/\D/', '', (string) $request->cpf)]);
+        $request->merge([
+            'cpf' => preg_replace('/\D/', '', (string) $request->cpf),
+            'email' => strtolower(trim((string) $request->email)),
+        ]);
 
         $dados = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -43,7 +46,7 @@ class RegisteredUserController extends Controller
             'cpf.unique' => 'Este CPF já está cadastrado.',
             'dia.required' => 'Selecione o dia.',
             'mes.required' => 'Selecione o mês.',
-            'ano.required' => 'Selecione o ano.',
+            'ano.required' => 'Informe o ano de nascimento.',
             'tipo.required' => 'Escolha o tipo de cadastro.',
             'tipo.in' => 'Tipo de cadastro inválido.',
             'email.required' => 'Informe seu e-mail.',

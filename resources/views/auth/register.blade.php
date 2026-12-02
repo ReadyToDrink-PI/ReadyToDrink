@@ -1,10 +1,11 @@
 <x-guest-layout imagem="whisky.png">
-    <x-abas-perfil ativa="cliente" />
-
     <h1 class="titulo-pagina">Cadastro</h1>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
+
+        {{-- Tipo de cadastro: os radios precisam estar DENTRO do form para serem enviados. --}}
+        <x-abas-perfil ativa="cliente" />
 
         {{-- Nome + CPF --}}
         <div class="flex gap-3">
@@ -45,13 +46,9 @@
                     @endforeach
                 </select>
 
-                <select name="ano" class="campo" required>
-                    <option value="">Ano</option>
-                    {{-- Só aparecem anos de quem já tem 18 anos --}}
-                    @for ($a = now()->year - 18; $a >= now()->year - 100; $a--)
-                        <option value="{{ $a }}" @selected(old('ano') == $a)>{{ $a }}</option>
-                    @endfor
-                </select>
+                <input type="number" name="ano" value="{{ old('ano') }}" placeholder="Ano"
+                       class="campo" required inputmode="numeric" min="{{ now()->year - 100 }}"
+                       max="{{ now()->year - 18 }}" maxlength="4" step="1" autocomplete="bday-year">
             </div>
 
             @error('dia') <p class="erro">{{ $message }}</p> @enderror

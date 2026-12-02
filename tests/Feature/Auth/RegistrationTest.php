@@ -14,6 +14,19 @@ test('registration screen offers cliente, distribuidora and vendedor', function 
         ->assertSee('Vendedor');
 });
 
+test('the selected role is sent with the registration form', function () {
+    $this->get('/register')
+        ->assertOk()
+        ->assertSeeInOrder(['<form method="POST"', 'name="tipo"', '</form>'], false);
+});
+
+test('the birth year can be typed instead of only selected', function () {
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee('type="number" name="ano"', false)
+        ->assertDontSee('<select name="ano"', false);
+});
+
 test('new users can register', function () {
     $response = $this->post('/register', [
         'name' => 'Test User',
@@ -35,6 +48,25 @@ test('new users can register', function () {
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'tipo' => 'cliente',
+    ]);
+});
+
+test('registration normalizes an email typed with uppercase letters', function () {
+    $this->post('/register', [
+        'name' => 'Test User',
+        'cpf' => '529.982.247-25',
+        'dia' => 1,
+        'mes' => 1,
+        'ano' => 1990,
+        'tipo' => 'cliente',
+        'email' => 'Teste.Maiusculo@Example.COM',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'termos' => '1',
+    ])->assertRedirect(route('login'));
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'teste.maiusculo@example.com',
     ]);
 });
 
