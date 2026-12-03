@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
 
-    <body class="bg-preto font-sans text-branco antialiased">
+    <body class="bg-preto font-sans text-branco antialiased overflow-x-hidden">
         @include('partials.transicao-pagina')
 
         @php
@@ -29,7 +29,7 @@
                 <img src="{{ asset('img/logo.png') }}" alt="Ready To Drink"
                      class="logo-tema mb-6 mt-8 w-auto object-contain {{ $logoClasse }}">
 
-                <div class="w-full max-w-md">
+                <div class="auth-enter w-full max-w-md">
                     {{ $slot }}
                 </div>
             </main>

@@ -330,3 +330,111 @@ html.transicao-pendente .transicao-liquido {
         transform: translateY(0);
     }
 }
+
+
+/* Animações nas telas */
+/* Transição nativa entre páginas (Chrome/Edge/Safari modernos) */
+@view-transition {
+    navigation: auto;
+}
+
+/* Mantém a barra superior fixa durante a troca de página */
+::view-transition-old(auth-topbar),
+::view-transition-new(auth-topbar) {
+    animation: none;
+}
+
+/* Cross-fade suave na imagem lateral quando ela muda (ex.: whisky.png -> drink-quebrado.png) */
+::view-transition-old(auth-image),
+::view-transition-new(auth-image) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Deslize horizontal do formulário ao navegar entre Login <-> Cadastro <-> Recuperar */
+::view-transition-old(auth-card) {
+    animation: authCardOut 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(auth-card) {
+    animation: authCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+/* Keyframes de entrada (funcionam em todos os navegadores, mesmo sem View Transitions) */
+@keyframes authImgReveal {
+    from {
+        opacity: 0.35;
+        transform: scale(1.07);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes authLogoIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes authCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes authCardOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+.auth-img-enter {
+    animation: authImgReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-logo-enter {
+    animation: authLogoIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-form-enter {
+    animation: authCardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+/* Efeito cascata automático nos filhos diretos do <form> dentro do $slot */
+.auth-form-enter form > * {
+    animation: authCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.auth-form-enter form > *:nth-child(1) { animation-delay: 0.06s; }
+.auth-form-enter form > *:nth-child(2) { animation-delay: 0.11s; }
+.auth-form-enter form > *:nth-child(3) { animation-delay: 0.16s; }
+.auth-form-enter form > *:nth-child(4) { animation-delay: 0.21s; }
+.auth-form-enter form > *:nth-child(5) { animation-delay: 0.26s; }
+.auth-form-enter form > *:nth-child(6) { animation-delay: 0.31s; }
+.auth-form-enter form > *:nth-child(7) { animation-delay: 0.36s; }
+
+/* Acessibilidade: respeita quem desativa animações no sistema */
+@media (prefers-reduced-motion: reduce) {
+    .auth-img-enter,
+    .auth-logo-enter,
+    .auth-form-enter,
+    .auth-form-enter form > * {
+        animation: none !important;
+    }
+}
