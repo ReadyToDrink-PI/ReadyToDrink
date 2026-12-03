@@ -124,7 +124,7 @@
                         class="min-h-14 w-full border border-branco/30 bg-neutral-300 text-xl font-bold text-black transition hover:bg-white">Comprar</button>
 
                 <a href="{{ route('ecommerce') }}"
-                   class="flex min-h-9 items-center justify-center border border-branco/40 text-[11px] transition hover:bg-branco/10">Continuar comprando</a>
+                   class="flex min-h-9 items-center justify-center border border-branco/40 text-[15px] transition hover:bg-branco/10">Continuar comprando</a>
             </div>
 
         @endif

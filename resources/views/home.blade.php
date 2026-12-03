@@ -221,26 +221,60 @@
     </div>
 
 
-    {{-- ================= SOBRE (configurações em resources/css/home.css) ================= --}}
-    <section id="sobre">
-        <h2>Sobre</h2>
-        <h3>Quem nós Somos?</h3>
+   {{-- ================= SOBRE ================= --}}
+<section
+    id="sobre"
+    class="relative isolate mx-auto my-8 w-[94%] max-w-[1300px] overflow-hidden scroll-mt-20 bg-[var(--cor-fundo,#000)] px-6 py-16 text-[var(--cor-texto,#fff)] font-cinzel md:px-12"
+>
+    <div class="mx-auto max-w-[960px]">
 
-        <p>Somos uma plataforma criada para modernizar a forma como bebidas são encontradas.</p>
+        <h2 class="text-center text-[clamp(44px,6vw,72px)] font-bold uppercase leading-none tracking-wide">
+            Sobre
+        </h2>
 
-        <div class="objetivo">
-            <p>Nosso objetivo é aproximar consumidores, bares, vendedores e distribuidores por meio de uma experiência simples, digital e integrada.</p>
-            <img src="{{ asset('img/sobre.svg') }}" alt="Imagem sobre a Ready to Drink">
+        <p class="mt-1 mb-14 text-center text-[15px] uppercase tracking-widest opacity-90 md:text-lg">
+            Quem nós Somos?
+        </p>
+
+        <p class="mb-12 max-w-[780px] text-left text-lg font-bold uppercase leading-[1.6] md:text-[22px]">
+            Somos uma plataforma criada para modernizar a forma como bebidas são encontradas.
+        </p>
+
+        <div class="objetivo mb-16 flex flex-col items-center justify-between gap-10 md:flex-row">
+            <p class="max-w-[460px] text-base text-base font-normal uppercase leading-[1.7] tracking-wide md:text-[19px]">
+                Nosso objetivo é aproximar consumidores, bares, vendedores e distribuidores por meio de uma experiência simples, digital e integrada.
+            </p>
+
+            <img
+                src="{{ asset('img/sobre.svg') }}"
+                alt="Imagem sobre a Ready to Drink"
+                class="h-auto w-full max-w-[380px] shrink-0"
+            >
         </div>
 
-        <h3>Mais praticidade para quem compra.</h3>
-        <h3>Mais controle para quem vende.</h3>
+        <p class="mb-8 max-w-[700px] text-left text-2xl font-bold uppercase leading-[1.3] md:text-[34px]">
+            Mais praticidade para quem compra.
+        </p>
 
-        <div class="faq">
-            <a href="{{ route('faq') }}" class="faq-button">FAQ</a>
-            <p>Ficou com alguma dúvida? Confira nossa página de FAQ e veja as perguntas mais frequentes.</p>
+        <p class="mb-16 ml-auto max-w-[650px] text-right text-2xl font-bold uppercase leading-[1.3] md:text-[34px]">
+            Mais controle para quem vende.
+        </p>
+
+        <div class="faq flex flex-col items-start justify-between gap-6 pt-4 md:flex-row md:items-center">
+            <a
+                href="{{ route('faq') }}"
+                class="faq-button inline-flex min-w-[240px] items-center justify-center border border-white/60 bg-white/25 px-10 py-3.5 text-xl font-bold uppercase tracking-wider text-white transition hover:bg-white/35 md:min-w-[270px] md:text-2xl"
+            >
+                FAQ
+            </a>
+
+            <p class="max-w-[460px] text-left text-xs uppercase leading-[1.6] tracking-wider opacity-90 md:text-[13px]">
+                Ficou com alguma dúvida? Confira nossa página de FAQ e veja as perguntas mais frequentes.
+            </p>
         </div>
-    </section>
+
+    </div>
+</section>
 
 
    {{-- ================= CONTATOS ================= --}}
