@@ -6,21 +6,16 @@ use App\Models\Categoria;
 use App\Models\Produto;
 use App\Models\Tag;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ProdutoSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. 10 categorias independentes
+        // 1. 4 categorias
         $nomesCategorias = [
-            'Vinhos Tintos',
-            'Vinhos Brancos',
-            'Espumantes',
-            'Gins',
-            'Whiskies',
-            'Vodkas',
+            'Vinhos',
             'Cervejas',
-            'Energéticos',
             'Drinks Prontos',
             'Sem Álcool',
         ];
@@ -30,7 +25,7 @@ class ProdutoSeeder extends Seeder
             $categorias[$nomeCategoria] = Categoria::firstOrCreate(['nome' => $nomeCategoria]);
         }
 
-        // 2. 10 tags independentes
+        // 2. 9 tags (só as que os produtos usam)
         $nomesTags = [
             'Reserva',
             'Refrescante',
@@ -39,7 +34,6 @@ class ProdutoSeeder extends Seeder
             'Artesanal',
             'Importado',
             'Nacional',
-            'Brinde',
             'Leve',
             'Destaque',
         ];
@@ -49,13 +43,13 @@ class ProdutoSeeder extends Seeder
             $tags[$nomeTag] = Tag::firstOrCreate(['nome' => $nomeTag]);
         }
 
-        // 3. 10 produtos (associados livremente às categorias e tags)
+        // 3. 8 produtos (2 por categoria)
         $produtos = [
             [
                 'nome' => 'Cabernet Sauvignon Reserva',
                 'descricao' => 'Vinho tinto seco com notas de frutas negras, especiarias e toque sutil de carvalho.',
                 'preco' => 89.90,
-                'categoria' => 'Vinhos Tintos',
+                'categoria' => 'Vinhos',
                 'estabelecimento' => 'Loja Imperial',
                 'origem' => 'internacional',
                 'ingredientes' => ['uva cabernet sauvignon', 'sulfitos'],
@@ -69,7 +63,7 @@ class ProdutoSeeder extends Seeder
                 'nome' => 'Sauvignon Blanc Serra Gaúcha',
                 'descricao' => 'Vinho branco leve e aromático, com acidez refrescante e notas cítricas.',
                 'preco' => 62.00,
-                'categoria' => 'Vinhos Brancos',
+                'categoria' => 'Vinhos',
                 'estabelecimento' => 'Vinícola Vale Verde',
                 'origem' => 'nacional',
                 'ingredientes' => ['uva sauvignon blanc', 'sulfitos'],
@@ -78,34 +72,6 @@ class ProdutoSeeder extends Seeder
                 'destaque' => false,
                 'ativo' => true,
                 'tags' => ['Refrescante', 'Nacional', 'Leve'],
-            ],
-            [
-                'nome' => 'Gin London Dry Botânico',
-                'descricao' => 'Destilado cristalino com zimbro marcante e notas botânicas para Gin Tônica e drinks.',
-                'preco' => 98.00,
-                'categoria' => 'Gins',
-                'estabelecimento' => 'Destilaria Paulista',
-                'origem' => 'nacional',
-                'ingredientes' => ['álcool neutro', 'zimbro', 'coentro', 'limão'],
-                'restricoes' => ['sem glúten', 'sem lactose', 'zero açúcar'],
-                'imagem' => null,
-                'destaque' => true,
-                'ativo' => true,
-                'tags' => ['Drinks', 'Zero Açúcar', 'Nacional'],
-            ],
-            [
-                'nome' => 'Whisky Blended 8 Anos',
-                'descricao' => 'Whisky encorpado com nuances de baunilha, mel e madeira envelhecida.',
-                'preco' => 119.90,
-                'categoria' => 'Whiskies',
-                'estabelecimento' => 'Highland House',
-                'origem' => 'internacional',
-                'ingredientes' => ['malte envelhecido', 'grãos destilados', 'água'],
-                'restricoes' => ['sem lactose'],
-                'imagem' => null,
-                'destaque' => false,
-                'ativo' => true,
-                'tags' => ['Reserva', 'Importado'],
             ],
             [
                 'nome' => 'IPA Cítrica Artesanal',
@@ -134,20 +100,6 @@ class ProdutoSeeder extends Seeder
                 'destaque' => false,
                 'ativo' => true,
                 'tags' => ['Refrescante', 'Nacional', 'Leve'],
-            ],
-            [
-                'nome' => 'Energy Tropical Sem Açúcar',
-                'descricao' => 'Energético zero açúcar com sabor tropical leve e refrescante.',
-                'preco' => 10.90,
-                'categoria' => 'Energéticos',
-                'estabelecimento' => 'Pulse Drinks',
-                'origem' => 'nacional',
-                'ingredientes' => ['água gaseificada', 'taurina', 'cafeína', 'aroma tropical'],
-                'restricoes' => ['sem glúten', 'sem lactose', 'zero açúcar', 'light'],
-                'imagem' => null,
-                'destaque' => true,
-                'ativo' => true,
-                'tags' => ['Zero Açúcar', 'Refrescante', 'Leve'],
             ],
             [
                 'nome' => 'Gin Tônica Pronto 269ml',
@@ -191,6 +143,20 @@ class ProdutoSeeder extends Seeder
                 'ativo' => true,
                 'tags' => ['Refrescante', 'Leve', 'Nacional'],
             ],
+            [
+                'nome' => 'Energy Tropical Sem Açúcar',
+                'descricao' => 'Energético zero açúcar com sabor tropical leve e refrescante.',
+                'preco' => 10.90,
+                'categoria' => 'Sem Álcool',
+                'estabelecimento' => 'Pulse Drinks',
+                'origem' => 'nacional',
+                'ingredientes' => ['água gaseificada', 'taurina', 'cafeína', 'aroma tropical'],
+                'restricoes' => ['sem glúten', 'sem lactose', 'zero açúcar', 'light'],
+                'imagem' => null,
+                'destaque' => true,
+                'ativo' => true,
+                'tags' => ['Zero Açúcar', 'Refrescante', 'Leve'],
+            ],
         ];
 
         foreach ($produtos as $item) {
@@ -221,5 +187,24 @@ class ProdutoSeeder extends Seeder
 
             $produto->tags()->sync($tagIds);
         }
+
+        // 4. Limpeza: se você já rodou a versão antiga (10 produtos), remove só o que sobrou dela.
+        //    Só mexe nos nomes abaixo; o que você criou no admin não é tocado.
+        Produto::whereIn('nome', [
+            'Gin London Dry Botânico',
+            'Whisky Blended 8 Anos',
+        ])->delete();
+
+        // Categorias antigas que ficaram sem nenhum produto
+        $categoriasEmUso = Produto::whereNotNull('categoria_id')->pluck('categoria_id');
+
+        Categoria::whereIn('nome', [
+            'Vinhos Tintos', 'Vinhos Brancos', 'Espumantes', 'Gins', 'Whiskies', 'Vodkas', 'Energéticos',
+        ])->whereNotIn('id', $categoriasEmUso)->delete();
+
+        // Tags antigas que ficaram sem nenhum produto
+        $tagsEmUso = DB::table('produto_tag')->pluck('tag_id');
+
+        Tag::whereIn('nome', ['Brinde'])->whereNotIn('id', $tagsEmUso)->delete();
     }
 }

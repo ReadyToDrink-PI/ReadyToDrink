@@ -97,22 +97,6 @@
    SOBRE
 ========================================== */
 
-#sobre {
-    position: relative;
-    isolation: isolate;
-
-    width: 94%;
-    max-width: 1300px;
-    margin: 30px auto;
-
-    padding: 60px 35px;
-
-    overflow: hidden;
-    scroll-margin-top: 5rem;
-
-    background-color: var(--cor-fundo, #000);
-    color: var(--cor-texto, #fff);
-}
 
 /* Faixa vermelha decorativa */
 #sobre::before {
@@ -133,57 +117,7 @@
     z-index: -1;
 }
 
-/* Título principal */
-#sobre h2 {
-    text-align: center;
 
-    font-size: clamp(40px, 5vw, 65px);
-    text-transform: uppercase;
-    line-height: 1.1;
-
-    margin-bottom: 5px;
-}
-
-/* Subtítulo */
-#sobre > h3:first-of-type {
-    text-align: center;
-
-    font-size: 16px;
-    font-weight: 400;
-
-    margin-bottom: 35px;
-}
-
-/* Apresentação */
-#sobre > p {
-    max-width: 900px;
-    margin: 0 auto 35px;
-
-    font-family: 'Cinzel', serif;
-    font-size: clamp(14px, 1.2vw, 17px);
-    line-height: 1.8;
-
-    text-transform: uppercase;
-}
-
-/* Objetivo */
-.objetivo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 50px;
-
-    margin: 40px 0 55px;
-}
-
-.objetivo p {
-    flex: 1;
-
-    font-family: 'Cinzel', serif;
-    font-size: clamp(15px, 1.5vw, 20px);
-    line-height: 1.8;
-}
 
 .objetivo img {
     width: 40%;
@@ -223,6 +157,7 @@
     margin-left: auto;
     text-align: right;
 }
+
 
 /* FAQ */
 .faq {

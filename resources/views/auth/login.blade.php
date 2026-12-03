@@ -21,9 +21,9 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <label class="flex items-center gap-2 text-[11px] font-semibold">
+            <label class="flex items-center gap-2 text-[15px] font-semibold">
                 <input type="checkbox" name="remember"
-                       class="h-4 w-4 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+                       class="h-4 w-4 rounded border-branco bg-pret text-vermelho focus:ring-vermelho">
                 Lembrar de mim
             </label>
 
@@ -33,13 +33,13 @@
         <div class="space-y-1.5 pt-3 text-center text-[11px] sm:text-xs">
             @if (Route::has('password.request'))
                 <p>
-                    <span class="font-semibold">Esqueceu a senha?</span>
-                    <a href="{{ route('password.request') }}" class="link-claro">Recuperar</a>
+                    <span class="font-semibold text-base">Esqueceu a senha?</span>
+                    <a href="{{ route('password.request') }}" class="link-claro text-base">Recuperar</a>
                 </p>
             @endif
             <p>
-                <span class="font-semibold">Não possui conta?</span>
-                <a href="{{ route('register') }}" class="link-claro">Cadastre-se</a>
+                <span class="font-semibold text-base">Não possui conta?</span>
+                <a href="{{ route('register') }}" class="link-claro text-base">Cadastre-se</a>
             </p>
         </div>
     </form>

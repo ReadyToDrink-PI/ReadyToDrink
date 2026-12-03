@@ -95,7 +95,7 @@
                     <span data-price-label="max">{{ $formatarPreco($precoMaxSelecionado) }}</span>
                 </div>
 
-                <div class="mt-0.5 flex justify-between font-cinzel text-[7px] text-[#ccc]">
+                <div class="mt-0.5 flex justify-between font-cinzel text-[11px] text-[#ccc]">
                     <span>MIN. VALOR</span>
                     <span>VALOR MAX.</span>
                 </div>
