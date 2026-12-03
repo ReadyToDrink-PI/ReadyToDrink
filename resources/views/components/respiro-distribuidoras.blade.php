@@ -6,12 +6,29 @@
 
 
 {{-- ================= DISTRIBUIDORAS ================= --}}
+@php
+    // Logos em public/img/home/Distribuidoras.
+    $distribuidoras = [
+        ['arquivo' => 'aurora 1.svg', 'nome' => 'Aurora'],
+        ['arquivo' => 'baden_baden 1.svg', 'nome' => 'Baden Baden'],
+        ['arquivo' => 'cantu 1.svg', 'nome' => 'Cantu'],
+        ['arquivo' => 'evino 1.svg', 'nome' => 'Evino'],
+        ['arquivo' => 'grand_cru 1.svg', 'nome' => 'Grand Cru'],
+        ['arquivo' => 'imigrantes 1.svg', 'nome' => 'Imigrantes'],
+        ['arquivo' => 'salton 1.svg', 'nome' => 'Salton'],
+        ['arquivo' => 'tenda 1.svg', 'nome' => 'Tenda'],
+        ['arquivo' => 'wals 1.svg', 'nome' => 'Wals'],
+        ['arquivo' => 'zahil 1.svg', 'nome' => 'Zahil'],
+    ];
+@endphp
+
 <section class="distribuidoras">
     <h2>Distribuidoras</h2>
 
     <div class="distrIcons">
-        @foreach (range(1, 10) as $numero)
-            <img src="{{ asset('img/placeholder.svg') }}" alt="Distribuidora {{ $numero }}">
+        @foreach ($distribuidoras as $distribuidora)
+            <img src="{{ asset('img/home/Distribuidoras/' . rawurlencode($distribuidora['arquivo'])) }}"
+                 alt="{{ $distribuidora['nome'] }}">
         @endforeach
     </div>
 </section>

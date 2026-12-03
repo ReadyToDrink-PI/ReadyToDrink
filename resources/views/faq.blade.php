@@ -190,8 +190,8 @@
                         <span>Termos de Uso</span>
                         <span class="text-xl font-bold transition group-open:rotate-45">-</span>
                     </summary>
-                    <div class="border-t border-branco/20 p-6 text-xs sm:text-sm text-branco/70 leading-relaxed bg-branco/5 min-h-[140px]">
-                        <p>Consulte os Termos de Uso da plataforma para conhecer as regras de utilização, as responsabilidades dos usuários e as condições dos serviços oferecidos.</p>
+                    <div class="border-t border-branco/20 bg-branco/5 p-6">
+                        <x-termos-de-uso />
                     </div>
                 </details>
             </div>

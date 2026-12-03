@@ -330,7 +330,9 @@
     display: flex;
     width: max-content;
 
-    animation: rtdMoverPatrocinadores 20s linear infinite;
+    /* Cada metade é bem mais larga que a tela; 35s mantém o movimento um pouco
+       mais rápido que antes e sem deixar espaço vazio antes do loop reiniciar. */
+    animation: rtdMoverPatrocinadores 35s linear infinite;
     will-change: transform;
 }
 

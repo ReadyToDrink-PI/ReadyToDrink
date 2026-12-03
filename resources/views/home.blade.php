@@ -345,17 +345,34 @@
     </section>
 
    {{-- ================= PATROCINADORES (letreiro infinito) ================= --}}
+@php
+    // Logos em public/img/home/Patrocinadores.
+    $patrocinadores = [
+        'parceiro 1 1.jpg',
+        'parceiro 2 1.jpg',
+        'parceiro 3 1.jpg',
+        'parceiro 4 1.jpg',
+        'parceiro 5 1.jpg',
+        'parceiro 6 1.jpg',
+        'parceiro 7 1.jpg',
+    ];
+@endphp
+
 <section id="patrocinadores"
          aria-label="Patrocinadores"
          class="group relative w-full overflow-hidden bg-neutral-300 py-5">
 
+    {{-- Duas metades idênticas e largas o bastante para cobrir a tela inteira:
+         assim não sobra espaço vazio antes de o letreiro reiniciar. --}}
     <div class="rtd-trilho">
         @foreach ([false, true] as $copia)
-            <div class="flex shrink-0 items-center gap-6 pr-6" @if ($copia) aria-hidden="true" @endif>
-                @foreach (range(1, 10) as $numero)
-                    <img src="{{ asset('img/placeholder.svg') }}"
-                         alt="{{ $copia ? '' : 'Patrocinador ' . $numero }}"
-                         class="h-20 w-20 shrink-0 rounded-full border border-neutral-500 bg-white object-contain p-1">
+            <div class="flex min-w-[100vw] shrink-0 items-center justify-around gap-8 pr-8" @if ($copia) aria-hidden="true" @endif>
+                @foreach (range(1, 4) as $repeticao)
+                    @foreach ($patrocinadores as $indice => $arquivo)
+                        <img src="{{ asset('img/home/Patrocinadores/' . rawurlencode($arquivo)) }}"
+                             alt="{{ $copia || $repeticao > 1 ? '' : 'Patrocinador ' . ($indice + 1) }}"
+                             class="h-20 w-20 shrink-0 rounded-full border border-neutral-500 bg-white object-contain p-1">
+                    @endforeach
                 @endforeach
             </div>
         @endforeach

@@ -76,15 +76,44 @@
                    class="campo normal-case" required autocomplete="new-password">
         </div>
 
-        {{-- Termos + botão --}}
-        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <label class="flex items-center gap-2 text-sm font-semibold">
-                <input type="checkbox" name="termos" value="1" @checked(old('termos'))
-                       class="h-5 w-5 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
-                Termos e Condições de Uso
-            </label>
+        {{-- Termos + botão: clicar no check abre o pop-up; o check só é marcado em "Li e aceito" --}}
+        <div x-data="{ aceito: @js((bool) old('termos')) }"
+             @aceitar-termos.window="aceito = true"
+             class="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div class="flex items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" name="termos" value="1" x-model="aceito"
+                       @click.prevent="$dispatch('open-modal', 'termos-de-uso')"
+                       aria-haspopup="dialog" title="Leia os termos para aceitar"
+                       class="h-5 w-5 cursor-pointer rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+
+                <button type="button" @click="$dispatch('open-modal', 'termos-de-uso')"
+                        class="text-left underline decoration-dotted underline-offset-4 transition hover:text-vermelho">
+                    Termos e Condições de Uso
+                </button>
+            </div>
 
             <button type="submit" class="btn-vermelho">Cadastrar</button>
+
+            <x-modal name="termos-de-uso" maxWidth="2xl" focusable>
+                <div class="flex max-h-[80vh] flex-col text-white">
+                    <div class="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
+                        <h2 class="font-cinzel text-lg font-bold uppercase tracking-wider">Termos de Uso</h2>
+                        <button type="button" @click="$dispatch('close-modal', 'termos-de-uso')"
+                                aria-label="Fechar termos de uso"
+                                class="text-2xl leading-none text-white/70 transition hover:text-white">&times;</button>
+                    </div>
+
+                    <div class="overflow-y-auto px-6 py-5">
+                        <x-termos-de-uso />
+                    </div>
+
+                    <div class="border-t border-white/10 px-6 py-4">
+                        <button type="button"
+                                @click="$dispatch('close-modal', 'termos-de-uso'); $dispatch('aceitar-termos')"
+                                class="btn-vermelho w-full">Li e aceito</button>
+                    </div>
+                </div>
+            </x-modal>
         </div>
         @error('termos') <p class="erro">{{ $message }}</p> @enderror
 
