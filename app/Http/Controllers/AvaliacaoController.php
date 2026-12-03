@@ -8,10 +8,10 @@ use Illuminate\Http\Request;
 
 class AvaliacaoController extends Controller
 {
-    /** Enviar (ou atualizar) a avaliação do usuário logado: nota de 1 a 5 e comentário opcional */
+    /** Publica um novo comentário/avaliação do usuário logado: nota de 1 a 5 e comentário opcional */
     public function store(Request $request, Produto $produto)
     {
-        abort_if(! $request->user()->podeComprar(), 403); // só o admin não avalia
+        abort_if(! $request->user()->podeComprar(), 403);
         abort_if(! $produto->ativo, 404);
 
         $dados = $request->validateWithBag('avaliacao', [
@@ -23,11 +23,25 @@ class AvaliacaoController extends Controller
             'comentario.max' => 'O comentário pode ter no máximo 500 letras.',
         ]);
 
-        // updateOrCreate: se a pessoa já avaliou, atualiza; se não, cria
-        Avaliacao::updateOrCreate(
-            ['produto_id' => $produto->id, 'user_id' => $request->user()->id],
-            ['nota' => $dados['nota'], 'comentario' => $dados['comentario'] ?? null]
-        );
+        $comentario = $dados['comentario'] ?? null;
+
+        // Clique duplo no botão envia o mesmo formulário duas vezes: ignora a repetição
+        // idêntica feita há poucos segundos, mas permite novos comentários normalmente.
+        $repetido = $produto->avaliacoes()
+            ->where('user_id', $request->user()->id)
+            ->where('nota', $dados['nota'])
+            ->where('comentario', $comentario)
+            ->where('created_at', '>=', now()->subSeconds(10))
+            ->exists();
+
+        if (! $repetido) {
+            Avaliacao::create([
+                'produto_id' => $produto->id,
+                'user_id' => $request->user()->id,
+                'nota' => $dados['nota'],
+                'comentario' => $comentario,
+            ]);
+        }
 
         return redirect(route('produto.show', $produto).'#avaliacoes')->with('sucesso', 'Obrigado pela sua avaliação!');
     }

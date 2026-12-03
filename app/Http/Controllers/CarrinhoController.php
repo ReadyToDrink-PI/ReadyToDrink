@@ -77,6 +77,14 @@ class CarrinhoController extends Controller
         $item->quantidade = min(20, ($item->quantidade ?? 0) + ($dados['quantidade'] ?? 1));
         $item->save();
 
+        // Adição pelo card: responde em JSON para atualizar o contador sem sair da página.
+        if ($request->expectsJson()) {
+            return response()->json([
+                'mensagem' => "{$produto->nome} foi para o carrinho.",
+                'quantidade' => CarrinhoItem::where('user_id', $request->user()->id)->sum('quantidade'),
+            ]);
+        }
+
         // ir=carrinho abre o carrinho; qualquer outro valor só adiciona e continua na página
         if ($request->input('ir') === 'carrinho') {
             return redirect()->route('cart');

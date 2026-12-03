@@ -146,14 +146,25 @@
         @endif
     </div>
 
-    {{-- Destaque + ativo (old() vazio = primeira vez que abre o formulário) --}}
+    {{-- Classificações especiais + ativo (old() vazio = primeira vez que abre o formulário) --}}
     <div class="flex flex-wrap gap-6 pt-1">
-        <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="destaque" value="1"
-                   @checked(old() ? old('destaque') : $produto->destaque)
-                   class="h-5 w-5 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
-            Destaque
-        </label>
+        @if (auth()->user()->isAdmin())
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="destaque" value="1"
+                       @checked(old() ? old('destaque') : $produto->destaque)
+                       class="h-5 w-5 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+                Destaque
+            </label>
+
+            @if ($produto->exists)
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="oficial" value="1"
+                           @checked(old() ? old('oficial') : $produto->oficial)
+                           class="h-5 w-5 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+                    Selo OFICIAL
+                </label>
+            @endif
+        @endif
 
         <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" name="ativo" value="1"
@@ -162,6 +173,10 @@
             Publicado
         </label>
     </div>
+
+    @if (auth()->user()->isAdmin() && ! $produto->exists)
+        <p class="text-xs text-branco/60">Todo produto criado pelo ADM recebe automaticamente o selo OFICIAL.</p>
+    @endif
 
     <div class="acoes-form flex flex-wrap items-center gap-3 pt-2">
         <button type="submit" class="btn-vermelho">Salvar</button>

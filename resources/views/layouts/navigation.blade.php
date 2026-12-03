@@ -18,13 +18,15 @@
     } else {
         $links = [['Início', 'home', 'home'], ['Bebidas', 'ecommerce', 'ecommerce'], ['FAQ', 'faq', 'faq']];
 
-        if ($user) {
+        if ($user?->podeComprar()) {
             $links[] = ['Meus pedidos', 'pedidos.index', 'pedidos.*'];
         }
     }
 
-    // Carrinho: aparece para visitante (leva ao login) e para quem compra fora do painel
-    $mostrarCarrinho = ! ($areaAdmin && $user?->podeAcessarPainel());
+    // Carrinho: aparece para visitante (leva ao login) e para perfis que podem comprar.
+    // Distribuidora não compra, então não vê o ícone no site público.
+    $mostrarCarrinho = ! ($areaAdmin && $user?->podeAcessarPainel())
+        && (! $user || $user->podeComprar());
     $qtdCarrinho = ($user && $mostrarCarrinho) ? \App\Models\CarrinhoItem::where('user_id', $user->id)->sum('quantidade') : 0;
 
     // Telas só escuras (home, carrinho, bebidas) escondem o botão de tema
@@ -56,7 +58,7 @@
             @endforeach
         </div>
 
-        {{-- DIREITA: carrinho, tema e Sair (ou Entrar/Cadastrar) --}}
+        {{-- DIREITA: carrinho, tema e menu do usuário (ou Entrar/Cadastrar) --}}
         <div class="hidden items-center justify-end gap-3 lg:flex lg:justify-self-end">
             @if ($mostrarCarrinho)
                 <x-icone-carrinho :qtd="$qtdCarrinho" />
@@ -67,10 +69,7 @@
             @endif
 
             @auth
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn-contorno">Sair</button>
-                </form>
+                <x-menu-usuario />
             @else
                 <a href="{{ route('login') }}" class="btn-contorno">Entrar</a>
                 <a href="{{ route('register') }}" class="btn-vermelho px-5 py-2">Cadastrar</a>
@@ -109,9 +108,16 @@
             @endforeach
 
             @auth
+                <div class="my-1 border-t border-branco/15"></div>
+                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'text-vermelho' : '' }}">Configurações da conta</a>
+
+                @if ($user->podeAcessarPainel())
+                    <a href="{{ route('admin.dashboard') }}">Acessar painel administrativo</a>
+                @endif
+
                 <form method="POST" action="{{ route('logout') }}" class="pt-2">
                     @csrf
-                    <button type="submit" class="btn-contorno w-full">Sair</button>
+                    <button type="submit" class="btn-contorno w-full">Sair da conta</button>
                 </form>
             @else
                 <a href="{{ route('login') }}" class="btn-contorno text-center">Entrar</a>

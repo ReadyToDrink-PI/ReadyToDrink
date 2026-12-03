@@ -8,10 +8,9 @@
          alt="Carrinho"
          class="icone-tema h-6 w-6 object-contain">
 
-    {{-- Contador de itens --}}
-    @if ($qtd > 0)
-        <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-vermelho text-[10px] font-bold text-white">
-            {{ $qtd > 99 ? '99+' : $qtd }}
-        </span>
-    @endif
+    {{-- Contador de itens (atualizado também por JavaScript ao adicionar pelo card) --}}
+    <span data-carrinho-contador
+          class="{{ $qtd > 0 ? 'flex' : 'hidden' }} absolute -top-1 -right-1 h-4 min-w-4 items-center justify-center rounded-full bg-vermelho px-1 text-[10px] font-bold text-white">
+        {{ $qtd > 99 ? '99+' : $qtd }}
+    </span>
 </a>

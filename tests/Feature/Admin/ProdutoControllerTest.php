@@ -31,6 +31,59 @@ test('admin creates a product without an image', function () {
         ->and(collect($produto->selos)->pluck('titulo'))->toContain('Bebida Oficial');
 });
 
+test('non admin cannot create or change featured and official classifications', function () {
+    $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
+    $categoria = Categoria::create(['nome' => 'Sem Alcool']);
+
+    $this->actingAs($distribuidora)->post(route('admin.produtos.store'), [
+        'nome' => 'Produto Comum',
+        'preco' => '10,00',
+        'quantidade' => '2',
+        'categoria_id' => $categoria->id,
+        'ativo' => '1',
+        'destaque' => '1',
+        'oficial' => '1',
+    ])->assertRedirect(route('admin.produtos.index'));
+
+    $produto = Produto::where('nome', 'Produto Comum')->firstOrFail();
+
+    expect($produto->destaque)->toBeFalse()
+        ->and($produto->oficial)->toBeFalse()
+        ->and(collect($produto->selos)->pluck('titulo'))->not->toContain('Bebida Oficial');
+
+    $produto->update(['destaque' => true, 'oficial' => true]);
+
+    $this->actingAs($distribuidora)->patch(route('admin.produtos.update', $produto), [
+        'nome' => 'Produto Comum Editado',
+        'preco' => '11,00',
+        'quantidade' => '3',
+        'categoria_id' => $categoria->id,
+        'ativo' => '1',
+    ])->assertRedirect(route('admin.produtos.index'));
+
+    expect($produto->fresh()->destaque)->toBeTrue()
+        ->and($produto->fresh()->oficial)->toBeTrue();
+});
+
+test('admin can mark a product as featured and official', function () {
+    $admin = User::factory()->create(['tipo' => 'admin']);
+    $categoria = Categoria::create(['nome' => 'Champagnes']);
+
+    $this->actingAs($admin)->post(route('admin.produtos.store'), [
+        'nome' => 'Produto do ADM',
+        'preco' => '99,90',
+        'quantidade' => '1',
+        'categoria_id' => $categoria->id,
+        'ativo' => '1',
+        'destaque' => '1',
+    ])->assertRedirect(route('admin.produtos.index'));
+
+    $produto = Produto::where('nome', 'Produto do ADM')->firstOrFail();
+
+    expect($produto->destaque)->toBeTrue()
+        ->and($produto->oficial)->toBeTrue();
+});
+
 test('distribuidora can edit her own product', function () {
     $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
     $categoria = Categoria::create(['nome' => 'Cervejas']);

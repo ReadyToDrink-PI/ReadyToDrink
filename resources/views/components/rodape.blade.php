@@ -43,7 +43,9 @@
             <h4 class="mb-4 font-cinzel text-base uppercase tracking-wider text-vermelho font-bold">Minha Conta</h4>
             <ul class="space-y-2.5 text-base text-white/70">
                 @auth
-                    <li><a href="{{ route('pedidos.index') }}" class="transition hover:text-vermelho">Meus pedidos</a></li>
+                    @if (auth()->user()->podeComprar())
+                        <li><a href="{{ route('pedidos.index') }}" class="transition hover:text-vermelho">Meus pedidos</a></li>
+                    @endif
                     <li><a href="{{ route('profile.edit') }}" class="transition hover:text-vermelho">Meu perfil</a></li>
                 @else
                     <li><a href="{{ route('login') }}" class="transition hover:text-vermelho">Entrar</a></li>

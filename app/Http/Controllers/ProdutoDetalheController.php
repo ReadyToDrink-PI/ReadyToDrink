@@ -42,9 +42,6 @@ class ProdutoDetalheController extends Controller
             ->take(20)
             ->get();
 
-        // Avaliação que o usuário logado já fez (para preencher o formulário)
-        $minha = auth()->check() ? $produto->avaliacoes()->where('user_id', auth()->id())->first() : null;
-
         return view('produto.show', [
             'produto' => $produto,
             'semelhantes' => $this->semelhantes($produto),
@@ -53,7 +50,6 @@ class ProdutoDetalheController extends Controller
             'porNota' => $porNota,
             'filtro' => $filtro,
             'comentarios' => $comentarios,
-            'minha' => $minha,
             'exigeIdade' => $exigeIdade,
         ]);
     }

@@ -11,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProdutoController extends Controller
@@ -63,11 +65,11 @@ class ProdutoController extends Controller
 
         $dados = $this->dadosDoFormulario($request);
         $dados['user_id'] = $request->user()->id;
-        $dados['oficial'] = $request->user()->isAdmin();
+        $dados['oficial'] = $request->user()->isAdmin(); // produto criado pelo ADM já nasce oficial
 
         $produto = Produto::create($dados);
 
-        $produto->tags()->sync($request->input('tags', [])); // grava na tabela pivot produto_tag
+        $this->sincronizarTags($request, $produto); // grava na tabela pivot produto_tag
 
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto criado com sucesso.');
     }
@@ -91,7 +93,7 @@ class ProdutoController extends Controller
 
         $produto->update($this->dadosDoFormulario($request, $produto));
 
-        $produto->tags()->sync($request->input('tags', [])); // grava na tabela pivot produto_tag
+        $this->sincronizarTags($request, $produto); // grava na tabela pivot produto_tag
 
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto atualizado com sucesso.');
     }
@@ -115,10 +117,23 @@ class ProdutoController extends Controller
      */
     private function dadosDoFormulario(ProdutoRequest $request, ?Produto $produto = null): array
     {
+        $ehAdmin = $request->user()->isAdmin();
+
+        $this->impedirCategoriaOficialDeNaoAdmin($request, $produto);
+
         $dados = $request->safe()->only(['nome', 'descricao', 'preco', 'quantidade', 'categoria_id', 'estabelecimento', 'origem']);
 
+        // Destaque e selo oficial são classificações exclusivas do ADM. Quem não é
+        // ADM mantém o que já estava definido, sem conseguir alterar pelo formulário.
+        $dados['destaque'] = $ehAdmin
+            ? $request->boolean('destaque')
+            : (bool) ($produto?->destaque ?? false);
+
+        if ($ehAdmin) {
+            $dados['oficial'] = $request->boolean('oficial', (bool) ($produto?->oficial ?? false));
+        }
+
         // Checkbox desmarcado não é enviado pelo navegador, por isso boolean()
-        $dados['destaque'] = $request->boolean('destaque');
         $dados['ativo'] = $request->boolean('ativo');
 
         // Listas usadas nos filtros: "gin, limão" vira ["gin", "limão"]
@@ -141,5 +156,61 @@ class ProdutoController extends Controller
         }
 
         return $dados;
+    }
+
+    /**
+     * Sincroniza as tags do produto. Distribuidora/vendedor não podem adicionar
+     * tags que criam o selo OFICIAL, mas mantêm as que o ADM já atribuiu.
+     */
+    private function sincronizarTags(ProdutoRequest $request, Produto $produto): void
+    {
+        $ids = collect($request->input('tags', []))
+            ->map(fn ($id) => (int) $id)
+            ->filter()
+            ->unique();
+
+        if (! $request->user()->isAdmin()) {
+            $idsOficiais = Tag::whereIn('id', $ids)
+                ->get()
+                ->filter(fn (Tag $tag) => $this->nomeIndicaOficial($tag->nome))
+                ->pluck('id');
+
+            $idsOficiaisJaAtribuidos = $produto->tags()
+                ->whereIn('id', $idsOficiais)
+                ->pluck('id');
+
+            $ids = $ids
+                ->diff($idsOficiais->diff($idsOficiaisJaAtribuidos))
+                ->merge($idsOficiaisJaAtribuidos)
+                ->unique();
+        }
+
+        $produto->tags()->sync($ids->all());
+    }
+
+    /** Categoria com nome de "oficial/verificada" só pode ser usada pelo ADM. */
+    private function impedirCategoriaOficialDeNaoAdmin(ProdutoRequest $request, ?Produto $produto): void
+    {
+        if ($request->user()->isAdmin()) {
+            return;
+        }
+
+        $categoria = Categoria::find($request->input('categoria_id'));
+
+        if (
+            $categoria
+            && $this->nomeIndicaOficial($categoria->nome)
+            && (int) $categoria->id !== (int) ($produto?->categoria_id ?? 0)
+        ) {
+            throw ValidationException::withMessages([
+                'categoria_id' => 'Somente o ADM pode usar categorias oficiais.',
+            ]);
+        }
+    }
+
+    /** Nomes de tag/categoria que ativam o selo OFICIAL do produto. */
+    private function nomeIndicaOficial(string $nome): bool
+    {
+        return Str::contains(Str::ascii(mb_strtolower($nome)), ['oficial', 'oficiais', 'verificad']);
     }
 }

@@ -35,6 +35,21 @@
     animation: faq-bolha-subir var(--duration, 10s) linear var(--delay, 0s) infinite;
 }
 
+/*
+ * No tema claro o fundo do hero fica branco. As bolhas trocam para tons
+ * escuros para continuarem visíveis, mantendo o mesmo desenho e animação.
+ */
+:root.claro #hero .faq-bolha {
+    border-color: rgba(17, 17, 17, 0.5);
+
+    background: radial-gradient(
+        circle at 30% 30%,
+        rgba(17, 17, 17, 0.3),
+        rgba(17, 17, 17, 0.05) 65%,
+        transparent 72%
+    );
+}
+
 @keyframes faq-bolha-subir {
     from {
         transform: translateY(0);

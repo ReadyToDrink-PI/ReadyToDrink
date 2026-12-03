@@ -1,7 +1,7 @@
 {{--
-    Card de produto (home e catálogo): foto, nome, preço e um botão "Comprar".
-    Clicar na foto, no nome ou no preço abre a página do produto.
-    Visitante -> "Comprar" leva ao login. Cliente -> vai para o carrinho. Admin -> link para editar.
+    Card de produto (home e catálogo): foto, nome, preço e os botões de ação.
+    "Comprar" abre a página completa da bebida; o botão com emoji de carrinho
+    adiciona sem sair da página e atualiza o contador do carrinho.
     Uso: <x-card-produto :produto="$produto" />
 --}}
 @props(['produto'])
@@ -28,20 +28,45 @@
         <p class="mb-3 mt-1 text-center font-cinzel text-base font-bold">{{ $produto->preco_formatado }}</p>
     </a>
 
-    {{-- Botão (fora do link) --}}
-    @auth
-        @if (auth()->user()->can('update', $produto))
-            <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-card mt-auto">Editar</a>
-        @elseif (auth()->user()->podeComprar())
-            <form method="POST" action="{{ route('cart.add') }}" class="mt-auto flex">
-                @csrf
-                <input type="hidden" name="produto_id" value="{{ $produto->id }}">
-                <button type="submit" name="ir" value="carrinho" class="btn-card">Comprar</button>
-            </form>
-        @else
-            <span class="btn-card mt-auto cursor-not-allowed opacity-60">Indisponível</span>
-        @endif
-    @else
-        <a href="{{ route('login') }}" class="btn-card mt-auto">Comprar</a>
-    @endauth
+    {{-- Ações: "Comprar" abre os detalhes e o botão com emoji adiciona sem sair da página --}}
+    <div class="mt-auto flex flex-col gap-1.5" x-data="carrinhoRapido()">
+        <div class="flex items-stretch gap-1.5">
+            <a href="{{ route('produto.show', $produto) }}" class="btn-card">Comprar</a>
+
+            @auth
+                @if (auth()->user()->podeComprar())
+                    <form method="POST" action="{{ route('cart.add') }}" class="flex shrink-0" @submit.prevent="adicionar($event)">
+                        @csrf
+                        <input type="hidden" name="produto_id" value="{{ $produto->id }}">
+                        <input type="hidden" name="quantidade" value="1">
+
+                        <button type="submit" aria-label="Adicionar ao carrinho" title="Adicionar ao carrinho"
+                                class="btn-card w-10 flex-none px-0 text-base leading-none" :disabled="enviando"
+                                :class="enviando && 'cursor-wait opacity-60'">
+                            <span x-show="! enviando" aria-hidden="true">🛒</span>
+                            <span x-show="enviando" style="display:none" aria-hidden="true">…</span>
+                        </button>
+                    </form>
+                @endif
+            @else
+                <a href="{{ route('login') }}" aria-label="Adicionar ao carrinho" title="Adicionar ao carrinho"
+                   class="btn-card w-10 flex-none px-0 text-base leading-none"><span aria-hidden="true">🛒</span></a>
+            @endauth
+        </div>
+
+        <p x-show="mensagem" x-transition style="display:none" class="text-center text-[11px] text-green-500" x-text="mensagem"></p>
+        <p x-show="erro" x-transition style="display:none" class="text-center text-[11px] text-red-400" x-text="erro"></p>
+
+        @auth
+            @if (! auth()->user()->podeComprar())
+                <p class="text-center text-[10px] leading-4 text-branco/60">
+                    Contas de distribuidora não podem adicionar produtos ao carrinho.
+                </p>
+            @endif
+
+            @can('update', $produto)
+                <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-card">Editar</a>
+            @endcan
+        @endauth
+    </div>
 </article>

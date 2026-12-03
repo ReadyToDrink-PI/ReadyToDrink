@@ -12,7 +12,7 @@ test('profile page is displayed', function () {
         ->get('/profile');
 
     $response->assertOk()
-        ->assertSee('Meu perfil')
+        ->assertSee('Configurações da conta')
         ->assertSee('Atualize seus dados e sua senha')
         ->assertSee('border-b-[1.5px] border-[#A61C1C]')
         ->assertSee('modal-produto')

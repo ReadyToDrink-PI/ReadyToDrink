@@ -135,6 +135,12 @@
                                     <button type="submit" name="ir" value="carrinho" class="btn-card h-11">Comprar</button>
                                 </div>
                             </form>
+                        @elseif (auth()->user()->isDistribuidora())
+                            <div class="rounded-xl border border-vermelho/50 bg-vermelho/10 p-4 text-center">
+                                <p class="text-xs leading-5 text-branco/80">
+                                    Contas de distribuidora não podem realizar compras de outras distribuidoras.
+                                </p>
+                            </div>
                         @endif
                     @else
                         <a href="{{ route('login') }}" class="btn-vermelho block text-center">Entrar para comprar</a>
@@ -285,7 +291,8 @@
                                 <p class="text-center text-xs text-branco/60">Sua conta não tem permissão para comprar ou avaliar produtos.</p>
                             @else
                                 <form method="POST" action="{{ route('produto.avaliar', $produto) }}" class="space-y-3"
-                                      x-data="{ nota: {{ (int) old('nota', $minha->nota ?? 0) }}, sobre: 0 }">
+                                      x-data="{ nota: {{ (int) old('nota', 0) }}, sobre: 0, enviando: false }"
+                                      @submit="enviando = true">
                                     @csrf
 
                                     <div class="flex items-center gap-1">
@@ -303,18 +310,14 @@
 
                                     <div class="flex items-center gap-2">
                                         <input type="text" name="comentario" maxlength="500" placeholder="Deixe um comentário"
-                                               value="{{ old('comentario', $minha->comentario ?? '') }}"
+                                               value="{{ old('comentario') }}"
                                                class="h-11 w-full rounded-full border border-branco/30 bg-preto px-4 text-sm text-branco placeholder:text-branco/50 focus:border-vermelho focus:ring-1 focus:ring-vermelho">
 
-                                        <button type="submit" aria-label="Enviar avaliação"
-                                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-branco text-lg font-bold text-preto transition hover:bg-vermelho hover:text-white">↑</button>
+                                        <button type="submit" aria-label="Enviar avaliação" :disabled="enviando"
+                                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-branco text-lg font-bold text-preto transition hover:bg-vermelho hover:text-white disabled:cursor-not-allowed disabled:opacity-50">↑</button>
                                     </div>
 
                                     @error('comentario', 'avaliacao') <p class="erro">{{ $message }}</p> @enderror
-
-                                    @if ($minha)
-                                        <p class="text-[11px] text-branco/50">Você já avaliou este produto. Enviar de novo atualiza a sua avaliação.</p>
-                                    @endif
                                 </form>
                             @endif
                         @else
