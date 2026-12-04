@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\CarrinhoItem;
 use App\Models\Pedido;
 use App\Models\Produto;
+use App\Models\User;
+use App\Notifications\NewOrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -13,29 +15,26 @@ use Illuminate\Validation\Rule;
 class CarrinhoController extends Controller
 {
     // Regras da loja: troque os valores aqui
-    private const FRETE = 10.00;               // frete cobrado...
+    private const FRETE = 10.00;
 
-    private const FRETE_GRATIS_ACIMA = 60.00; // ...a não ser que o subtotal chegue a este valor
+    private const FRETE_GRATIS_ACIMA = 60.00;
 
-    private const CUPONS = ['DRINKS10' => 10]; // código => % de desconto
+    private const CUPONS = ['DRINKS10' => 10];
 
-    /** Só cliente, vendedor e ADM compram; distribuidora gerencia produtos. */
     private function garantirQuePodeComprar(Request $request): void
     {
         abort_if(! $request->user()->podeComprar(), 403);
     }
 
-    /** Itens do carrinho do usuário (só de produtos ainda publicados) */
     private function itens(Request $request)
     {
-        return CarrinhoItem::with('produto.categoria')
+        return CarrinhoItem::with('produto.categoria', 'produto.user')
             ->where('user_id', $request->user()->id)
             ->whereHas('produto', fn ($q) => $q->where('ativo', true))
             ->oldest()
             ->get();
     }
 
-    /** Faz as contas: subtotal, desconto do cupom, frete e total */
     private function resumo($itens, ?string $cupom): array
     {
         $subtotal = $itens->sum(fn ($i) => $i->produto->preco * $i->quantidade);
@@ -50,7 +49,6 @@ class CarrinhoController extends Controller
         ];
     }
 
-    /** Tela do carrinho */
     public function index(Request $request)
     {
         $this->garantirQuePodeComprar($request);
@@ -61,7 +59,6 @@ class CarrinhoController extends Controller
         return view('cart', ['itens' => $itens, 'cupom' => $cupom] + $this->resumo($itens, $cupom));
     }
 
-    /** Adicionar produto ("Comprar" do card e botões da página do produto) */
     public function add(Request $request)
     {
         $this->garantirQuePodeComprar($request);
@@ -77,7 +74,6 @@ class CarrinhoController extends Controller
         $item->quantidade = min(20, ($item->quantidade ?? 0) + ($dados['quantidade'] ?? 1));
         $item->save();
 
-        // Adição pelo card: responde em JSON para atualizar o contador sem sair da página.
         if ($request->expectsJson()) {
             return response()->json([
                 'mensagem' => "{$produto->nome} foi para o carrinho.",
@@ -85,7 +81,6 @@ class CarrinhoController extends Controller
             ]);
         }
 
-        // ir=carrinho abre o carrinho; qualquer outro valor só adiciona e continua na página
         if ($request->input('ir') === 'carrinho') {
             return redirect()->route('cart');
         }
@@ -93,7 +88,6 @@ class CarrinhoController extends Controller
         return back()->with('sucesso', "{$produto->nome} foi para o carrinho.");
     }
 
-    /** Mudar a quantidade (botões + e -). Quantidade 0 remove o item. */
     public function update(Request $request, CarrinhoItem $item)
     {
         $this->garantirQuePodeComprar($request);
@@ -112,7 +106,6 @@ class CarrinhoController extends Controller
         return back();
     }
 
-    /** Botão "Remover" */
     public function remove(Request $request, CarrinhoItem $item)
     {
         $this->garantirQuePodeComprar($request);
@@ -123,7 +116,6 @@ class CarrinhoController extends Controller
         return back()->with('sucesso', 'Item removido do carrinho.');
     }
 
-    /** Aplicar ou tirar cupom (campo vazio = tirar) */
     public function cupom(Request $request)
     {
         $this->garantirQuePodeComprar($request);
@@ -145,7 +137,6 @@ class CarrinhoController extends Controller
         return back()->with('sucesso', "Cupom {$codigo} aplicado!");
     }
 
-    /** Botão "Comprar" do carrinho: guarda o endereço e segue para a tela de pagamento */
     public function checkout(Request $request)
     {
         $this->garantirQuePodeComprar($request);
@@ -166,7 +157,6 @@ class CarrinhoController extends Controller
         return redirect()->route('payment');
     }
 
-    /** Tela de pagamento (GET /pagamento) */
     public function pagamento(Request $request)
     {
         $this->garantirQuePodeComprar($request);
@@ -184,7 +174,6 @@ class CarrinhoController extends Controller
 
         $cupom = session('cupom');
 
-        // Código Pix de DEMONSTRAÇÃO (não é um Pix de verdade). Fica guardado para não mudar a cada visita.
         if (! session()->has('pix_codigo')) {
             session(['pix_codigo' => 'PIX-DEMO-'.strtoupper(Str::random(28))]);
         }
@@ -197,7 +186,6 @@ class CarrinhoController extends Controller
         ] + $this->resumo($itens, $cupom));
     }
 
-    /** Botão "Confirmar pedido" da tela de pagamento: cria o pedido como PENDENTE para o admin analisar */
     public function confirmar(Request $request)
     {
         $this->garantirQuePodeComprar($request);
@@ -219,17 +207,17 @@ class CarrinhoController extends Controller
         $cupom = session('cupom');
         $conta = $this->resumo($itens, $cupom);
 
-        DB::transaction(function () use ($request, $itens, $cupom, $conta, $entrega, $dados) {
+        $pedido = DB::transaction(function () use ($request, $itens, $cupom, $conta, $entrega, $dados) {
             $pedido = Pedido::create([
                 'user_id' => $request->user()->id,
-                'status' => 'pendente',            // acabou de ser feito: o admin ainda vai analisar
+                'status' => 'pendente',
                 'total' => $conta['total'],
                 'endereco' => $entrega,
                 'frete' => $conta['frete'],
                 'desconto' => $conta['desconto'],
                 'cupom' => $cupom,
                 'pagamento' => $dados['metodo'],
-                'pago' => $dados['metodo'] === 'pix', // Pix de demonstração conta como pago
+                'pago' => $dados['metodo'] === 'pix',
             ]);
 
             foreach ($itens as $item) {
@@ -241,11 +229,45 @@ class CarrinhoController extends Controller
                 ]);
             }
 
-            CarrinhoItem::where('user_id', $request->user()->id)->delete(); // esvazia o carrinho
+            CarrinhoItem::where('user_id', $request->user()->id)->delete();
+
+            return $pedido->load('itens');
         });
+
+        $this->notificarDonosDosProdutos($pedido, $itens);
 
         session()->forget(['cupom', 'entrega', 'pix_codigo']);
 
         return redirect()->route('pedidos.index')->with('sucesso', 'Pedido enviado! A loja vai confirmar em instantes.');
+    }
+
+    private function notificarDonosDosProdutos(Pedido $pedido, $itens): void
+    {
+        $agrupados = collect($itens)
+            ->filter(fn ($item) => $item->produto && $item->produto->user_id)
+            ->groupBy(fn ($item) => $item->produto->user_id);
+
+        foreach ($agrupados as $donoId => $itensDono) {
+            $dono = User::query()->find($donoId);
+            if (! $dono) {
+                continue;
+            }
+
+            $jaNotificado = $dono->notifications()
+                ->where('type', NewOrderNotification::class)
+                ->where('data->pedido_id', $pedido->id)
+                ->exists();
+
+            if ($jaNotificado) {
+                continue;
+            }
+
+            $payloadItens = $itensDono->map(fn ($item) => [
+                'nome' => $item->produto->nome,
+                'quantidade' => (int) $item->quantidade,
+            ])->values()->all();
+
+            $dono->notify(new NewOrderNotification($pedido, $payloadItens));
+        }
     }
 }

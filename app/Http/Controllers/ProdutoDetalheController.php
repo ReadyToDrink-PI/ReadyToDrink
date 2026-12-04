@@ -17,7 +17,12 @@ class ProdutoDetalheController extends Controller
 
         abort_unless($podeVerNaoPublicado, 404);
 
-        $produto->load(['categoria', 'tags']);
+        $produto->load(['categoria', 'tags', 'user:id,name,tipo']);
+        $produto->loadCount('denuncias');
+
+        if ($produto->ativo) {
+            $produto->incrementQuietly('visualizacoes');
+        }
 
         // Visitantes só veem bebida alcoólica depois de confirmar a idade.
         $respostaIdade = $request->cookie('maior18');
@@ -42,6 +47,10 @@ class ProdutoDetalheController extends Controller
             ->take(20)
             ->get();
 
+        $jaDenunciou = auth()->check()
+            ? $produto->denuncias()->where('user_id', auth()->id())->exists()
+            : false;
+
         return view('produto.show', [
             'produto' => $produto,
             'semelhantes' => $this->semelhantes($produto),
@@ -51,6 +60,7 @@ class ProdutoDetalheController extends Controller
             'filtro' => $filtro,
             'comentarios' => $comentarios,
             'exigeIdade' => $exigeIdade,
+            'jaDenunciou' => $jaDenunciou,
         ]);
     }
 

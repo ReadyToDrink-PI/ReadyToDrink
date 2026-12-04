@@ -12,11 +12,11 @@ test('profile page is displayed', function () {
         ->get('/profile');
 
     $response->assertOk()
-        ->assertSee('Configurações da conta')
-        ->assertSee('Atualize seus dados e sua senha')
+        ->assertSee('ConfiguraÃ§Ãµes da conta')
+        ->assertSee('Atualize seus dados, endereço e senha')
         ->assertSee('border-b-[1.5px] border-[#A61C1C]')
         ->assertSee('modal-produto')
-        ->assertSee('Informações do Perfil')
+        ->assertSee('InformaÃ§Ãµes do Perfil')
         ->assertSee('Foto do perfil')
         ->assertSee('name="foto"', false)
         ->assertSee('Atualizar Senha')
@@ -50,7 +50,7 @@ test('profile photo can be uploaded and replaced', function () {
     $user = User::factory()->create(['foto' => 'perfis/antiga.png']);
     Storage::disk('public')->put('perfis/antiga.png', 'antiga');
 
-    // PNG 1x1 real: evita depender da extensão GD do PHP para montar o arquivo falso.
+    // PNG 1x1 real: evita depender da extensÃ£o GD do PHP para montar o arquivo falso.
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
 
     $response = $this

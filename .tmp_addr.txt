@@ -1,0 +1,51 @@
+﻿        {{-- Endereço (ViaCEP) --}}
+        <div x-data="viaCepEndereco({
+            cep: @js(old('cep', '')),
+            rua: @js(old('rua', '')),
+            bairro: @js(old('bairro', '')),
+            cidade: @js(old('cidade', '')),
+            estado: @js(old('estado', '')),
+        })" class="space-y-3 border-t border-branco/20 pt-4">
+            <p class="text-sm font-semibold uppercase tracking-wider text-branco/80">Endereço</p>
+
+            <div class="flex gap-3">
+                <div class="w-2/5">
+                    <input type="text" name="cep" x-model="cep" @input.debounce.400ms="buscarCep()" placeholder="CEP"
+                           maxlength="9" inputmode="numeric" class="campo normal-case" autocomplete="postal-code">
+                    @error('cep') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <input type="text" name="rua" x-model="rua" placeholder="Rua" class="campo normal-case" autocomplete="address-line1">
+                    @error('rua') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="w-1/3">
+                    <input type="text" name="numero" value="{{ old('numero') }}" placeholder="Número" class="campo normal-case" autocomplete="address-line2">
+                    @error('numero') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <input type="text" name="complemento" value="{{ old('complemento') }}" placeholder="Complemento" class="campo normal-case">
+                    @error('complemento') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex-1">
+                    <input type="text" name="bairro" x-model="bairro" placeholder="Bairro" class="campo normal-case">
+                    @error('bairro') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <input type="text" name="cidade" x-model="cidade" placeholder="Cidade" class="campo normal-case" autocomplete="address-level2">
+                    @error('cidade') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="w-20">
+                    <input type="text" name="estado" x-model="estado" placeholder="UF" maxlength="2" class="campo normal-case uppercase" autocomplete="address-level1">
+                    @error('estado') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <p x-show="mensagem" x-text="mensagem" class="text-xs text-yellow-400"></p>
+        </div>
+

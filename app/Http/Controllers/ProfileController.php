@@ -12,22 +12,17 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /** Mostra o formulário de perfil (GET /profile) */
     public function edit(Request $request): View
     {
-        // $request->user() é o usuário logado; a view usa essa variável $user.
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
     }
 
-    /** Salva nome, e-mail e foto do perfil (PATCH /profile) */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        // fill() só altera os campos validados pelo ProfileUpdateRequest.
         $dados = $request->safe()->only(['name', 'email']);
 
-        // Enviar nova foto apaga a antiga; o checkbox remove a foto atual.
         if ($request->hasFile('foto')) {
             if ($request->user()->foto) {
                 Storage::disk('public')->delete($request->user()->foto);
@@ -42,33 +37,59 @@ class ProfileController extends Controller
 
         $request->user()->fill($dados);
 
-        // Se o e-mail mudou, ele precisa ser verificado novamente.
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
 
         $request->user()->save();
 
-        // Volta para a mesma tela com a mensagem "profile-updated".
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
-    /** Exclui a conta do usuário logado (DELETE /profile) */
+    public function updateAddress(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'cep' => preg_replace('/\D/', '', (string) $request->cep),
+            'estado' => strtoupper(trim((string) $request->estado)),
+        ]);
+
+        $dados = $request->validate([
+            'cep' => ['nullable', 'regex:/^\d{8}$/'],
+            'rua' => ['nullable', 'string', 'max:255'],
+            'numero' => ['nullable', 'string', 'max:20'],
+            'complemento' => ['nullable', 'string', 'max:255'],
+            'bairro' => ['nullable', 'string', 'max:255'],
+            'cidade' => ['nullable', 'string', 'max:255'],
+            'estado' => ['nullable', 'string', 'size:2'],
+        ], [
+            'cep.regex' => 'Informe um CEP válido com 8 dígitos.',
+            'estado.size' => 'Informe a UF com 2 letras.',
+        ]);
+
+        foreach (['cep', 'rua', 'numero', 'complemento', 'bairro', 'cidade', 'estado'] as $campo) {
+            $valor = $dados[$campo] ?? null;
+            $dados[$campo] = is_string($valor) && trim($valor) === '' ? null : $valor;
+        }
+
+        $request->user()->update($dados);
+
+        return Redirect::route('profile.edit')->with('status', 'address-updated');
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
-        // O formulário pede a senha atual antes de apagar a conta.
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
 
-        Auth::logout();          // encerra a sessão
-        $user->delete();         // apaga o usuário (pedidos caem junto por cascade)
+        Auth::logout();
+        $user->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return Redirect::to('/'); // volta para a home
+        return Redirect::to('/');
     }
 }

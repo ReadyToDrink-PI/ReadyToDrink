@@ -10,28 +10,32 @@ class Pedido extends Model
 {
     /** Status do pedido: valor salvo no banco => texto na tela. Todo pedido novo nasce "pendente". */
     public const STATUS = [
-        'pendente'   => 'Pendente',
-        'recebido'   => 'Recebido',
+        'pendente' => 'Pendente',
+        'recebido' => 'Recebido',
         'preparando' => 'Preparando',
-        'pronto'     => 'Pronto',
-        'entregue'   => 'Entregue',
-        'cancelado'  => 'Cancelado',
+        'pronto' => 'Pronto',
+        'entregue' => 'Entregue',
+        'cancelado' => 'Cancelado',
     ];
 
     /** Formas de pagamento: valor salvo no banco => texto na tela */
     public const PAGAMENTOS = [
-        'pix'            => 'Pix',
+        'pix' => 'Pix',
         'cartao_entrega' => 'Cartão na entrega',
-        'dinheiro'       => 'Dinheiro na entrega',
+        'dinheiro' => 'Dinheiro na entrega',
     ];
 
     protected $fillable = [
-        'user_id', 'status', 'total', 'endereco', 'frete', 'desconto', 'cupom', 'pagamento', 'pago',
+        'user_id', 'status', 'total', 'endereco', 'frete', 'desconto', 'cupom', 'pagamento', 'pago', 'oculto_cliente_em', 'oculto_distribuidora_em',
     ];
 
     protected function casts(): array
     {
-        return ['pago' => 'boolean'];
+        return [
+            'pago' => 'boolean',
+            'oculto_cliente_em' => 'datetime',
+            'oculto_distribuidora_em' => 'datetime',
+        ];
     }
 
     public function user(): BelongsTo
@@ -47,12 +51,12 @@ class Pedido extends Model
     /** "2x Gin Bombay, 1x Red Label" */
     public function getResumoAttribute(): string
     {
-        return $this->itens->map(fn ($i) => $i->quantidade . 'x ' . $i->nome)->implode(', ');
+        return $this->itens->map(fn ($i) => $i->quantidade.'x '.$i->nome)->implode(', ');
     }
 
     public function getTotalFormatadoAttribute(): string
     {
-        return 'R$ ' . number_format((float) $this->total, 2, ',', '.');
+        return 'R$ '.number_format((float) $this->total, 2, ',', '.');
     }
 
     /** "Pix", "Cartão na entrega"... */

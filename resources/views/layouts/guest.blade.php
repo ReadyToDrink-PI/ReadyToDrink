@@ -6,6 +6,7 @@
 
     <body class="bg-preto font-sans text-branco antialiased overflow-x-hidden">
         @include('partials.transicao-pagina')
+        @include('partials.viacep-script')
 
         @php
             $imagemLateral = asset('img/' . $attributes->get('imagem', 'whisky.png'));

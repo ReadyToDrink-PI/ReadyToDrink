@@ -16,9 +16,16 @@ class PedidoController extends Controller
 
         $pedidos = Pedido::with('itens')
             ->where('user_id', $request->user()->id)
+            ->whereNull('oculto_cliente_em')
             ->latest()
             ->paginate(10);
 
-        return view('pedidos.index', compact('pedidos'));
+        $temEntregues = Pedido::query()
+            ->where('user_id', $request->user()->id)
+            ->where('status', 'entregue')
+            ->whereNull('oculto_cliente_em')
+            ->exists();
+
+        return view('pedidos.index', compact('pedidos', 'temEntregues'));
     }
 }

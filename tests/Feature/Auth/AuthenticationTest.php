@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\TwoFactorCodeNotification;
+use Illuminate\Support\Facades\Notification;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -10,7 +12,8 @@ test('login screen can be rendered', function () {
         ->assertDontSee('Vendedor');
 });
 
-test('users can authenticate using the login screen', function () {
+test('users can authenticate using the login screen and are redirected to two factor challenge', function () {
+    Notification::fake();
     $user = User::factory()->create();
 
     $response = $this->post('/login', [
@@ -18,8 +21,13 @@ test('users can authenticate using the login screen', function () {
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertGuest();
+    $response->assertRedirect(route('two-factor.challenge'));
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'two_factor_confirmed_at' => null,
+    ]);
+    Notification::assertSentTo($user, TwoFactorCodeNotification::class);
 });
 
 test('users can not authenticate with invalid password', function () {

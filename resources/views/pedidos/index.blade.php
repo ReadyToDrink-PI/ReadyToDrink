@@ -1,6 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="font-cinzel-deco text-3xl text-center uppercase">Meus pedidos</h1>
+        <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+            <h1 class="font-cinzel-deco text-3xl uppercase">Meus pedidos</h1>
+            @if ($temEntregues)
+                <form method="POST" action="{{ route('pedidos.limpar-entregues') }}"
+                      onsubmit="return confirm('Remover todos os pedidos entregues da sua lista?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-lg border border-branco/40 px-4 py-2 text-xs uppercase tracking-wider text-branco transition hover:bg-white/10">
+                        Limpar entregues
+                    </button>
+                </form>
+            @endif
+        </div>
     </x-slot>
 
     <div class="mx-auto max-w-3xl space-y-4 px-4 py-8 sm:px-6">
@@ -25,10 +37,21 @@
                     💳 {{ $pedido->pagamento_nome }} · {{ $pedido->pago ? 'Pago' : 'Pagar na entrega' }}
                 </p>
 
-                <div class="mt-3 flex justify-between text-xs text-branco/60">
+                <div class="mt-3 flex items-center justify-between gap-3 text-xs text-branco/60">
                     <span>{{ $pedido->created_at->format('d/m/Y H:i') }}</span>
                     <span class="font-cinzel text-base font-bold text-branco">{{ $pedido->total_formatado }}</span>
                 </div>
+
+                @if ($pedido->status === 'entregue')
+                    <form method="POST" action="{{ route('pedidos.limpar', $pedido) }}" class="mt-4"
+                          onsubmit="return confirm('Remover este pedido do seu histórico?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded-lg border border-red-500/60 px-4 py-2 text-xs uppercase tracking-wider text-red-300 transition hover:bg-red-500/10">
+                            Limpar pedido
+                        </button>
+                    </form>
+                @endif
             </div>
         @empty
             <div class="cartao text-center">

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,6 +11,8 @@ use Illuminate\Support\Str;
 
 class Produto extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'nome',
@@ -25,6 +28,9 @@ class Produto extends Model
         'destaque',
         'ativo',
         'oficial',
+        'visualizacoes',
+        'curtidas',
+        'removido_por_denuncias_em',
     ];
 
     protected function casts(): array
@@ -37,6 +43,9 @@ class Produto extends Model
             'destaque' => 'boolean',
             'ativo' => 'boolean',
             'oficial' => 'boolean',
+            'visualizacoes' => 'integer',
+            'curtidas' => 'integer',
+            'removido_por_denuncias_em' => 'datetime',
         ];
     }
 
@@ -111,6 +120,16 @@ class Produto extends Model
     public function avaliacoes(): HasMany
     {
         return $this->hasMany(Avaliacao::class);
+    }
+
+    public function denuncias(): HasMany
+    {
+        return $this->hasMany(ProdutoDenuncia::class);
+    }
+
+    public function foiRemovidoPorDenuncias(): bool
+    {
+        return $this->removido_por_denuncias_em !== null;
     }
 
     /** Só não exige idade quem estiver marcado como sem álcool (tag ou categoria). */

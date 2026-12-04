@@ -1,4 +1,4 @@
-<x-guest-layout imagem="whisky.png">
+﻿<x-guest-layout imagem="whisky.png">
     <h1 class="titulo-pagina">Cadastro</h1>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -40,8 +40,8 @@
                 </select>
 
                 <select name="mes" class="campo" required>
-                    <option value="">Mês</option>
-                    @foreach (['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] as $i => $nome)
+                    <option value="">MÃªs</option>
+                    @foreach (['Janeiro', 'Fevereiro', 'MarÃ§o', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] as $i => $nome)
                         <option value="{{ $i + 1 }}" @selected(old('mes') == $i + 1)>{{ $nome }}</option>
                     @endforeach
                 </select>
@@ -63,6 +63,58 @@
             @error('email') <p class="erro">{{ $message }}</p> @enderror
         </div>
 
+        {{-- Endereço (ViaCEP) --}}
+        <div x-data="viaCepEndereco({
+            cep: @js(old('cep', '')),
+            rua: @js(old('rua', '')),
+            bairro: @js(old('bairro', '')),
+            cidade: @js(old('cidade', '')),
+            estado: @js(old('estado', '')),
+        })" class="space-y-3 border-t border-branco/20 pt-4">
+            <p class="text-sm font-semibold uppercase tracking-wider text-branco/80">Endereço</p>
+
+            <div class="flex gap-3">
+                <div class="w-2/5">
+                    <input type="text" name="cep" x-model="cep" @input.debounce.400ms="buscarCep()" placeholder="CEP"
+                           maxlength="9" inputmode="numeric" class="campo normal-case" autocomplete="postal-code">
+                    @error('cep') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <input type="text" name="rua" x-model="rua" placeholder="Rua" class="campo normal-case" autocomplete="address-line1">
+                    @error('rua') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="w-1/3">
+                    <input type="text" name="numero" value="{{ old('numero') }}" placeholder="Número" class="campo normal-case" autocomplete="address-line2">
+                    @error('numero') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <input type="text" name="complemento" value="{{ old('complemento') }}" placeholder="Complemento" class="campo normal-case">
+                    @error('complemento') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex-1">
+                    <input type="text" name="bairro" x-model="bairro" placeholder="Bairro" class="campo normal-case">
+                    @error('bairro') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1">
+                    <input type="text" name="cidade" x-model="cidade" placeholder="Cidade" class="campo normal-case" autocomplete="address-level2">
+                    @error('cidade') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+                <div class="w-20">
+                    <input type="text" name="estado" x-model="estado" placeholder="UF" maxlength="2" class="campo normal-case uppercase" autocomplete="address-level1">
+                    @error('estado') <p class="erro">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <p x-show="mensagem" x-text="mensagem" class="text-xs text-yellow-400"></p>
+        </div>
+
+
         {{-- Senha --}}
         <div>
             <input type="password" name="password" placeholder="Senha"
@@ -76,7 +128,7 @@
                    class="campo normal-case" required autocomplete="new-password">
         </div>
 
-        {{-- Termos + botão: clicar no check abre o pop-up; o check só é marcado em "Li e aceito" --}}
+        {{-- Termos + botÃ£o: clicar no check abre o pop-up; o check sÃ³ Ã© marcado em "Li e aceito" --}}
         <div x-data="{ aceito: @js((bool) old('termos')) }"
              @aceitar-termos.window="aceito = true"
              class="flex flex-wrap items-center justify-between gap-4 pt-2">
@@ -88,7 +140,7 @@
 
                 <button type="button" @click="$dispatch('open-modal', 'termos-de-uso')"
                         class="text-left underline decoration-dotted underline-offset-4 transition hover:text-vermelho">
-                    Termos e Condições de Uso
+                    Termos e CondiÃ§Ãµes de Uso
                 </button>
             </div>
 
@@ -118,7 +170,7 @@
         @error('termos') <p class="erro">{{ $message }}</p> @enderror
 
         <p class="pt-4 text-center text-xs">
-            <span class="text-lg font-semibold">Já tem uma conta?</span>
+            <span class="text-lg font-semibold">JÃ¡ tem uma conta?</span>
             <a href="{{ route('login') }}" class=" text-lg link-claro">Logar</a>
         </p>
     </form>

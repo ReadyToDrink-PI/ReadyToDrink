@@ -1,0 +1,24 @@
+﻿        $user = User::create([
+            'name' => $dados['name'],
+            'cpf' => $dados['cpf'],
+            'data_nascimento' => $nascimento,
+            'tipo' => $dados['tipo'],
+            'email' => $dados['email'],
+            'password' => Hash::make($dados['password']),
+            'cep' => $request->filled('cep') ? preg_replace('/\D/', '', (string) $request->cep) : null,
+            'rua' => $request->string('rua')->trim()->value() ?: null,
+            'numero' => $request->string('numero')->trim()->value() ?: null,
+            'complemento' => $request->string('complemento')->trim()->value() ?: null,
+            'bairro' => $request->string('bairro')->trim()->value() ?: null,
+            'cidade' => $request->string('cidade')->trim()->value() ?: null,
+            'estado' => $request->filled('estado') ? strtoupper($request->string('estado')->trim()->value()) : null,
+        ]);
+
+        event(new Registered($user));
+
+        $request->session()->put('two_factor_user_id', $user->id);
+        $request->session()->put('two_factor_intended', route('dashboard', absolute: false));
+        TwoFactorChallengeController::enviarCodigo($user);
+
+        return redirect()->route('two-factor.challenge')->with('status', 'Cadastro realizado! Confirme o código enviado ao seu e-mail.');
+    }

@@ -28,6 +28,8 @@ class RegisteredUserController extends Controller
         $request->merge([
             'cpf' => preg_replace('/\D/', '', (string) $request->cpf),
             'email' => strtolower(trim((string) $request->email)),
+            'cep' => preg_replace('/\D/', '', (string) $request->cep),
+            'estado' => strtoupper(trim((string) $request->estado)),
         ]);
 
         $dados = $request->validate([
@@ -40,6 +42,13 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'termos' => ['accepted'],
+            'cep' => ['nullable', 'regex:/^\d{8}$/'],
+            'rua' => ['nullable', 'string', 'max:255'],
+            'numero' => ['nullable', 'string', 'max:20'],
+            'complemento' => ['nullable', 'string', 'max:255'],
+            'bairro' => ['nullable', 'string', 'max:255'],
+            'cidade' => ['nullable', 'string', 'max:255'],
+            'estado' => ['nullable', 'string', 'size:2'],
         ], [
             'name.required' => 'Informe seu nome.',
             'cpf.required' => 'Informe seu CPF.',
@@ -55,6 +64,8 @@ class RegisteredUserController extends Controller
             'password.required' => 'Crie uma senha.',
             'password.confirmed' => 'A confirmação não é igual à senha.',
             'termos.accepted' => 'Aceite os Termos e Condições de Uso.',
+            'cep.regex' => 'Informe um CEP válido com 8 dígitos.',
+            'estado.size' => 'Informe a UF com 2 letras.',
         ]);
 
         if (! checkdate((int) $request->mes, (int) $request->dia, (int) $request->ano)) {
@@ -74,11 +85,21 @@ class RegisteredUserController extends Controller
             'tipo' => $dados['tipo'],
             'email' => $dados['email'],
             'password' => Hash::make($dados['password']),
+            'cep' => $request->filled('cep') ? $request->string('cep')->value() : null,
+            'rua' => $request->string('rua')->trim()->value() ?: null,
+            'numero' => $request->string('numero')->trim()->value() ?: null,
+            'complemento' => $request->string('complemento')->trim()->value() ?: null,
+            'bairro' => $request->string('bairro')->trim()->value() ?: null,
+            'cidade' => $request->string('cidade')->trim()->value() ?: null,
+            'estado' => $request->filled('estado') ? $request->string('estado')->value() : null,
         ]);
 
         event(new Registered($user));
 
-        // MUDANÇA: não faz login automático. Volta para a tela de login com um aviso.
-        return redirect()->route('login')->with('status', 'Cadastro realizado! Agora é só entrar.');
+        $request->session()->put('two_factor_user_id', $user->id);
+        $request->session()->put('two_factor_intended', route('dashboard', absolute: false));
+        TwoFactorChallengeController::enviarCodigo($user);
+
+        return redirect()->route('two-factor.challenge')->with('status', 'Cadastro realizado! Confirme o código enviado ao seu e-mail.');
     }
 }

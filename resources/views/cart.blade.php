@@ -1,4 +1,4 @@
-@php
+﻿@php
     // Formata dinheiro: 20 -> "R$ 20,00"
     $moeda = fn ($valor) => 'R$ ' . number_format((float) $valor, 2, ',', '.');
 @endphp
@@ -14,8 +14,8 @@
 
             {{-- ===== Carrinho vazio ===== --}}
             <section class="flex min-h-56 flex-col items-center justify-center p-5 text-center">
-                <h2 class="mb-3 font-cinzel text-2xl">Seu carrinho está vazio!</h2>
-                <p class="mb-5 text-branco/60">Não há pedidos no carrinho.</p>
+                <h2 class="mb-3 font-cinzel text-2xl">Seu carrinho estÃ¡ vazio!</h2>
+                <p class="mb-5 text-branco/60">NÃ£o hÃ¡ pedidos no carrinho.</p>
                 <a href="{{ route('ecommerce') }}" class="btn-vermelho">Explorar bebidas</a>
             </section>
 
@@ -79,12 +79,12 @@
             <section>
 
                 <div class="border-b border-dashed border-branco/40 py-4">
-                    <h2 class="text-lg">Endereço da entrega</h2>
+                    <h2 class="text-lg">EndereÃ§o da entrega</h2>
 
-                    {{-- form="finalizar": o campo pertence ao formulário do botão Comprar (lá embaixo) --}}
+                    {{-- form="finalizar": o campo pertence ao formulÃ¡rio do botÃ£o Comprar (lÃ¡ embaixo) --}}
                     <textarea name="endereco" form="finalizar" rows="2" required
                               placeholder="Rua, número, bairro, cidade e CEP"
-                              class="campo mt-3 normal-case">{{ old('endereco', session('entrega')) }}</textarea>
+                              class="campo mt-3 normal-case">{{ old('endereco', session('entrega', auth()->user()?->enderecoFormatado())) }}</textarea>
 
                     @error('endereco')
                         <p class="erro">{{ $message }}</p>
@@ -93,7 +93,7 @@
 
                 <div class="flex flex-col gap-2 border-b border-dashed border-branco/40 py-4">
                     <div class="flex justify-between"><span>Sub.total</span><span>{{ $moeda($subtotal) }}</span></div>
-                    <div class="flex justify-between"><span>Frete</span><span>{{ $frete > 0 ? $moeda($frete) : 'Grátis' }}</span></div>
+                    <div class="flex justify-between"><span>Frete</span><span>{{ $frete > 0 ? $moeda($frete) : 'GrÃ¡tis' }}</span></div>
                     <div class="flex justify-between"><span>Cupons</span><span>{{ $cupom ?? '---' }}</span></div>
 
                     @if ($desconto > 0)
@@ -103,8 +103,8 @@
 
                 <form method="POST" action="{{ route('cart.coupon') }}" class="flex gap-2 border-b border-dashed border-branco/40 py-4">
                     @csrf
-                    <input type="text" name="cupom" value="{{ $cupom }}" placeholder="Código do cupom"
-                           aria-label="Código do cupom" class="campo">
+                    <input type="text" name="cupom" value="{{ $cupom }}" placeholder="CÃ³digo do cupom"
+                           aria-label="CÃ³digo do cupom" class="campo">
                     <button type="submit" class="btn-vermelho px-5">{{ $cupom ? 'Trocar' : 'Aplicar' }}</button>
                 </form>
 
@@ -118,7 +118,7 @@
                 @csrf
             </form>
 
-            {{-- ===== Botões ===== --}}
+            {{-- ===== BotÃµes ===== --}}
             <div class="flex flex-col gap-2">
                 <button type="submit" form="finalizar"
                         class="min-h-14 w-full border border-branco/30 bg-neutral-300 text-xl font-bold text-black transition hover:bg-white">Comprar</button>

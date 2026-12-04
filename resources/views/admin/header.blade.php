@@ -16,6 +16,7 @@
             ];
 
             if (auth()->user()?->isAdmin()) {
+                $linksAdmin[] = ['Fiscalização', 'admin.fiscalizacao.produtos.index'];
                 $linksAdmin[] = ['Clientes', 'admin.clientes.index'];
             }
         @endphp

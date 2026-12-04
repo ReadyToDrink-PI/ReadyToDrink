@@ -18,9 +18,55 @@
 
     <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6" x-data="{ aba: 'descricao' }">
 
-        {{-- Voltar --}}
-        <a href="{{ route('ecommerce') }}" aria-label="Voltar às bebidas"
-           class="mb-4 inline-flex h-8 w-8 items-center justify-center rounded border border-branco/40 text-lg transition hover:border-vermelho hover:text-vermelho">‹</a>
+        <div class="mb-4 flex items-center justify-between">
+            {{-- Voltar --}}
+            <a href="{{ route('ecommerce') }}" aria-label="Voltar às bebidas"
+               class="inline-flex h-8 w-8 items-center justify-center rounded border border-branco/40 text-lg transition hover:border-vermelho hover:text-vermelho">‹</a>
+
+            @auth
+                @if (in_array(auth()->user()->tipo, ['cliente', 'vendedor'], true) && $produto->ativo && ! $produto->foiRemovidoPorDenuncias())
+                    <div x-data="{ abrirDenuncia: false }">
+                        @if ($jaDenunciou)
+                            <span class="inline-flex h-8 w-8 items-center justify-center rounded border border-branco/20 text-branco/40" title="Você já denunciou este produto">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 21h16M6 21V7a2 2 0 0 1 2-2h7l3 3v13M8 11h8M8 15h6" />
+                                </svg>
+                            </span>
+                        @else
+                            <button type="button" @click="abrirDenuncia = true" aria-label="Denunciar produto" title="Denunciar produto"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded border border-red-500/60 text-red-300 transition hover:bg-red-500/10">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M4.93 19h14.14c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.2 16c-.77 1.33.19 3 1.73 3Z" />
+                                </svg>
+                            </button>
+
+                            <div x-show="abrirDenuncia" x-transition.opacity style="display:none" @click.self="abrirDenuncia = false" @keydown.escape.window="abrirDenuncia = false"
+                                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                                <div class="w-full max-w-md rounded-xl border border-branco/20 bg-preto p-5">
+                                    <h2 class="font-cinzel text-lg font-bold uppercase">Denunciar produto</h2>
+                                    <p class="mt-2 text-sm text-branco/70">Informe o motivo da denúncia. Esse texto é apenas para orientação e não será salvo.</p>
+
+                                    <form method="POST" action="{{ route('produto.denunciar', $produto) }}" class="mt-4">
+                                        @csrf
+                                        <label for="motivo-denuncia" class="mb-1 block text-xs uppercase tracking-wider text-branco/60">Motivo</label>
+                                        <textarea id="motivo-denuncia" name="motivo" rows="4" maxlength="500" required
+                                                  placeholder="Descreva o motivo da denúncia..."
+                                                  class="w-full rounded-lg border border-branco/30 bg-preto px-3 py-2 text-sm text-branco placeholder:text-branco/40 focus:border-vermelho focus:outline-none focus:ring-1 focus:ring-vermelho"></textarea>
+
+                                        <div class="mt-4 flex justify-end gap-3">
+                                            <button type="button" @click="abrirDenuncia = false"
+                                                    class="rounded-lg border border-branco/40 px-4 py-2 text-xs uppercase tracking-wider text-branco transition hover:bg-white/10">Cancelar</button>
+                                            <button type="submit"
+                                                    class="rounded-lg bg-vermelho px-4 py-2 text-xs uppercase tracking-wider text-white transition hover:bg-vermelho-escuro">Enviar denúncia</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+            @endauth
+        </div>
 
         {{-- ================= TOPO: galeria + painel ================= --}}
         <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_340px]">
@@ -104,12 +150,18 @@
 
                 {{-- Quantidade + compra --}}
                 <div class="mt-auto pt-5">
+                    @if ($produto->foiRemovidoPorDenuncias())
+                        <div class="mb-3 rounded-xl border border-red-500/50 bg-red-500/10 p-4 text-center">
+                            <p class="text-xs leading-5 text-red-200">Este produto foi removido da disponibilidade por excesso de denúncias.</p>
+                        </div>
+                    @endif
+
                     @auth
                         @can('update', $produto)
                             <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-contorno mb-3 block text-center">Editar produto</a>
                         @endcan
 
-                        @if ($produto->ativo && auth()->user()->podeComprar())
+                        @if ($produto->ativo && ! $produto->foiRemovidoPorDenuncias() && auth()->user()->podeComprar())
                             <form method="POST" action="{{ route('cart.add') }}" x-data="{ qtd: 1 }">
                                 @csrf
                                 <input type="hidden" name="produto_id" value="{{ $produto->id }}">
@@ -142,6 +194,8 @@
                                 </p>
                             </div>
                         @endif
+
+
                     @else
                         <a href="{{ route('login') }}" class="btn-vermelho block text-center">Entrar para comprar</a>
                         <p class="mt-2 text-center text-[11px] text-branco/60">Você precisa de uma conta para comprar.</p>
