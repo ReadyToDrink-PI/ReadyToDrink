@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Produto;
+use App\Models\ProdutoImagem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -51,6 +52,10 @@ class ProdutoFiscalizacaoController extends Controller
         if ($produto->imagem) {
             Storage::disk('public')->delete($produto->imagem);
         }
+
+        $produto->imagens->each(function (ProdutoImagem $imagem): void {
+            Storage::disk('public')->delete($imagem->caminho);
+        });
 
         $produto->delete();
 

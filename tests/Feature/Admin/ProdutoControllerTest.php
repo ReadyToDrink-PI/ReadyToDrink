@@ -3,6 +3,8 @@
 use App\Models\Categoria;
 use App\Models\Produto;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('admin creates a product without an image', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
@@ -145,6 +147,134 @@ test('distribuidora cannot edit a product from another seller', function () {
     expect($produto->fresh()->nome)->toBe('Produto de Outra Pessoa');
 });
 
+test('admin can delete a product from the stock list', function () {
+    $admin = User::factory()->create(['tipo' => 'admin']);
+
+    $produto = Produto::create([
+        'nome' => 'Produto a Excluir',
+        'preco' => 25,
+        'quantidade' => 2,
+        'ativo' => true,
+    ]);
+
+    $this->actingAs($admin)
+        ->delete(route('admin.produtos.destroy', $produto))
+        ->assertRedirect(route('admin.produtos.index'));
+
+    expect(Produto::find($produto->id))->toBeNull();
+});
+
+test('distribuidora cannot delete a product from another seller', function () {
+    $distribuidora = User::factory()->create(['tipo' => 'distribuidora']);
+    $outra = User::factory()->create(['tipo' => 'distribuidora']);
+
+    $produto = Produto::create([
+        'user_id' => $outra->id,
+        'nome' => 'Produto Protegido',
+        'preco' => 40,
+        'quantidade' => 1,
+        'ativo' => true,
+    ]);
+
+    $this->actingAs($distribuidora)
+        ->delete(route('admin.produtos.destroy', $produto))
+        ->assertForbidden();
+
+    expect($produto->fresh())->not->toBeNull();
+});
+
+test('admin can add up to four extra images to a product', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->create(['tipo' => 'admin']);
+    $categoria = Categoria::create(['nome' => 'Drinks']);
+
+    $this->actingAs($admin)->post(route('admin.produtos.store'), [
+        'nome' => 'Produto com Galeria',
+        'preco' => '20,00',
+        'quantidade' => '3',
+        'categoria_id' => $categoria->id,
+        'ativo' => '1',
+        'imagens' => [
+            UploadedFile::fake()->image('frente.jpg', 200, 200),
+            UploadedFile::fake()->image('lado.jpg', 200, 200),
+        ],
+    ])->assertRedirect(route('admin.produtos.index'));
+
+    $produto = Produto::where('nome', 'Produto com Galeria')->firstOrFail();
+
+    expect($produto->imagens)->toHaveCount(2);
+
+    foreach ($produto->imagens as $imagem) {
+        Storage::disk('public')->assertExists($imagem->caminho);
+    }
+
+    $this->actingAs($admin)
+        ->get(route('produto.show', $produto))
+        ->assertOk()
+        ->assertSee($produto->imagens->first()->url, false);
+});
+
+test('product can have at most five images in total', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->create(['tipo' => 'admin']);
+    $categoria = Categoria::create(['nome' => 'Vinhos']);
+
+    $response = $this->actingAs($admin)->post(route('admin.produtos.store'), [
+        'nome' => 'Produto com Imagens Demais',
+        'preco' => '30,00',
+        'quantidade' => '1',
+        'categoria_id' => $categoria->id,
+        'ativo' => '1',
+        'imagens' => array_map(
+            fn (int $i) => UploadedFile::fake()->image("foto{$i}.jpg", 100, 100),
+            range(1, 5)
+        ),
+    ]);
+
+    $response->assertSessionHasErrors('imagens');
+
+    expect(Produto::where('nome', 'Produto com Imagens Demais')->exists())->toBeFalse();
+});
+
+test('admin can remove an extra image from a product', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->create(['tipo' => 'admin']);
+    $categoria = Categoria::create(['nome' => 'Cervejas']);
+
+    $produto = Produto::create([
+        'nome' => 'Produto com Fotos',
+        'preco' => 10,
+        'quantidade' => 1,
+        'categoria_id' => $categoria->id,
+        'ativo' => true,
+    ]);
+
+    $manter = $produto->imagens()->create([
+        'caminho' => UploadedFile::fake()->image('manter.jpg')->store('produtos', 'public'),
+        'posicao' => 1,
+    ]);
+
+    $remover = $produto->imagens()->create([
+        'caminho' => UploadedFile::fake()->image('remover.jpg')->store('produtos', 'public'),
+        'posicao' => 2,
+    ]);
+
+    $this->actingAs($admin)->patch(route('admin.produtos.update', $produto), [
+        'nome' => 'Produto com Fotos',
+        'preco' => '10,00',
+        'quantidade' => '1',
+        'categoria_id' => $categoria->id,
+        'ativo' => '1',
+        'remover_imagens' => [$remover->id],
+    ])->assertRedirect(route('admin.produtos.index'));
+
+    expect($produto->imagens()->pluck('id')->all())->toBe([$manter->id]);
+    Storage::disk('public')->assertMissing($remover->caminho);
+});
+
 test('stock page shows each product value and its total in stock', function () {
     $admin = User::factory()->create(['tipo' => 'admin']);
 
@@ -174,5 +304,7 @@ test('admin can open tag manager inside the product form', function () {
         ->assertSee('Voltar ao produto')
         ->assertSee('tagsAbertas')
         ->assertSee('Quantidade em estoque')
+        ->assertSee('Fotos adicionais (até 4)')
+        ->assertSee('name="imagens[]"', false)
         ->assertSee('name="quantidade"', false);
 });

@@ -117,6 +117,24 @@ class Produto extends Model
         return $selos;
     }
 
+    /** Fotos adicionais enviadas no cadastro (a capa fica em produtos.imagem). */
+    public function imagens(): HasMany
+    {
+        return $this->hasMany(ProdutoImagem::class)->orderBy('posicao')->orderBy('id');
+    }
+
+    /** @return array<int, string> todas as fotos da galeria: capa + adicionais */
+    public function getGaleriaUrlsAttribute(): array
+    {
+        $urls = $this->imagens->pluck('url')->all();
+
+        if ($this->imagem_url) {
+            array_unshift($urls, $this->imagem_url);
+        }
+
+        return $urls;
+    }
+
     public function avaliacoes(): HasMany
     {
         return $this->hasMany(Avaliacao::class);

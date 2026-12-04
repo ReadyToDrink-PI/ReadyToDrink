@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Produto;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class ProdutoRequest extends FormRequest
 {
@@ -27,6 +29,10 @@ class ProdutoRequest extends FormRequest
             'quantidade' => ['required', 'integer', 'min:0', 'max:1000000'],
             'categoria_id' => ['required', 'exists:categorias,id'],
             'imagem' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // até 2 MB
+            'imagens' => ['nullable', 'array', 'max:4'],
+            'imagens.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remover_imagens' => ['nullable', 'array'],
+            'remover_imagens.*' => ['integer'],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['exists:tags,id'],
             // Usados nos filtros da página de bebidas
@@ -35,6 +41,39 @@ class ProdutoRequest extends FormRequest
             'ingredientes' => ['nullable', 'string', 'max:255'],
             'restricoes' => ['nullable', 'array'],
             'restricoes.*' => ['in:zero lactose,light,diet'],
+        ];
+    }
+
+    /**
+     * Garante no máximo 5 imagens por produto: 1 principal + 4 adicionais.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $produto = $this->route('produto');
+                $novas = count($this->file('imagens', []));
+
+                $remover = collect((array) $this->input('remover_imagens', []))
+                    ->map(fn ($id) => (int) $id);
+
+                $existentes = $produto instanceof Produto
+                    ? $produto->imagens()->whereNotIn('id', $remover)->count()
+                    : 0;
+
+                if ($existentes + $novas > 4) {
+                    $validator->errors()->add(
+                        'imagens',
+                        'Um produto pode ter no máximo 5 imagens (1 principal + 4 adicionais).'
+                    );
+                }
+            },
         ];
     }
 
@@ -55,6 +94,11 @@ class ProdutoRequest extends FormRequest
             'imagem.mimes' => 'Use uma imagem JPG, PNG ou WEBP.',
             'imagem.max' => 'A imagem pode ter no máximo 2 MB.',
             'imagem.uploaded' => 'Não foi possível enviar a imagem (ela pode ser maior que o limite do servidor).',
+            'imagens.max' => 'Envie no máximo 4 fotos adicionais.',
+            'imagens.*.image' => 'Cada arquivo precisa ser uma imagem.',
+            'imagens.*.mimes' => 'Use imagens JPG, PNG ou WEBP.',
+            'imagens.*.max' => 'Cada imagem adicional pode ter no máximo 2 MB.',
+            'imagens.*.uploaded' => 'Não foi possível enviar uma das imagens (ela pode ser maior que o limite do servidor).',
         ];
     }
 }

@@ -121,9 +121,9 @@
         </div>
     </div>
 
-    {{-- Imagem (com pré-visualização) --}}
-    <div x-data="{ previa: @js($produto->imagem_url) }">
-        <label for="imagem" class="rotulo">Imagem do produto</label>
+    {{-- Fotos: principal + até 4 adicionais (5 no total) --}}
+    <div x-data="{ previa: @js($produto->imagem_url), previas: [] }">
+        <label for="imagem" class="rotulo">Foto principal</label>
 
         <div class="flex flex-wrap items-center gap-4">
             <template x-if="previa">
@@ -144,6 +144,40 @@
                 Remover a imagem atual
             </label>
         @endif
+
+        <div class="mt-6">
+            <label for="imagens" class="rotulo">Fotos adicionais (até 4)</label>
+            <p class="mt-1 text-xs text-branco/60">Junto com a principal, o produto pode ter até 5 imagens.</p>
+
+            @if ($produto->imagens->isNotEmpty())
+                <div class="mt-3 flex flex-wrap gap-3">
+                    @foreach ($produto->imagens as $imagem)
+                        <label class="group relative block cursor-pointer overflow-hidden rounded-lg border border-branco/20">
+                            <img src="{{ $imagem->url }}" alt="Foto adicional" class="h-20 w-20 object-cover">
+
+                            <span class="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-preto/80 py-1 text-[10px] uppercase tracking-wide text-branco">
+                                <input type="checkbox" name="remover_imagens[]" value="{{ $imagem->id }}"
+                                       class="h-3.5 w-3.5 rounded border-branco bg-preto text-vermelho focus:ring-vermelho">
+                                Remover
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            @endif
+
+            <input id="imagens" type="file" name="imagens[]" multiple accept="image/png,image/jpeg,image/webp"
+                   @change="previas = Array.from($event.target.files).map(function (arquivo) { return URL.createObjectURL(arquivo); })"
+                   class="mt-3 block w-full min-w-0 text-sm text-branco/80 file:mr-4 file:rounded-md file:border-0 file:bg-vermelho file:px-4 file:py-2 file:font-cinzel file:text-xs file:uppercase file:text-white">
+            <p class="mt-1 text-xs text-branco/60">Selecione até 4 imagens de uma vez. Cada uma pode ter até 2 MB.</p>
+            @error('imagens') <p class="erro">{{ $message }}</p> @enderror
+            @error('imagens.*') <p class="erro">{{ $message }}</p> @enderror
+
+            <div x-show="previas.length" class="mt-3 flex flex-wrap gap-3" style="display: none">
+                <template x-for="(foto, indice) in previas" :key="indice">
+                    <img :src="foto" alt="Pré-visualização da foto adicional" class="h-20 w-20 rounded-lg object-cover">
+                </template>
+            </div>
+        </div>
     </div>
 
     {{-- Classificações especiais + ativo (old() vazio = primeira vez que abre o formulário) --}}

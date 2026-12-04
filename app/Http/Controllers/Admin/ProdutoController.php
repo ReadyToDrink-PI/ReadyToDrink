@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProdutoRequest;
 use App\Models\Categoria;
 use App\Models\Produto;
+use App\Models\ProdutoImagem;
 use App\Models\Tag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +71,7 @@ class ProdutoController extends Controller
         $produto = Produto::create($dados);
 
         $this->sincronizarTags($request, $produto); // grava na tabela pivot produto_tag
+        $this->sincronizarImagensAdicionais($request, $produto);
 
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto criado com sucesso.');
     }
@@ -80,7 +82,7 @@ class ProdutoController extends Controller
         Gate::authorize('update', $produto);
 
         return view('admin.produtos.edit', [
-            'produto' => $produto->load('tags'),
+            'produto' => $produto->load('tags', 'imagens'),
             'categorias' => Categoria::orderBy('nome')->get(),
             'tags' => Tag::orderBy('nome')->get(),
         ]);
@@ -94,6 +96,7 @@ class ProdutoController extends Controller
         $produto->update($this->dadosDoFormulario($request, $produto));
 
         $this->sincronizarTags($request, $produto); // grava na tabela pivot produto_tag
+        $this->sincronizarImagensAdicionais($request, $produto);
 
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto atualizado com sucesso.');
     }
@@ -107,7 +110,11 @@ class ProdutoController extends Controller
             Storage::disk('public')->delete($produto->imagem);
         }
 
-        $produto->delete(); // as ligações com as tags somem sozinhas (cascade)
+        $produto->imagens->each(function (ProdutoImagem $imagem): void {
+            Storage::disk('public')->delete($imagem->caminho);
+        });
+
+        $produto->delete(); // as ligações com as tags e imagens somem sozinhas (cascade)
 
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto excluído.');
     }
@@ -186,6 +193,35 @@ class ProdutoController extends Controller
         }
 
         $produto->tags()->sync($ids->all());
+    }
+
+    /**
+     * Sincroniza as fotos adicionais do produto (até 4, além da principal).
+     */
+    private function sincronizarImagensAdicionais(ProdutoRequest $request, Produto $produto): void
+    {
+        $remover = collect((array) $request->input('remover_imagens', []))
+            ->map(fn ($id) => (int) $id)
+            ->filter();
+
+        if ($remover->isNotEmpty()) {
+            $produto->imagens()
+                ->whereIn('id', $remover)
+                ->get()
+                ->each(function (ProdutoImagem $imagem): void {
+                    Storage::disk('public')->delete($imagem->caminho);
+                    $imagem->delete();
+                });
+        }
+
+        $posicao = (int) $produto->imagens()->max('posicao');
+
+        foreach ($request->file('imagens', []) as $arquivo) {
+            $produto->imagens()->create([
+                'caminho' => $arquivo->store('produtos', 'public'),
+                'posicao' => ++$posicao,
+            ]);
+        }
     }
 
     /** Categoria com nome de "oficial/verificada" só pode ser usada pelo ADM. */

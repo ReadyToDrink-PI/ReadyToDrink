@@ -1,6 +1,6 @@
 @php
-    // Fotos do produto (por enquanto uma só; a galeria já aceita várias)
-    $fotos = [$produto->imagem_url ?? asset('img/placeholder.svg')];
+    // Fotos do produto: capa + fotos adicionais enviadas no cadastro
+    $fotos = $produto->galeria_urls ?: [asset('img/placeholder.svg')];
 
     $empresa = $produto->estabelecimento ?: 'Ready To Drink';
 
