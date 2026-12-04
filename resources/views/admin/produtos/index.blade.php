@@ -8,7 +8,7 @@
         {{-- CABEÇALHO DA PÁGINA --}}
         <div class="mx-auto mt-8 mb-6 w-full max-w-[1600px] shrink-0 text-left">
             <h1 class="font-cinzel text-[34px] font-bold uppercase leading-none">Produtos</h1>
-            <p class="mt-2 font-cinzel text-[11px] uppercase tracking-wider text-[#8E8E8E]">Cadastre e edite o estoque</p>
+            <p class="mt-2 font-cinzel text-[15px] uppercase tracking-wider text-[#8E8E8E]">Cadastre e edite o estoque</p>
             <div class="mt-2 inline-block min-w-[260px] border-b-[1.5px] border-[#A61C1C]"></div>
         </div>
 

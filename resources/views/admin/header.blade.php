@@ -10,18 +10,18 @@
 
         @php
             $linksAdmin = [
-                ['Início',    'admin.dashboard'],
-                ['Pedidos',   'admin.pedidos.index'],
-                ['Estoque',   'admin.produtos.index'],
+                ['Início',       'admin.dashboard'],
+                ['Pedidos',      'admin.pedidos.index'],
+                ['Estoque',      'admin.produtos.index'],
             ];
 
             if (auth()->user()?->isAdmin()) {
                 $linksAdmin[] = ['Fiscalização', 'admin.fiscalizacao.produtos.index'];
-                $linksAdmin[] = ['Clientes', 'admin.clientes.index'];
+                $linksAdmin[] = ['Clientes',     'admin.clientes.index'];
             }
         @endphp
 
-        <nav class="order-3 flex w-full items-center justify-center gap-10 border-t border-white/10 pt-4 font-cinzel text-base uppercase tracking-widest sm:order-none sm:w-auto sm:border-0 sm:pt-0 lg:gap-12"
+        <nav class="order-3 flex w-full items-center justify-center gap-10 pt-2 font-cinzel text-base uppercase tracking-widest sm:order-none sm:w-auto sm:pt-0 lg:gap-12"
              aria-label="Menu do administrador">
             @foreach ($linksAdmin as [$texto, $rota])
                 <a href="{{ route($rota) }}"

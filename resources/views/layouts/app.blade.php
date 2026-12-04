@@ -14,12 +14,18 @@
         @include('partials.transicao-pagina')
 
         {{-- Estas telas incluem o header do admin dentro do próprio conteúdo --}}
-        @php($headerProprio = request()->routeIs('admin.dashboard') || request()->routeIs('admin.produtos.index') || request()->routeIs('admin.pedidos.index') || request()->routeIs('admin.clientes.index'))
+        @php(
+            $headerProprio = request()->routeIs('admin.dashboard')
+                || request()->routeIs('admin.produtos.index')
+                || request()->routeIs('admin.pedidos.index')
+                || request()->routeIs('admin.clientes.index')
+                || request()->routeIs('admin.fiscalizacao.*')
+        )
         @unless ($headerProprio)
             @include('layouts.navigation')
 
-            {{-- Espaço reservado para a navbar fixa (admin é mais alta) --}}
-            @php($alturaNavbar = request()->routeIs('admin.*') || request()->routeIs('profile.edit') ? 'h-[85px]' : 'h-[73px]')
+            {{-- Espaço reservado para a navbar fixa --}}
+            @php($alturaNavbar = request()->routeIs('admin.*') || request()->routeIs('profile.edit') ? 'h-[74px]' : 'h-[73px]')
             <div class="{{ $alturaNavbar }}" aria-hidden="true"></div>
         @endunless
 

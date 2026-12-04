@@ -9,7 +9,7 @@
                         <span class="inline-block h-4 w-1 rounded-sm bg-[#A61C1C]" aria-hidden="true"></span>
                         Novo produto
                     </h1>
-                    <p class="mt-1 font-cinzel text-[11px] uppercase tracking-wider text-[#8E8E8E]">Cadastre e edite o estoque</p>
+                    <p class="mt-1 font-cinzel text-[15px] uppercase tracking-wider text-[#8E8E8E]">Cadastre e edite o estoque</p>
                 </div>
 
                 <a href="{{ route('admin.produtos.index') }}" aria-label="Fechar"

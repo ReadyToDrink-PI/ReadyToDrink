@@ -310,38 +310,46 @@
         font-size: 13px;
     }
 }
-
-
 /* ==========================================
-   PATROCINADORES (letreiro infinito)
+   PATROCINADORES - TESTE DEFINITIVO
    ========================================== */
 
 @keyframes rtdMoverPatrocinadores {
-    from {
-        transform: translate3d(0, 0, 0);
+    0% {
+        transform: translateX(0);
     }
 
-    to {
-        transform: translate3d(-50%, 0, 0);
+    100% {
+        transform: translateX(-50%);
     }
 }
 
-#patrocinadores .rtd-trilho {
-    display: flex;
-    width: max-content;
+html body #patrocinadores .rtd-trilho {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    max-width: none !important;
 
-    /* Cada metade é bem mais larga que a tela; 35s mantém o movimento um pouco
-       mais rápido que antes e sem deixar espaço vazio antes do loop reiniciar. */
-    animation: rtdMoverPatrocinadores 35s linear infinite;
+    animation: rtdMoverPatrocinadores 30s linear infinite !important;
+    animation-play-state: running !important;
+
     will-change: transform;
 }
 
-#patrocinadores:hover .rtd-trilho {
-    animation-play-state: paused;
+html body #patrocinadores .rtd-grupo {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    width: max-content !important;
+    gap: 32px;
+    padding-right: 32px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    #patrocinadores .rtd-trilho {
-        animation: none;
-    }
+html body #patrocinadores .rtd-grupo img {
+    display: block;
+    flex: 0 0 80px;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
 }

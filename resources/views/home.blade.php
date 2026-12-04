@@ -342,11 +342,12 @@
                 <button type="submit" class="btn-vermelho self-end">Enviar mensagem</button>
             </form>
         </div>
-    </section>
 
-   {{-- ================= PATROCINADORES (letreiro infinito) ================= --}}
+
+    </section>
+{{-- ================= PATROCINADORES ================= --}}
+
 @php
-    // Logos em public/img/home/Patrocinadores.
     $patrocinadores = [
         'parceiro 1 1.jpg',
         'parceiro 2 1.jpg',
@@ -358,25 +359,54 @@
     ];
 @endphp
 
-<section id="patrocinadores"
-         aria-label="Patrocinadores"
-         class="group relative w-full overflow-hidden bg-neutral-300 py-5">
-
-    {{-- Duas metades idênticas e largas o bastante para cobrir a tela inteira:
-         assim não sobra espaço vazio antes de o letreiro reiniciar. --}}
+<section
+    id="patrocinadores"
+    aria-label="Patrocinadores"
+    class="relative w-full overflow-hidden bg-neutral-300 py-5"
+>
     <div class="rtd-trilho">
-        @foreach ([false, true] as $copia)
-            <div class="flex min-w-[100vw] shrink-0 items-center justify-around gap-8 pr-8" @if ($copia) aria-hidden="true" @endif>
-                @foreach (range(1, 4) as $repeticao)
-                    @foreach ($patrocinadores as $indice => $arquivo)
-                        <img src="{{ asset('img/home/Patrocinadores/' . rawurlencode($arquivo)) }}"
-                             alt="{{ $copia || $repeticao > 1 ? '' : 'Patrocinador ' . ($indice + 1) }}"
-                             class="h-20 w-20 shrink-0 rounded-full border border-neutral-500 bg-white object-contain p-1">
-                    @endforeach
+
+        {{-- PRIMEIRO GRUPO --}}
+        <div class="rtd-grupo">
+
+            {{-- Repete os patrocinadores para preencher a tela --}}
+            @foreach (range(1, 4) as $repeticao)
+
+                @foreach ($patrocinadores as $indice => $arquivo)
+
+                    <img
+                        src="{{ asset('img/home/Patrocinadores/' . rawurlencode($arquivo)) }}"
+                        alt="{{ $repeticao === 1 ? 'Patrocinador ' . ($indice + 1) : '' }}"
+                        class="rounded-full border border-neutral-500 bg-white p-1"
+                    >
+
                 @endforeach
-            </div>
-        @endforeach
+
+            @endforeach
+
+        </div>
+
+        {{-- SEGUNDO GRUPO: CÓPIA EXATAMENTE IGUAL --}}
+        <div class="rtd-grupo" aria-hidden="true">
+
+            @foreach (range(1, 4) as $repeticao)
+
+                @foreach ($patrocinadores as $arquivo)
+
+                    <img
+                        src="{{ asset('img/home/Patrocinadores/' . rawurlencode($arquivo)) }}"
+                        alt=""
+                        class="rounded-full border border-neutral-500 bg-white p-1"
+                    >
+
+                @endforeach
+
+            @endforeach
+
+        </div>
+
     </div>
 </section>
+
 
 </x-app-layout>

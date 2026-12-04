@@ -74,7 +74,7 @@
             {{-- Galeria --}}
             <div x-data="{ i: 0, fotos: @js($fotos) }">
                 <div class="aspect-[4/3] overflow-hidden border border-branco/30 bg-neutral-600">
-                    <img :src="fotos[i]" alt="{{ $produto->nome }}" class="h-full w-full object-cover">
+                    <img :src="fotos[i]" alt="{{ $produto->nome }}" class=" block h-full w-full object-contain">
                 </div>
 
                 {{-- Miniaturas e setas (só aparecem quando há mais de uma foto) --}}

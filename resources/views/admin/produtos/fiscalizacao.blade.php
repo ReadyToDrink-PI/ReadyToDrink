@@ -1,4 +1,5 @@
 <x-app-layout forcar-escuro>
+    
     <div class="flex min-h-screen flex-col bg-[#121212] px-4 py-6 text-white sm:px-6 lg:min-h-screen lg:py-4"
          x-data="{ excluir: null }" @keydown.escape.window="excluir = null">
 
@@ -6,7 +7,7 @@
 
         <div class="mx-auto mt-8 mb-6 w-full max-w-[1600px] shrink-0 text-left">
             <h1 class="font-cinzel text-[34px] font-bold uppercase leading-none">Fiscalização de produtos</h1>
-            <p class="mt-2 font-cinzel text-[11px] uppercase tracking-wider text-[#8E8E8E]">Monitore produtos, denúncias e desempenho</p>
+            <p class="mt-2 font-cinzel text-[15px] uppercase tracking-wider text-[#8E8E8E]">Monitore produtos, denúncias e desempenho</p>
             <div class="mt-2 inline-block min-w-[320px] border-b-[1.5px] border-[#A61C1C]"></div>
         </div>
 

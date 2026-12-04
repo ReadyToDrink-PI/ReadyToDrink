@@ -211,7 +211,7 @@
                 </div>
 
                 <div class="flex-shrink-0 w-full md:w-auto flex justify-center">
-                    <img src="{{ asset('img/placeholder.svg') }}" alt="Entre em contato com a equipe Ready To Drink" class="h-40 w-64 object-cover rounded-xs border border-branco/20 bg-neutral-300">
+                    <img src="{{ asset('img/home/imagem-contato.png') }}" alt="Entre em contato com a equipe Ready To Drink" class="h-40 w-64 object-cover rounded-md border border-branco/20 bg-neutral-300">
                 </div>
             </div>
         </section>

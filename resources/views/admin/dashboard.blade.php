@@ -43,7 +43,7 @@
             <aside class="rounded-xl bg-black p-4 lg:flex lg:min-h-0 lg:flex-col">
                 <div class="text-center">
                     <h2 class="font-cinzel text-sm font-bold uppercase">Vendas de Atual</h2>
-                    <p class="mt-0.5 text-[10px] text-[#8E8E8E]">Resumo de Vendas</p>
+                    <p class="mt-0.5 text-[15px] text-[#8E8E8E]">Resumo de Vendas</p>
                 </div>
 
                 <div class="mt-3 flex flex-1 flex-col gap-3">

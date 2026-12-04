@@ -10,18 +10,18 @@
 
     {{-- Selos (só aparecem se o model Produto tiver o campo "selos") --}}
     @if (! empty($produto->selos))
-        <div class="absolute right-3 top-3 z-10 flex flex-row items-start gap-1">
-            @foreach ($produto->selos as $selo)
-                <img src="{{ asset($selo['imagem']) }}" alt="{{ $selo['titulo'] }}" title="{{ $selo['titulo'] }}"
-                     class="w-7 drop-shadow-lg">
-            @endforeach
-        </div>
+    <div class="absolute right-3 top-3 z-10 flex flex-row items-start gap-1">
+        @foreach ($produto->selos as $selo)
+        <img src="{{ asset($selo['imagem']) }}" alt="{{ $selo['titulo'] }}" title="{{ $selo['titulo'] }}"
+            class="w-7 drop-shadow-lg">
+        @endforeach
+    </div>
     @endif
 
     {{-- Parte que abre a página do produto --}}
     <a href="{{ route('produto.show', $produto) }}" class="block" aria-label="Ver detalhes de {{ $produto->nome }}">
         <img src="{{ $produto->imagem_url ?? asset('img/placeholder.svg') }}" alt="{{ $produto->nome }}"
-             class="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-105">
+            class="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-105">
 
         <h4 class="mt-3 truncate text-center font-cinzel text-sm font-semibold">{{ $produto->nome }}</h4>
 
@@ -34,23 +34,35 @@
             <a href="{{ route('produto.show', $produto) }}" class="btn-card">Comprar</a>
 
             @auth
-                @if (auth()->user()->podeComprar())
-                    <form method="POST" action="{{ route('cart.add') }}" class="flex shrink-0" @submit.prevent="adicionar($event)">
-                        @csrf
-                        <input type="hidden" name="produto_id" value="{{ $produto->id }}">
-                        <input type="hidden" name="quantidade" value="1">
+            @if (auth()->user()->podeComprar())
+            <form method="POST" action="{{ route('cart.add') }}" class="flex shrink-0" @submit.prevent="adicionar($event)">
+                @csrf
+                <input type="hidden" name="produto_id" value="{{ $produto->id }}">
+                <input type="hidden" name="quantidade" value="1">
 
-                        <button type="submit" aria-label="Adicionar ao carrinho" title="Adicionar ao carrinho"
-                                class="btn-card w-10 flex-none px-0 text-base leading-none" :disabled="enviando"
-                                :class="enviando && 'cursor-wait opacity-60'">
-                            <span x-show="! enviando" aria-hidden="true">🛒</span>
-                            <span x-show="enviando" style="display:none" aria-hidden="true">…</span>
-                        </button>
-                    </form>
-                @endif
+                <button type="submit" aria-label="Adicionar ao carrinho" title="Adicionar ao carrinho"
+                    class="btn-card w-10 flex-none px-0 text-base leading-none" :disabled="enviando"
+                    :class="enviando && 'cursor-wait opacity-60'">
+
+                    <img x-show="! enviando"
+                        src="{{ asset('img/carrinho.png') }}"
+                        alt="Carrinho"
+                        class="w-5 h-5 object-contain">
+
+                    <span x-show="enviando" style="display:none" aria-hidden="true">…</span>
+                </button>
+                </button>
+            </form>
+            @endif
             @else
-                <a href="{{ route('login') }}" aria-label="Adicionar ao carrinho" title="Adicionar ao carrinho"
-                   class="btn-card w-10 flex-none px-0 text-base leading-none"><span aria-hidden="true">🛒</span></a>
+            <a href="{{ route('login') }}"
+                aria-label="Adicionar ao carrinho"
+                title="Adicionar ao carrinho"
+                class="btn-card w-10 flex-none px-0 text-base leading-none">
+                <img src="{{ asset('img/carrinho.png') }}"
+                    alt="Carrinho"
+                    class="w-5 h-5 object-contain">
+            </a>
             @endauth
         </div>
 
@@ -58,15 +70,15 @@
         <p x-show="erro" x-transition style="display:none" class="text-center text-[11px] text-red-400" x-text="erro"></p>
 
         @auth
-            @if (! auth()->user()->podeComprar())
-                <p class="text-center text-[10px] leading-4 text-branco/60">
-                    Contas de distribuidora não podem adicionar produtos ao carrinho.
-                </p>
-            @endif
+        @if (! auth()->user()->podeComprar())
+        <p class="text-center text-[10px] leading-4 text-branco/60">
+            Contas de distribuidora não podem adicionar produtos ao carrinho.
+        </p>
+        @endif
 
-            @can('update', $produto)
-                <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-card">Editar</a>
-            @endcan
+        @can('update', $produto)
+        <a href="{{ route('admin.produtos.edit', $produto) }}" class="btn-card">Editar</a>
+        @endcan
         @endauth
     </div>
 </article>

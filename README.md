@@ -109,7 +109,10 @@ MAIL_MAILER=log
 ```bash
 php artisan migrate
 php artisan db:seed --class=CategoriaSeeder
+php artisan db:seed --class=CatalogoSeeder
 php artisan db:seed --class=AdminSeeder
+php artisan db:seed --class=ContaSeeder
+php artisan db:seed --class=ProdutoSeeder
 php artisan storage:link
 ```
 
