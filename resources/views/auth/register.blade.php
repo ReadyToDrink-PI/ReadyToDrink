@@ -29,7 +29,7 @@
 
         {{-- Nascimento --}}
         <div>
-            <label class="mb-2 block text-sm uppercase">Nascimento</label>
+            <label class="mb-2 block text-sm uppercase">Data de nascimento</label>
 
             <div class="grid grid-cols-3 gap-3">
                 <select name="dia" class="campo" required>
@@ -40,8 +40,8 @@
                 </select>
 
                 <select name="mes" class="campo" required>
-                    <option value="">MÃªs</option>
-                    @foreach (['Janeiro', 'Fevereiro', 'MarÃ§o', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] as $i => $nome)
+                    <option value="">Mês</option>
+                    @foreach (['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'] as $i => $nome)
                         <option value="{{ $i + 1 }}" @selected(old('mes') == $i + 1)>{{ $nome }}</option>
                     @endforeach
                 </select>
@@ -124,11 +124,11 @@
 
         {{-- Confirma senha --}}
         <div>
-            <input type="password" name="password_confirmation" placeholder="Confirma senha"
+            <input type="password" name="password_confirmation" placeholder="Confirme a senha"
                    class="campo normal-case" required autocomplete="new-password">
         </div>
 
-        {{-- Termos + botÃ£o: clicar no check abre o pop-up; o check sÃ³ Ã© marcado em "Li e aceito" --}}
+        {{-- Termos + botão: clicar no check abre o pop-up; o check só é marcado em "Li e aceito" --}}
         <div x-data="{ aceito: @js((bool) old('termos')) }"
              @aceitar-termos.window="aceito = true"
              class="flex flex-wrap items-center justify-between gap-4 pt-2">
@@ -140,7 +140,7 @@
 
                 <button type="button" @click="$dispatch('open-modal', 'termos-de-uso')"
                         class="text-left underline decoration-dotted underline-offset-4 transition hover:text-vermelho">
-                    Termos e CondiÃ§Ãµes de Uso
+                    Termos e Condições de Uso
                 </button>
             </div>
 
@@ -170,8 +170,8 @@
         @error('termos') <p class="erro">{{ $message }}</p> @enderror
 
         <p class="pt-4 text-center text-xs">
-            <span class="text-lg font-semibold">JÃ¡ tem uma conta?</span>
-            <a href="{{ route('login') }}" class=" text-lg link-claro">Logar</a>
+            <span class="text-lg font-semibold">Já tem uma conta?</span>
+            <a href="{{ route('login') }}" class="text-lg link-claro">Entrar</a>
         </p>
     </form>
 </x-guest-layout>

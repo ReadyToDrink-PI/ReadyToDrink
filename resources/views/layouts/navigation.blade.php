@@ -1,23 +1,23 @@
-﻿@php
+@php
     $user = Auth::user();
 
-    // O header do admin sÃ³ aparece no painel; o site pÃºblico mantÃ©m a navbar normal.
+    // O header do admin só aparece no painel; o site público mantém a navbar normal.
     $areaAdmin = request()->routeIs('admin.*') || request()->routeIs('profile.edit');
 
-    // Links do menu: [texto, rota, padrÃ£o da rota para marcar como ativo]
+    // Links do menu: [texto, rota, padrão da rota para marcar como ativo]
     if ($areaAdmin && $user?->podeAcessarPainel()) {
         $links = [
-            ['InÃ­cio',   'admin.dashboard',      'admin.dashboard'],
+            ['Início',   'admin.dashboard',      'admin.dashboard'],
             ['Pedidos',  'admin.pedidos.index',  'admin.pedidos.*'],
             ['Produtos', 'admin.produtos.index', 'admin.produtos.*'],
         ];
 
         if ($user->isAdmin()) {
-            $links[] = ['FiscalizaÃ§Ã£o', 'admin.fiscalizacao.produtos.index', 'admin.fiscalizacao.produtos.*'];
+            $links[] = ['Fiscalização', 'admin.fiscalizacao.produtos.index', 'admin.fiscalizacao.produtos.*'];
             $links[] = ['Clientes', 'admin.clientes.index', 'admin.clientes.*'];
         }
     } else {
-        $links = [['InÃ­cio', 'home', 'home'], ['Bebidas', 'ecommerce', 'ecommerce'], ['FAQ', 'faq', 'faq']];
+        $links = [['Início', 'home', 'home'], ['Bebidas', 'ecommerce', 'ecommerce'], ['FAQ', 'faq', 'faq']];
 
         if ($user?->podeComprar()) {
             $links[] = ['Meus pedidos', 'pedidos.index', 'pedidos.*'];
@@ -25,12 +25,12 @@
     }
 
     // Carrinho: aparece para visitante (leva ao login) e para perfis que podem comprar.
-    // Distribuidora nÃ£o compra, entÃ£o nÃ£o vÃª o Ã­cone no site pÃºblico.
+    // Distribuidora não compra, então não vê o ícone no site público.
     $mostrarCarrinho = ! ($areaAdmin && $user?->podeAcessarPainel())
         && (! $user || $user->podeComprar());
     $qtdCarrinho = ($user && $mostrarCarrinho) ? \App\Models\CarrinhoItem::where('user_id', $user->id)->sum('quantidade') : 0;
 
-    // Telas sÃ³ escuras (home, carrinho, bebidas) escondem o botÃ£o de tema
+    // Telas só escuras (home, carrinho, bebidas) escondem o botão de tema
     $mostrarTema = empty($forcarEscuro);
 
     $ativo = 'border-b-2 border-vermelho';
@@ -44,7 +44,7 @@
 <nav x-data="{ aberto: false }"
      class="fixed inset-x-0 top-0 z-40 border-b border-branco/20 bg-preto text-branco shadow-[0_4px_20px_rgba(0,0,0,0.35)]">
 
-    {{-- Celular: logo + botÃµes. Computador (lg): 3 colunas = logo | links | carrinho, tema e sair --}}
+    {{-- Celular: logo + botões. Computador (lg): 3 colunas = logo | links | carrinho, tema e sair --}}
     <div class="flex items-center justify-between px-4 py-3 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
 
         {{-- ESQUERDA: logo --}}
@@ -59,7 +59,7 @@
             @endforeach
         </div>
 
-        {{-- DIREITA: carrinho, tema e menu do usuÃ¡rio (ou Entrar/Cadastrar) --}}
+        {{-- DIREITA: carrinho, tema e menu do usuário (ou Entrar/Cadastrar) --}}
         <div class="hidden items-center justify-end gap-3 lg:flex lg:justify-self-end">
             @auth
                 <x-notificacoes-sino />
@@ -81,7 +81,7 @@
             @endauth
         </div>
 
-        {{-- BotÃµes do celular --}}
+        {{-- Botões do celular --}}
         <div class="flex items-center gap-1 lg:hidden">
             @auth
                 <x-notificacoes-sino />
@@ -118,7 +118,7 @@
 
             @auth
                 <div class="my-1 border-t border-branco/15"></div>
-                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'text-vermelho' : '' }}">ConfiguraÃ§Ãµes da conta</a>
+                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'text-vermelho' : '' }}">Configurações da conta</a>
 
                 @if ($user->podeAcessarPainel())
                     <a href="{{ route('admin.dashboard') }}">Acessar painel administrativo</a>
